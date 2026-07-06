@@ -22,10 +22,10 @@ const AppRoutes = () => {
   return (
     <AnimatePresence mode="wait">
       <Routes location={location} key={location.pathname}>
-        {/* <Route path="/login" element={<Login />} />
-        <Route path="/unauthorized" element={<Unauthorized />} /> */}
+        <Route path="/login" element={<Login />} />
+        <Route path="/unauthorized" element={<Unauthorized />} />
 
-        <Route >
+        <Route element={<ProtectedRoute />}>
           <Route element={<AppLayout />}>
             <Route path="/" element={<Home />} />
             <Route path="/timeline" element={<Timeline />} />

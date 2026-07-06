@@ -6,8 +6,8 @@ import { validateLogin } from '../validators/authValidator.js';
 
 const router = express.Router();
 
-router.post('/login', login);
-router.get('/me', getMe);
-router.post('/logout', logout);
+router.post('/login', authLimiter, validateLogin, login);
+router.get('/me', protect, getMe);
+router.post('/logout', protect, logout);
 
 export default router;

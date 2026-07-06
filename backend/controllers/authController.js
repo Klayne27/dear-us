@@ -1,8 +1,8 @@
 import asyncHandler from '../utils/asyncHandler.js';
 import { success, AppError } from '../utils/apiResponse.js';
-import User from '../models/User.js';
 import bcrypt from 'bcryptjs';
 import generateToken from '../utils/generateToken.js';
+import User from '../models/User.js';
 
 // @desc Login user
 // @route POST /api/auth/login
