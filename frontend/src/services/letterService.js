@@ -1,0 +1,9 @@
+import api from './api.js';
+
+export const fetchLetters = (params) => api.get('/letters', { params }).then((r) => r.data.data.items);
+export const fetchLetter = (id) => api.get(`/letters/${id}`).then((r) => r.data.data.letter);
+export const createLetter = (payload) => api.post('/letters', payload).then((r) => r.data.data.letter);
+export const updateLetter = ({ id, ...payload }) => api.patch(`/letters/${id}`, payload).then((r) => r.data.data.letter);
+export const deleteLetter = (id) => api.delete(`/letters/${id}`).then((r) => r.data);
+export const toggleFavoriteLetter = (id) => api.patch(`/letters/${id}/favorite`).then((r) => r.data.data.letter);
+export const togglePinLetter = (id) => api.patch(`/letters/${id}/pin`).then((r) => r.data.data.letter);
