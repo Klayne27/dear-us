@@ -71,11 +71,11 @@ const Timeline = () => {
       ) : events?.length === 0 ? (
         <EmptyState icon={Calendar} title="No milestones yet" subtitle="Add your first memory to start the timeline." />
       ) : (
-        <div className="relative pl-8 sm:pl-10 space-y-8">
+        <div className="relative pl-8 space-y-8">
           {/* constellation spine */}
           <span
             aria-hidden
-            className="absolute left-[9px] sm:left-[11px] top-2 bottom-2 w-px bg-gradient-to-b from-accent/70 via-accent-2/40 to-transparent"
+            className="absolute left-[9px] top-2 bottom-2 w-px bg-gradient-to-b from-accent/70 via-accent-2/40 to-transparent"
           />
           {events?.map((event, i) => (
             <motion.div
@@ -86,7 +86,7 @@ const Timeline = () => {
               className="relative"
             >
               {/* star node */}
-              <span className="absolute -left-8 sm:-left-10 top-2 flex items-center justify-center w-5 h-5">
+              <span className="absolute -left-8 top-2 flex items-center justify-center w-5 h-5">
                 <span className="absolute w-5 h-5 rounded-full bg-accent/20 animate-twinkle" />
                 <span className="w-2.5 h-2.5 rounded-full bg-gradient-to-br from-accent to-accent-2 shadow-glow-accent" />
               </span>

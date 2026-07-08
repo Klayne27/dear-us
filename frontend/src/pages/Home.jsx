@@ -5,7 +5,7 @@ import { format } from 'date-fns';
 import { Link } from 'react-router-dom';
 import { useStats } from '../hooks/useStats.js';
 import { useAuthStore } from '../stores/authStore.js';
-import { getRandomQuote } from '../constants/quotes.js';
+import { getDailyQuote, getRandomQuote } from '../constants/quotes.js';
 import { useMemories } from '../hooks/useMemories.js';
 import Loader from '../components/common/Loader.jsx';
 import OrbitHero from '../components/home/OrbitHero.jsx';
@@ -34,7 +34,7 @@ const StatCard = ({ icon: Icon, label, value, delay }) => (
 const Home = () => {
   const user = useAuthStore((s) => s.user);
   const { data: stats, isLoading } = useStats();
-  const [quote, setQuote] = useState(getRandomQuote());
+  const [quote, setQuote] = useState(getDailyQuote());
   const memoriesQuery = useMemories({ limit: 50 });
 
   const allMemories = useMemo(
@@ -62,7 +62,7 @@ const Home = () => {
 
   return (
     <div className="page-container">
-      <div className="relative rounded-3xl overflow-hidden bg-gradient-dreamy dark:bg-none dark:bg-surface-2/80 dark:border dark:border-line/10 p-8 sm:p-12 mb-10 shadow-glow text-white dark:text-content">
+      <div className="relative rounded-3xl overflow-hidden bg-gradient-dreamy dark:bg-none dark:bg-surface-2/80 dark:border dark:border-line/10 p-6 mb-8 shadow-glow text-white dark:text-content">
         {[...Array(20)].map((_, i) => (
           <motion.span
             key={i}
@@ -77,10 +77,10 @@ const Home = () => {
         <ShootingStar delay="2s" top="10%" right="14%" />
         <ShootingStar delay="9s" top="45%" right="40%" />
 
-        <div className="relative z-10 flex flex-col lg:flex-row items-center gap-8 lg:gap-12">
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex-1 text-center lg:text-left">
+        <div className="relative z-10 flex flex-col items-center gap-8">
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="text-center">
             <p className="text-sm opacity-80">{format(new Date(), 'EEEE, MMMM d, yyyy')}</p>
-            <h1 className="font-display text-4xl sm:text-5xl mt-2 flex items-center justify-center lg:justify-start gap-3">
+            <h1 className="font-display text-4xl mt-2 flex items-center justify-center gap-3">
               Welcome Home <Heart className="w-8 h-8 fill-current" />
             </h1>
             <p className="mt-3 max-w-xl opacity-90">
@@ -89,16 +89,17 @@ const Home = () => {
                 ? `we've been building our universe for ${stats.daysTogether} days.`
                 : 'welcome to our little universe.'}
             </p>
-            <motion.p key={quote} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="italic mt-5 max-w-lg opacity-90 mx-auto lg:mx-0">
-              "{quote}"
-            </motion.p>
-            <div className="flex flex-wrap gap-3 mt-6 justify-center lg:justify-start">
-              <button
-                onClick={() => setQuote(getRandomQuote())}
+            <motion.div key={quote.text} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-5 mx-auto">
+              <p className="italic opacity-90 text-2xl">"{quote.text}"</p>
+              {/* <p className="text-sm opacity-70 mt-1">— {quote.author}</p> */}
+            </motion.div>
+            <div className="flex flex-wrap gap-3 mt-6 justify-center">
+              {/* <button
+                onClick={() => setQuote((q) => getRandomQuote(q.text))}
                 className="btn-secondary !bg-white/20 !text-white !border-white/30 dark:!bg-white/10 dark:!text-content dark:!border-white/10"
               >
                 <Shuffle className="w-4 h-4" /> New quote
-              </button>
+              </button> */}
               <button
                 onClick={showRandomMemory}
                 className="btn-secondary !bg-white/20 !text-white !border-white/30 dark:!bg-white/10 dark:!text-content dark:!border-white/10"
@@ -156,17 +157,17 @@ const Home = () => {
       {isLoading ? (
         <Loader label="Counting our moments..." />
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 mb-10">
+        <div className="grid grid-cols-2 gap-3 mb-8">
           <StatCard icon={CalendarHeart} label="Days together" value={stats?.daysTogether} delay={0} />
-          <StatCard icon={Camera} label="Photos uploaded" value={stats?.photosCount} delay={0.05} />
-          <StatCard icon={MapPin} label="Places visited" value={stats?.placesVisited} delay={0.1} />
+          <StatCard icon={Camera} label="Media uploaded" value={stats?.photosCount + stats?.videosCount} delay={0.05} />
+          <StatCard icon={MapPin} label="Polaroids Taken" value={stats?.polaroidsCount} delay={0.1} />
           <StatCard icon={Mail} label="Letters written" value={stats?.lettersCount} delay={0.15} />
           <StatCard icon={Mic} label="Voice notes" value={stats?.voiceNotesCount} delay={0.2} />
           <StatCard icon={Sparkles} label="Dreams completed" value={stats?.dreamsCompleted} delay={0.25} />
         </div>
       )}
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid gap-3">
         {[
           { to: '/timeline', label: 'Relive our timeline', icon: CalendarHeart },
           { to: '/polaroid-wall', label: 'Visit the polaroid wall', icon: Camera },

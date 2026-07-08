@@ -6,8 +6,8 @@ import { cn } from '../../utils/cn.js';
 const FormField = ({ label, error, children, className = '' }) => (
   <div className={className}>
     {label && <label className="block text-xs text-content-muted mb-1">{label}</label>}
+    {/* no key here — remounting would drop focus from the wrapped input */}
     <motion.div
-      key={error || 'ok'}
       animate={error ? { x: [0, -6, 6, -4, 4, 0] } : { x: 0 }}
       transition={{ duration: 0.35 }}
     >

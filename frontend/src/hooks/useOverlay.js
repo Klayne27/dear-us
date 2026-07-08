@@ -9,7 +9,12 @@ const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export const useOverlay = ({ isOpen, onClose, panelRef }) => {
-  const restoreFocusRef = useRef(null);
+  // Callers pass inline arrows; keep the latest one in a ref so the effect
+  // below only depends on isOpen. Re-running it on every parent render would
+  // steal focus from whatever is focused inside the overlay (e.g. an input
+  // mid-typing).
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -18,14 +23,14 @@ export const useOverlay = ({ isOpen, onClose, panelRef }) => {
     overlayStack.push(token);
     document.body.style.overflow = 'hidden';
 
-    restoreFocusRef.current = document.activeElement;
+    const restoreFocusTo = document.activeElement;
     const panel = panelRef.current;
     if (panel && !panel.contains(document.activeElement)) panel.focus();
 
     const handleKeyDown = (e) => {
       if (overlayStack[overlayStack.length - 1] !== token) return;
       if (e.key === 'Escape') {
-        onClose?.();
+        onCloseRef.current?.();
         return;
       }
       if (e.key !== 'Tab' || !panelRef.current) return;
@@ -52,7 +57,7 @@ export const useOverlay = ({ isOpen, onClose, panelRef }) => {
       const i = overlayStack.indexOf(token);
       if (i !== -1) overlayStack.splice(i, 1);
       if (overlayStack.length === 0) document.body.style.overflow = '';
-      restoreFocusRef.current?.focus?.();
+      restoreFocusTo?.focus?.();
     };
-  }, [isOpen, onClose, panelRef]);
+  }, [isOpen, panelRef]);
 };

@@ -143,7 +143,7 @@ const PolaroidWall = () => {
       ) : polaroids?.length === 0 ? (
         <EmptyState icon={ImageIcon} title="The wall is empty" subtitle="Pin your first polaroid to get started." />
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-2 gap-5">
           {polaroids?.map((p, index) => (
             <PolaroidCard
               key={p._id}

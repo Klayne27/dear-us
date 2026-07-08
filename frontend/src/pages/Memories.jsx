@@ -119,7 +119,7 @@ const Memories = () => {
       ) : items.length === 0 ? (
         <EmptyState icon={ImageIcon} title="No memories yet" subtitle="Start collecting the little moments." />
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 gap-3">
           {items.map((memory, i) => {
             const clickable = memory.type !== 'voice';
             return (

@@ -15,7 +15,6 @@ TanStack Query, Zustand, Tailwind CSS, and Framer Motion.
 - **Timeline** — relationship milestones with photos, videos, and locations
 - **Memories** — searchable photo/video/voice gallery with tags & favorites
 - **Polaroid Wall** — flippable 3D polaroids with drag-and-drop reordering
-- **Map** — every memory's location plotted with React Leaflet + OpenStreetMap
 - **Letters** — rich digital letters with an envelope-opening animation
 - **Voice Notes** — upload and play back voice recordings with a seek bar
 - **Songs** — a shared "soundtrack" with Spotify/YouTube links

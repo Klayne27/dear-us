@@ -27,7 +27,7 @@ const OrbitHero = ({ days }) => {
   const [a, b] = users || [];
 
   return (
-    <div className="relative w-60 h-60 sm:w-72 sm:h-72 shrink-0 select-none" aria-label={days != null ? `${days} days together` : undefined}>
+    <div className="relative w-60 h-60 shrink-0 select-none" aria-label={days != null ? `${days} days together` : undefined}>
       {/* orbit rings */}
       <div className="absolute inset-4 rounded-full border border-white/30 dark:border-line/20" />
       <div className="absolute inset-12 rounded-full border border-white/40 dark:border-line/25" />
@@ -37,7 +37,7 @@ const OrbitHero = ({ days }) => {
         <Heart className="w-7 h-7 mb-1 fill-current text-white dark:text-accent animate-float" />
         {days != null ? (
           <>
-            <span className="font-display text-5xl sm:text-6xl leading-none text-white dark:text-transparent dark:bg-clip-text dark:bg-gradient-to-r dark:from-accent dark:to-accent-2">
+            <span className="font-display text-5xl leading-none text-white dark:text-transparent dark:bg-clip-text dark:bg-gradient-to-r dark:from-accent dark:to-accent-2">
               {days}
             </span>
             <span className="text-xs mt-1.5 opacity-80 max-w-[9rem]">days in our universe</span>

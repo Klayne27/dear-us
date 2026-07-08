@@ -63,7 +63,7 @@ const Dreams = () => {
       ) : dreams?.length === 0 ? (
         <EmptyState icon={Sparkles} title="No dreams yet" subtitle="What do you want to experience together?" />
       ) : (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid gap-4">
           {dreams?.map((dream, i) => (
             <motion.div
               key={dream._id}

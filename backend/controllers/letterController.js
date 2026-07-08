@@ -1,6 +1,16 @@
 import asyncHandler from '../utils/asyncHandler.js';
 import { success, AppError } from '../utils/apiResponse.js';
 import Letter from '../models/Letter.js';
+import { deleteFromCloudinary } from '../services/cloudinaryService.js';
+
+// One real letter per person per day — drafts don't count until they're sent.
+const hasSentToday = (userId) => {
+  const startOfDay = new Date();
+  startOfDay.setHours(0, 0, 0, 0);
+  return Letter.exists({ author: userId, isDraft: false, sentAt: { $gte: startOfDay } });
+};
+
+const DAILY_LIMIT_MESSAGE = "You've already sent a letter today — one a day keeps them precious 💌";
 
 export const getLetters = asyncHandler(async (req, res) => {
   const { draft } = req.query;
@@ -18,19 +28,34 @@ export const getLetter = asyncHandler(async (req, res) => {
 });
 
 export const createLetter = asyncHandler(async (req, res) => {
+  if (!req.body.isDraft && (await hasSentToday(req.user._id))) {
+    throw new AppError(DAILY_LIMIT_MESSAGE, 429);
+  }
   const letter = await Letter.create({ ...req.body, author: req.user._id });
   success(res, 201, { letter }, 'Letter created');
 });
 
 export const updateLetter = asyncHandler(async (req, res) => {
-  const letter = await Letter.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
+  const letter = await Letter.findById(req.params.id);
   if (!letter) throw new AppError('Letter not found', 404);
+
+  // Sending a draft counts as today's letter and gets a fresh send date.
+  const sendingDraft = letter.isDraft && req.body.isDraft === false;
+  if (sendingDraft) {
+    if (await hasSentToday(req.user._id)) throw new AppError(DAILY_LIMIT_MESSAGE, 429);
+    req.body.sentAt = new Date();
+  }
+
+  Object.assign(letter, req.body);
+  await letter.save();
   success(res, 200, { letter }, 'Letter updated');
 });
 
 export const deleteLetter = asyncHandler(async (req, res) => {
-  const letter = await Letter.findByIdAndDelete(req.params.id);
+  const letter = await Letter.findById(req.params.id);
   if (!letter) throw new AppError('Letter not found', 404);
+  if (letter.image?.publicId) await deleteFromCloudinary(letter.image.publicId, 'image');
+  await letter.deleteOne();
   success(res, 200, null, 'Letter deleted');
 });
 

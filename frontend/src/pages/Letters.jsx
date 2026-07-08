@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Plus, Heart, Pin, Trash2, Mail, Search } from 'lucide-react';
+import { Plus, Heart, Pin, Trash2, Mail, Search, Paperclip, CalendarClock } from 'lucide-react';
+import { format } from 'date-fns';
 import {
   useLetters, useCreateLetter, useUpdateLetter, useDeleteLetter, useToggleFavoriteLetter, useTogglePinLetter,
 } from '../hooks/useLetters.js';
+import { useAuthStore } from '../stores/authStore.js';
 import PageHeader from '../components/common/PageHeader.jsx';
 import Loader from '../components/common/Loader.jsx';
 import EmptyState from '../components/common/EmptyState.jsx';
@@ -11,10 +13,12 @@ import Modal from '../components/common/Modal.jsx';
 import ConfirmDialog from '../components/common/ConfirmDialog.jsx';
 import Button from '../components/common/Button.jsx';
 import FormField from '../components/common/FormField.jsx';
+import FileUploader from '../components/common/FileUploader.jsx';
+import MediaLightbox from '../components/common/MediaLightbox.jsx';
 import { useFormValidation, required } from '../hooks/useFormValidation.js';
 import { stripHtml } from '../utils/strings.js';
 
-const emptyForm = { title: '', content: '', isDraft: false };
+const emptyForm = { title: '', content: '', isDraft: false, image: null };
 
 // keeps the envelope-opening flourish on the shared modal
 const envelopeVariants = {
@@ -26,6 +30,7 @@ const envelopeVariants = {
 
 const Letters = () => {
   const [search, setSearch] = useState('');
+  const user = useAuthStore((s) => s.user);
   const { data: letters, isLoading } = useLetters();
   const createLetter = useCreateLetter();
   const updateLetter = useUpdateLetter();
@@ -35,10 +40,12 @@ const Letters = () => {
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
+  const [editingWasDraft, setEditingWasDraft] = useState(false);
   const [form, setForm] = useState(emptyForm);
   const [deleteId, setDeleteId] = useState(null);
   const [activeLetter, setActiveLetter] = useState(null); // persists through the close animation
   const [isLetterOpen, setLetterOpen] = useState(false);
+  const [photoOpen, setPhotoOpen] = useState(false);
   const { errors, validate, clearError, clearAll } = useFormValidation({
     title: [required('Give your letter a title')],
     content: [required('The letter needs some words')],
@@ -50,17 +57,54 @@ const Letters = () => {
     return (letters || []).filter((l) => `${l.title} ${stripHtml(l.content)}`.toLowerCase().includes(q));
   }, [letters, search]);
 
-  const openCreate = () => { setForm(emptyForm); setEditingId(null); clearAll(); setModalOpen(true); };
-  const openEdit = (letter) => { setForm(letter); setEditingId(letter._id); clearAll(); setModalOpen(true); };
+  // Mirrors the server's one-letter-a-day rule so we can warn before submit.
+  const sentToday = useMemo(() => {
+    if (!user) return false;
+    const today = new Date().toDateString();
+    return (letters || []).some(
+      (l) =>
+        !l.isDraft &&
+        (l.author?._id || l.author) === user._id &&
+        l.sentAt &&
+        new Date(l.sentAt).toDateString() === today
+    );
+  }, [letters, user]);
+
+  // Submitting would "send" when creating fresh, or when un-drafting.
+  const wouldSend = !form.isDraft && (!editingId || editingWasDraft);
+  const blockSend = wouldSend && sentToday;
+
+  const openCreate = () => {
+    setForm(emptyForm);
+    setEditingId(null);
+    setEditingWasDraft(false);
+    clearAll();
+    setModalOpen(true);
+  };
+
+  const openEdit = (letter) => {
+    setForm({
+      title: letter.title,
+      content: letter.content,
+      isDraft: letter.isDraft,
+      image: letter.image?.url ? letter.image : null,
+    });
+    setEditingId(letter._id);
+    setEditingWasDraft(letter.isDraft);
+    clearAll();
+    setModalOpen(true);
+  };
+
   const readLetter = (letter) => { setActiveLetter(letter); setLetterOpen(true); };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!validate(form)) return;
+    if (!validate(form) || blockSend) return;
+    const payload = { ...form, image: form.image || { url: '', publicId: '' } };
     if (editingId) {
-      updateLetter.mutate({ id: editingId, ...form }, { onSuccess: () => setModalOpen(false) });
+      updateLetter.mutate({ id: editingId, ...payload }, { onSuccess: () => setModalOpen(false) });
     } else {
-      createLetter.mutate(form, { onSuccess: () => setModalOpen(false) });
+      createLetter.mutate(payload, { onSuccess: () => setModalOpen(false) });
     }
   };
 
@@ -72,7 +116,7 @@ const Letters = () => {
         action={<Button onClick={openCreate}><Plus className="w-4 h-4" /> Write a letter</Button>}
       />
 
-      <div className="relative mb-6 max-w-sm">
+      <div className="relative mb-6">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-content-faint" />
         <input placeholder="Search letters..." className="input-field pl-9" value={search} onChange={(e) => setSearch(e.target.value)} />
       </div>
@@ -82,7 +126,7 @@ const Letters = () => {
       ) : filtered.length === 0 ? (
         <EmptyState icon={Mail} title="No letters yet" subtitle="Write the first one." />
       ) : (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid gap-4">
           {filtered.map((letter, i) => (
             <motion.div
               key={letter._id}
@@ -98,7 +142,10 @@ const Letters = () => {
               <p className="font-display text-lg truncate">{letter.title}</p>
               <p className="text-sm text-content-muted line-clamp-2 mt-1">{stripHtml(letter.content)}</p>
               <div className="flex items-center justify-between mt-4">
-                <p className="text-xs text-content-faint">{letter.sentAt?.slice(0, 10)}</p>
+                <p className="text-xs text-content-faint flex items-center gap-1.5">
+                  {letter.sentAt?.slice(0, 10)}
+                  {letter.image?.url && <Paperclip className="w-3 h-3" aria-label="Has photo" />}
+                </p>
                 <div className="flex gap-1" onClick={(e) => e.stopPropagation()}>
                   <button onClick={() => toggleFavorite.mutate(letter._id)} aria-label="Toggle favorite" className="p-1.5 rounded-full hover:bg-accent/15">
                     <Heart className={`w-4 h-4 ${letter.isFavorite ? 'fill-accent text-accent' : ''}`} />
@@ -116,19 +163,67 @@ const Letters = () => {
         </div>
       )}
 
-      {/* Envelope opening — shared Modal keeps the rotateX flourish via variants */}
-      <Modal isOpen={isLetterOpen} onClose={() => setLetterOpen(false)} variants={envelopeVariants} maxWidth="max-w-lg">
+      {/* Opened letter — real stationery */}
+      <Modal
+        isOpen={isLetterOpen}
+        onClose={() => setLetterOpen(false)}
+        variants={envelopeVariants}
+        maxWidth="max-w-md"
+        panelClassName="paper-letter"
+      >
         {activeLetter && (
-          <div className="px-2 pb-2">
-            <p className="text-xs text-content-faint mb-2">{activeLetter.sentAt?.slice(0, 10)}</p>
-            <h2 className="font-display text-2xl mb-4">{activeLetter.title}</h2>
-            <div className="prose text-sm leading-relaxed whitespace-pre-wrap" dangerouslySetInnerHTML={{ __html: activeLetter.content }} />
+          <div className="px-2 pb-4">
+            <p className="font-hand text-xl opacity-60 text-right">
+              {activeLetter.sentAt ? format(new Date(activeLetter.sentAt), 'MMMM d, yyyy') : ''}
+            </p>
+            <h2 className="font-display text-3xl mt-2 leading-8">{activeLetter.title}</h2>
+
+            {activeLetter.image?.url && (
+              <button
+                type="button"
+                onClick={() => setPhotoOpen(true)}
+                aria-label="View attached photo"
+                className="relative block mx-auto mt-6 mb-2 -rotate-2 outline-none focus-visible:ring-2 focus-visible:ring-accent group"
+              >
+                <span
+                  aria-hidden
+                  className="absolute -top-3 left-1/2 -translate-x-1/2 w-16 h-5 bg-white/60 border border-black/5 rotate-1 shadow-sm z-10"
+                />
+                <img
+                  src={activeLetter.image.url}
+                  alt=""
+                  className="max-h-56 rounded-sm border-4 border-white shadow-soft group-hover:scale-[1.02] transition-transform"
+                />
+              </button>
+            )}
+
+            <div
+              className="font-hand text-2xl leading-8 mt-6 whitespace-pre-wrap"
+              dangerouslySetInnerHTML={{ __html: activeLetter.content }}
+            />
+
+            <p className="font-hand text-2xl leading-8 mt-8 text-right">
+              — {activeLetter.author?.name || 'with love'} ♡
+            </p>
+
             <div className="mt-6 text-right">
-              <button onClick={() => { openEdit(activeLetter); setLetterOpen(false); }} className="btn-secondary">Edit letter</button>
+              <button
+                onClick={() => { openEdit(activeLetter); setLetterOpen(false); }}
+                className="font-hand text-xl opacity-60 hover:opacity-100 underline underline-offset-4 transition"
+              >
+                edit this letter
+              </button>
             </div>
           </div>
         )}
       </Modal>
+
+      <MediaLightbox
+        items={activeLetter?.image?.url ? [{ type: 'image', src: activeLetter.image.url, caption: activeLetter.title }] : []}
+        index={photoOpen ? 0 : null}
+        onClose={() => setPhotoOpen(false)}
+        onIndexChange={() => {}}
+      />
 
       <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title={editingId ? 'Edit letter' : 'Write a letter'}>
         <form onSubmit={handleSubmit} noValidate className="space-y-3">
@@ -149,6 +244,30 @@ const Letters = () => {
               onChange={(e) => { setForm((f) => ({ ...f, content: e.target.value })); clearError('content'); }}
             />
           </FormField>
+
+          <FormField label="Attach a photo (optional)">
+            <div>
+              {form.image?.url ? (
+                <div className="flex items-center gap-3">
+                  <img src={form.image.url} alt="" className="w-16 h-16 rounded-lg object-cover" />
+                  <button
+                    type="button"
+                    onClick={() => setForm((f) => ({ ...f, image: null }))}
+                    className="text-xs text-content-muted underline underline-offset-2 hover:text-content transition"
+                  >
+                    Remove photo
+                  </button>
+                </div>
+              ) : (
+                <FileUploader
+                  label="Attach a photo"
+                  accept="image/*"
+                  onUploaded={(res) => setForm((f) => ({ ...f, image: { url: res.url, publicId: res.publicId } }))}
+                />
+              )}
+            </div>
+          </FormField>
+
           <label className="flex items-center gap-2 text-sm cursor-pointer">
             <input
               type="checkbox"
@@ -158,8 +277,24 @@ const Letters = () => {
             />
             Save as draft
           </label>
-          <Button type="submit" disabled={createLetter.isPending || updateLetter.isPending} className="w-full !py-3">
-            {editingId ? 'Save changes' : 'Seal letter'}
+
+          {blockSend && (
+            <motion.p
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="flex items-start gap-2 text-xs text-content-muted bg-accent/10 border border-accent/20 rounded-xl px-3 py-2.5"
+            >
+              <CalendarClock className="w-4 h-4 text-accent shrink-0 mt-0.5" />
+              You've already sent a letter today — one a day keeps them precious. You can still save this as a draft and send it tomorrow. 💌
+            </motion.p>
+          )}
+
+          <Button
+            type="submit"
+            disabled={createLetter.isPending || updateLetter.isPending || blockSend}
+            className="w-full !py-3"
+          >
+            {editingId ? 'Save changes' : form.isDraft ? 'Save draft' : 'Seal letter'}
           </Button>
         </form>
       </Modal>

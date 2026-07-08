@@ -132,7 +132,7 @@ const VoiceNotes = () => {
       ) : notes?.length === 0 ? (
         <EmptyState icon={Mic} title="No voice notes yet" subtitle="Record your first message." />
       ) : (
-        <div className="grid sm:grid-cols-2 gap-4">
+        <div className="grid gap-4">
           {notes?.map((note) => <VoiceNoteCard key={note._id} note={note} onDelete={setDeleteId} />)}
         </div>
       )}

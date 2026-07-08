@@ -1,7 +1,11 @@
-import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { Plus, Trash2, Music, ExternalLink } from 'lucide-react';
-import { useSongs, useCreateSong, useDeleteSong } from '../hooks/useSongs.js';
+import { useEffect, useState } from 'react';
+import { motion, Reorder } from 'framer-motion';
+import { useQueryClient } from '@tanstack/react-query';
+import ReactPlayer from 'react-player/youtube';
+import {
+  Plus, Trash2, Music, Play, Pause, SkipBack, SkipForward, GripVertical, ExternalLink, Youtube,
+} from 'lucide-react';
+import { useSongs, useCreateSong, useDeleteSong, useReorderSongs } from '../hooks/useSongs.js';
 import PageHeader from '../components/common/PageHeader.jsx';
 import Loader from '../components/common/Loader.jsx';
 import EmptyState from '../components/common/EmptyState.jsx';
@@ -10,78 +14,339 @@ import ConfirmDialog from '../components/common/ConfirmDialog.jsx';
 import Button from '../components/common/Button.jsx';
 import FormField from '../components/common/FormField.jsx';
 import { useFormValidation, required } from '../hooks/useFormValidation.js';
+import { useDebouncedValue } from '../hooks/useDebounce.js';
+import { getYouTubeId, youTubeThumb, fetchYouTubeMeta } from '../utils/youtube.js';
+import { formatDate } from '../utils/dateUtils.js';
 
-const emptyForm = { title: '', artist: '', album: '', spotifyLink: '', youtubeLink: '', memoryDescription: '' };
+const SongRow = ({ song, isActive, isPlaying, onPlay, onDelete, onDragEnd }) => {
+  const videoId = getYouTubeId(song.youtubeLink);
+
+  return (
+    <Reorder.Item
+      value={song}
+      as="div"
+      onDragEnd={onDragEnd}
+      whileDrag={{ scale: 1.03, zIndex: 10, boxShadow: "0 12px 30px rgba(0,0,0,0.18)" }}
+      className={`card-cosmic p-2.5 pr-3 flex items-center gap-3 select-none ${
+        isActive ? "ring-2 ring-accent/60" : ""
+      }`}
+    >
+      <span
+        className="cursor-grab active:cursor-grabbing text-content-faint shrink-0 touch-none"
+        aria-hidden
+      >
+        <GripVertical className="w-4 h-4" />
+      </span>
+
+      {videoId ? (
+        <button
+          type="button"
+          onClick={() => onPlay(song)}
+          aria-label={`Play ${song.title}`}
+          className="relative shrink-0 w-16 h-11 rounded-lg overflow-hidden group outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        >
+          <img
+            src={youTubeThumb(videoId)}
+            alt=""
+            draggable={false}
+            className="w-full h-full object-cover"
+          />
+          <span
+            className={`absolute inset-0 grid place-items-center transition ${
+              isActive ? "bg-black/40" : "bg-black/25 opacity-0 group-hover:opacity-100"
+            }`}
+          >
+            {isActive && isPlaying ? (
+              <span className="flex items-end gap-[3px] h-4" aria-hidden>
+                {[0.9, 0.5, 0.7].map((d, i) => (
+                  <motion.span
+                    key={i}
+                    className="w-[3px] rounded-full bg-white"
+                    animate={{ height: ["30%", "100%", "45%"] }}
+                    transition={{ repeat: Infinity, duration: d, repeatType: "mirror" }}
+                  />
+                ))}
+              </span>
+            ) : (
+              <Play className="w-5 h-5 text-white fill-white" />
+            )}
+          </span>
+        </button>
+      ) : (
+        <span className="shrink-0 w-16 h-11 rounded-lg bg-accent/10 grid place-items-center text-accent">
+          <Music className="w-5 h-5" />
+        </span>
+      )}
+
+      <div className="flex-1 min-w-0">
+        <p className={`text-sm font-medium truncate ${isActive ? "text-accent" : ""}`}>
+          {song.title}
+        </p>
+        <p className="text-xs flex gap-2 text-content-faint truncate">
+          {song.addedBy?.name ? `added by ${song.addedBy.name}` : song.artist}
+          <span>•</span>
+
+          <span>{formatDate(song?.createdAt)}</span>
+        </p>
+      </div>
+
+      {!videoId && song.spotifyLink && (
+        <a
+          href={song.spotifyLink}
+          target="_blank"
+          rel="noreferrer"
+          aria-label="Open on Spotify"
+          className="p-1.5 rounded-full hover:bg-accent/15 text-content-faint shrink-0"
+        >
+          <ExternalLink className="w-4 h-4" />
+        </a>
+      )}
+
+      <button
+        onClick={() => onDelete(song._id)}
+        aria-label={`Remove ${song.title}`}
+        className="p-1.5 rounded-full hover:bg-red-400/10 text-content-faint hover:text-red-400 shrink-0"
+      >
+        <Trash2 className="w-4 h-4" />
+      </button>
+    </Reorder.Item>
+  );
+};
 
 const Songs = () => {
   const { data: songs, isLoading } = useSongs();
   const createSong = useCreateSong();
   const deleteSong = useDeleteSong();
+  const reorder = useReorderSongs();
+  const qc = useQueryClient();
+
   const [modalOpen, setModalOpen] = useState(false);
-  const [form, setForm] = useState(emptyForm);
   const [deleteId, setDeleteId] = useState(null);
+  const [currentId, setCurrentId] = useState(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+
+  // add-song form
+  const [link, setLink] = useState('');
+  const debouncedLink = useDebouncedValue(link, 400);
+  const previewId = getYouTubeId(debouncedLink);
+  const [meta, setMeta] = useState(null);
   const { errors, validate, clearError, clearAll } = useFormValidation({
-    title: [required('What song is it?')],
-    artist: [required('Who sings it?')],
+    link: [required('Paste a YouTube link'), (v) => (getYouTubeId(v) ? null : "That doesn't look like a YouTube link")],
   });
+
+  useEffect(() => {
+    setMeta(null);
+    if (!previewId) return undefined;
+    let cancelled = false;
+    fetchYouTubeMeta(debouncedLink)
+      .then((m) => { if (!cancelled) setMeta(m); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [previewId, debouncedLink]);
+
+  const list = songs || [];
+  const playable = list.filter((s) => getYouTubeId(s.youtubeLink));
+  const current = playable.find((s) => s._id === currentId) || playable[0] || null;
+  const currentIndex = current ? playable.findIndex((s) => s._id === current._id) : -1;
+
+  const jump = (delta) => {
+    if (playable.length === 0) return;
+    const next = playable[(currentIndex + delta + playable.length) % playable.length];
+    setCurrentId(next._id);
+    setIsPlaying(true);
+  };
+
+  const handleEnded = () => {
+    if (playable.length > 1) jump(1);
+    else setIsPlaying(false);
+  };
+
+  const playSong = (song) => {
+    if (song._id === current?._id) {
+      setIsPlaying((v) => !v);
+    } else {
+      setCurrentId(song._id);
+      setIsPlaying(true);
+    }
+  };
+
+  const commitOrder = () => {
+    const ordered = qc.getQueryData(['songs']) || [];
+    reorder.mutate(ordered.map((s, idx) => ({ id: s._id, order: idx })));
+  };
+
+  const openModal = () => {
+    setLink('');
+    setMeta(null);
+    clearAll();
+    setModalOpen(true);
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!validate(form)) return;
-    createSong.mutate(form, { onSuccess: () => { setModalOpen(false); setForm(emptyForm); } });
+    if (!validate({ link })) return;
+    createSong.mutate(
+      {
+        title: meta?.title || 'Untitled song',
+        artist: meta?.author_name || 'YouTube',
+        youtubeLink: link.trim(),
+        order: list.length,
+      },
+      { onSuccess: () => { setModalOpen(false); setLink(''); setMeta(null); } }
+    );
   };
 
   return (
     <div className="page-container">
       <PageHeader
-        title="Our Songs"
-        subtitle="The soundtrack to our love story"
-        action={<Button onClick={() => { setForm(emptyForm); clearAll(); setModalOpen(true); }}><Plus className="w-4 h-4" /> Add song</Button>}
+        title="Our Playlist"
+        subtitle={`The soundtrack to our love story${list.length ? ` · ${list.length} song${list.length === 1 ? "" : "s"}` : ""}`}
+        action={
+          <Button onClick={openModal}>
+            <Plus className="w-4 h-4" /> Add a song
+          </Button>
+        }
       />
 
       {isLoading ? (
-        <Loader />
-      ) : songs?.length === 0 ? (
-        <EmptyState icon={Music} title="No songs yet" subtitle="Add the songs that remind you of each other." />
+        <Loader label="Tuning our playlist..." />
+      ) : list.length === 0 ? (
+        <EmptyState
+          icon={Music}
+          title="No songs yet"
+          subtitle="Paste a YouTube link to start our playlist."
+        />
       ) : (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {songs?.map((song, i) => (
-            <motion.div key={song._id} initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }} whileHover={{ y: -4 }} className="card-cosmic p-5">
-              <div className="flex items-start justify-between">
-                <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-accent to-accent-2 flex items-center justify-center shrink-0 shadow-glow-accent">
-                  <Music className="w-5 h-5 text-white" />
-                </div>
-                <button onClick={() => setDeleteId(song._id)} aria-label="Delete song" className="p-1.5 rounded-full hover:bg-red-400/10 text-red-400"><Trash2 className="w-4 h-4" /></button>
+        <div className="space-y-6">
+          {current && (
+            <motion.div
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="card-cosmic overflow-hidden"
+            >
+              <div className="aspect-video bg-black">
+                <ReactPlayer
+                  url={current.youtubeLink}
+                  playing={isPlaying}
+                  controls
+                  width="100%"
+                  height="100%"
+                  onPlay={() => setIsPlaying(true)}
+                  onPause={() => setIsPlaying(false)}
+                  onEnded={handleEnded}
+                />
               </div>
-              <p className="font-display text-lg mt-3">{song.title}</p>
-              <p className="text-sm text-content-muted">{song.artist}{song.album ? ` · ${song.album}` : ''}</p>
-              {song.memoryDescription && <p className="text-xs mt-2 text-content-faint italic">"{song.memoryDescription}"</p>}
-              <div className="flex gap-3 mt-3">
-                {song.spotifyLink && <a href={song.spotifyLink} target="_blank" rel="noreferrer" className="text-xs flex items-center gap-1 text-green-600"><ExternalLink className="w-3 h-3" /> Spotify</a>}
-                {song.youtubeLink && <a href={song.youtubeLink} target="_blank" rel="noreferrer" className="text-xs flex items-center gap-1 text-red-500"><ExternalLink className="w-3 h-3" /> YouTube</a>}
+              <div className="p-4 flex items-center gap-2">
+                <p className="flex-1 min-w-0 font-medium truncate">{current.title}</p>
+                <button
+                  onClick={() => jump(-1)}
+                  disabled={playable.length < 2}
+                  aria-label="Previous song"
+                  className="p-2 rounded-full hover:bg-accent/15 disabled:opacity-40 disabled:pointer-events-none"
+                >
+                  <SkipBack className="w-5 h-5" />
+                </button>
+                <motion.button
+                  whileTap={{ scale: 0.9 }}
+                  onClick={() => setIsPlaying((v) => !v)}
+                  aria-label={isPlaying ? "Pause" : "Play"}
+                  className="w-12 h-12 rounded-full bg-gradient-to-br from-accent to-accent-2 text-white grid place-items-center shadow-glow-accent shrink-0"
+                >
+                  {isPlaying ? (
+                    <Pause className="w-5 h-5" />
+                  ) : (
+                    <Play className="w-5 h-5 fill-white ml-0.5" />
+                  )}
+                </motion.button>
+                <button
+                  onClick={() => jump(1)}
+                  disabled={playable.length < 2}
+                  aria-label="Next song"
+                  className="p-2 rounded-full hover:bg-accent/15 disabled:opacity-40 disabled:pointer-events-none"
+                >
+                  <SkipForward className="w-5 h-5" />
+                </button>
               </div>
             </motion.div>
-          ))}
+          )}
+
+          <Reorder.Group
+            axis="y"
+            as="div"
+            values={list}
+            onReorder={(next) => qc.setQueryData(["songs"], next)}
+            className="space-y-3"
+          >
+            {list.map((song) => (
+              <SongRow
+                key={song._id}
+                song={song}
+                isActive={song._id === current?._id}
+                isPlaying={isPlaying}
+                onPlay={playSong}
+                onDelete={setDeleteId}
+                onDragEnd={commitOrder}
+              />
+            ))}
+          </Reorder.Group>
         </div>
       )}
 
       <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title="Add a song">
-        <form onSubmit={handleSubmit} noValidate className="space-y-3">
-          <FormField error={errors.title}>
-            <input placeholder="Title" className="input-field" value={form.title} onChange={(e) => { setForm((f) => ({ ...f, title: e.target.value })); clearError('title'); }} />
+        <form onSubmit={handleSubmit} noValidate className="space-y-4">
+          <FormField label="YouTube link" error={errors.link}>
+            <div className="relative">
+              <Youtube className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-content-faint" />
+              <input
+                autoFocus
+                placeholder="https://www.youtube.com/watch?v=..."
+                className="input-field pl-9"
+                value={link}
+                onChange={(e) => {
+                  setLink(e.target.value);
+                  clearError("link");
+                }}
+              />
+            </div>
           </FormField>
-          <FormField error={errors.artist}>
-            <input placeholder="Artist" className="input-field" value={form.artist} onChange={(e) => { setForm((f) => ({ ...f, artist: e.target.value })); clearError('artist'); }} />
-          </FormField>
-          <input placeholder="Album" className="input-field" value={form.album} onChange={(e) => setForm((f) => ({ ...f, album: e.target.value }))} />
-          <input placeholder="Spotify link" className="input-field" value={form.spotifyLink} onChange={(e) => setForm((f) => ({ ...f, spotifyLink: e.target.value }))} />
-          <input placeholder="YouTube link" className="input-field" value={form.youtubeLink} onChange={(e) => setForm((f) => ({ ...f, youtubeLink: e.target.value }))} />
-          <textarea placeholder="Why does this song matter to you two?" rows={2} className="input-field" value={form.memoryDescription} onChange={(e) => setForm((f) => ({ ...f, memoryDescription: e.target.value }))} />
-          <Button type="submit" className="w-full !py-3">Add to playlist</Button>
+
+          {previewId && (
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="card-soft p-3 flex items-center gap-3"
+            >
+              <img
+                src={youTubeThumb(previewId, "hqdefault")}
+                alt=""
+                className="w-24 h-16 rounded-lg object-cover shrink-0"
+              />
+              <div className="min-w-0">
+                <p className="text-sm font-medium line-clamp-2">
+                  {meta?.title || "Loading title..."}
+                </p>
+                {meta?.author_name && (
+                  <p className="text-xs text-content-faint mt-0.5 truncate">
+                    {meta.author_name}
+                  </p>
+                )}
+              </div>
+            </motion.div>
+          )}
+
+          <Button type="submit" disabled={createSong.isPending} className="w-full !py-3">
+            {createSong.isPending ? "Adding..." : "Add to playlist"}
+          </Button>
         </form>
       </Modal>
 
-      <ConfirmDialog isOpen={!!deleteId} onClose={() => setDeleteId(null)} onConfirm={() => deleteSong.mutate(deleteId)} description="This song will be removed from the playlist." />
+      <ConfirmDialog
+        isOpen={!!deleteId}
+        onClose={() => setDeleteId(null)}
+        onConfirm={() => deleteSong.mutate(deleteId)}
+        confirmLabel="Remove"
+        description="This song will be removed from the playlist."
+      />
     </div>
   );
 };

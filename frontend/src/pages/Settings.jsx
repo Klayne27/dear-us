@@ -70,7 +70,7 @@ const Settings = () => {
   const pair = users?.length === 2 ? users : null;
 
   return (
-    <div className="page-container max-w-3xl">
+    <div className="page-container">
       <PageHeader title="Settings" subtitle="Make our universe feel like home" />
 
       <div className="space-y-6">
@@ -168,10 +168,10 @@ const Settings = () => {
                   </button>
                 )}
               </div>
-              <div className="mt-4 flex items-center gap-3">
+              {/* <div className="mt-4 flex items-center gap-3">
                 <span className="btn-primary !px-4 !py-1.5 text-sm pointer-events-none">Preview</span>
                 <span className="text-gradient font-display">Our Universe</span>
-              </div>
+              </div> */}
             </div>
           </div>
         </SectionCard>
@@ -188,7 +188,7 @@ const Settings = () => {
               <UserBubble u={pair[1]} />
             </div>
           ) : (
-            <div className="grid sm:grid-cols-2 gap-4">
+            <div className="grid gap-4">
               {users?.map((u) => (
                 <div key={u._id} className="flex items-center gap-3">
                   <div className="w-11 h-11 rounded-full overflow-hidden bg-gradient-dreamy flex items-center justify-center text-white font-semibold">

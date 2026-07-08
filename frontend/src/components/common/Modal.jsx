@@ -11,7 +11,7 @@ const defaultVariants = {
   transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] },
 };
 
-const Modal = ({ isOpen, onClose, title, children, maxWidth = 'max-w-lg', variants }) => {
+const Modal = ({ isOpen, onClose, title, children, maxWidth = 'max-w-md', variants, panelClassName }) => {
   const panelRef = useRef(null);
   useOverlay({ isOpen, onClose, panelRef });
   const motionProps = variants || defaultVariants;
@@ -31,7 +31,7 @@ const Modal = ({ isOpen, onClose, title, children, maxWidth = 'max-w-lg', varian
             tabIndex={-1}
             role="dialog"
             aria-modal="true"
-            className={`card-cosmic relative w-full ${maxWidth} max-h-[90vh] overflow-y-auto p-6 outline-none`}
+            className={`${panelClassName || 'card-cosmic'} relative w-full ${maxWidth} max-h-[90vh] overflow-y-auto p-6 outline-none`}
             initial={motionProps.initial}
             animate={motionProps.animate}
             exit={motionProps.exit}

@@ -8,6 +8,7 @@ const songSchema = new mongoose.Schema(
     spotifyLink: { type: String, default: '' },
     youtubeLink: { type: String, default: '' },
     memoryDescription: { type: String, default: '' },
+    order: { type: Number, default: 0 },
     dateAdded: { type: Date, default: Date.now },
     addedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
   },

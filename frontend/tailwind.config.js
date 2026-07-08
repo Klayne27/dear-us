@@ -34,6 +34,7 @@ export default {
       fontFamily: {
         display: ['"Playfair Display"', 'serif'],
         body: ['"Quicksand"', 'sans-serif'],
+        hand: ['"Caveat"', 'cursive'],
       },
       boxShadow: {
         soft: '0 8px 30px rgba(150, 100, 130, 0.12)',
