@@ -6,7 +6,7 @@ import {
   Mail,
   Mic,
   Music,
-  Sparkles,
+  CalendarDays,
 } from "lucide-react";
 
 export const NAV_ITEMS = [
@@ -48,9 +48,9 @@ export const NAV_ITEMS = [
     icon: Music,
   },
   {
-    label: "Dreams",
-    path: "/dreams",
-    description: "Our bucket list of places and adventures",
-    icon: Sparkles,
+    label: "Calendar",
+    path: "/calendar",
+    description: "Plans, together",
+    icon: CalendarDays,
   },
 ];

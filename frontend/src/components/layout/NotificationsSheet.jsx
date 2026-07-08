@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { GitCommit, Image, LayoutGrid, Mail, Mic, BellOff } from 'lucide-react';
+import { GitCommit, Image, LayoutGrid, Mail, Mic, BellOff, CalendarDays } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { useNotifications, useMarkAllNotificationsRead } from '../../hooks/useNotifications.js';
 import { useOverlay } from '../../hooks/useOverlay.js';
@@ -14,6 +14,7 @@ const TYPE_META = {
   polaroid: { icon: LayoutGrid, verb: 'pinned a polaroid', path: '/polaroid-wall', tint: 'bg-lavender-dark/25 text-lavender-dark' },
   letter: { icon: Mail, verb: 'sent you a letter', path: '/letters', tint: 'bg-accent/15 text-accent' },
   voiceNote: { icon: Mic, verb: 'left a voice note', path: '/voice-notes', tint: 'bg-pastel-blue-dark/20 text-pastel-blue-dark' },
+  event: { icon: CalendarDays, verb: 'added a plan to the calendar', path: '/calendar', tint: 'bg-lavender-dark/25 text-lavender-dark' },
 };
 
 // Mounted fresh each time the sheet opens: remembers which items were unread

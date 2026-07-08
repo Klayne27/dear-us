@@ -1,0 +1,71 @@
+import { createContext, useContext, useEffect, useState } from 'react';
+import { io } from 'socket.io-client';
+import { useQueryClient } from '@tanstack/react-query';
+import toast from 'react-hot-toast';
+import { useAuthStore } from '../stores/authStore.js';
+
+// The API lives at <origin>/api; the socket server is the same origin.
+const SOCKET_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/api\/?$/, '');
+
+const SocketContext = createContext(null);
+
+// eslint-disable-next-line react-refresh/only-export-components
+export const useSocket = () => useContext(SocketContext);
+
+// Which content query a notification type should refresh, so the partner's
+// new entry appears without a reload.
+const TYPE_QUERY_KEYS = {
+  timeline: ['timeline'],
+  memory: ['memories'],
+  polaroid: ['polaroids'],
+  letter: ['letters'],
+  voiceNote: ['voiceNotes'],
+  event: ['events'],
+};
+
+const TYPE_VERBS = {
+  timeline: 'added a milestone',
+  memory: 'added a memory',
+  polaroid: 'pinned a polaroid',
+  letter: 'sent you a letter',
+  voiceNote: 'left a voice note',
+  event: 'added a plan to the calendar',
+};
+
+export const SocketProvider = ({ children }) => {
+  const token = useAuthStore((s) => s.token);
+  const qc = useQueryClient();
+  const [socket, setSocket] = useState(null);
+
+  useEffect(() => {
+    if (!token) {
+      setSocket(null);
+      return undefined;
+    }
+
+    const s = io(SOCKET_URL, { auth: { token } });
+
+    s.on('notification:new', (notification) => {
+      // Badge + sheet update instantly: prepend into the notifications cache.
+      qc.setQueryData(['notifications'], (old) => [notification, ...(old || [])]);
+
+      // Pull in the new content itself (and the home stats).
+      const key = TYPE_QUERY_KEYS[notification.type];
+      if (key) qc.invalidateQueries({ queryKey: key });
+      qc.invalidateQueries({ queryKey: ['stats'] });
+
+      toast(
+        `${notification.actor?.name || 'Your partner'} ${TYPE_VERBS[notification.type] || 'did something sweet'} 💗`,
+        { icon: '🔔' }
+      );
+    });
+
+    setSocket(s);
+    return () => {
+      s.disconnect();
+      setSocket(null);
+    };
+  }, [token, qc]);
+
+  return <SocketContext.Provider value={socket}>{children}</SocketContext.Provider>;
+};

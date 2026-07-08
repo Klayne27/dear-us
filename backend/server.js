@@ -1,8 +1,10 @@
 import express from 'express';
+import http from 'http';
 import dotenv from 'dotenv';
 import cors from 'cors';
 import helmet from 'helmet';
 import connectDB from './config/db.js';
+import { initSocket } from './socket.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
 import { apiLimiter } from './middleware/rateLimiter.js';
 
@@ -13,7 +15,7 @@ import polaroidRoutes from './routes/polaroidRoutes.js';
 import letterRoutes from './routes/letterRoutes.js';
 import voiceNoteRoutes from './routes/voiceNoteRoutes.js';
 import songRoutes from './routes/songRoutes.js';
-import dreamRoutes from './routes/dreamRoutes.js';
+import eventRoutes from './routes/eventRoutes.js';
 import uploadRoutes from './routes/uploadRoutes.js';
 import statsRoutes from './routes/statsRoutes.js';
 import searchRoutes from './routes/searchRoutes.js';
@@ -57,7 +59,7 @@ app.use('/api/polaroids', polaroidRoutes);
 app.use('/api/letters', letterRoutes);
 app.use('/api/voice-notes', voiceNoteRoutes);
 app.use('/api/songs', songRoutes);
-app.use('/api/dreams', dreamRoutes);
+app.use('/api/events', eventRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/stats', statsRoutes);
 app.use('/api/search', searchRoutes);
@@ -82,8 +84,11 @@ const startKeepAlive = () => {
   console.log(`⏰ Keep-alive ping enabled → ${pingUrl} every 14 min`);
 };
 
+const server = http.createServer(app);
+initSocket(server);
+
 connectDB().then(() => {
-  app.listen(PORT, () => {
+  server.listen(PORT, () => {
     console.log(`💗 Our Universe server running on port ${PORT} [${process.env.NODE_ENV || 'development'}]`);
     startKeepAlive();
   });

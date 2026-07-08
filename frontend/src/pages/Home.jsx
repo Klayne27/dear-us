@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Heart, Shuffle, Camera, MapPin, Mail, Mic, Sparkles, CalendarHeart, Play } from 'lucide-react';
+import { Heart, Shuffle, Camera, MapPin, Mail, Mic, Sparkles, CalendarHeart, CalendarDays, Play } from 'lucide-react';
 import { format } from 'date-fns';
 import { Link } from 'react-router-dom';
 import { useStats } from '../hooks/useStats.js';
@@ -163,7 +163,7 @@ const Home = () => {
           <StatCard icon={MapPin} label="Polaroids Taken" value={stats?.polaroidsCount} delay={0.1} />
           <StatCard icon={Mail} label="Letters written" value={stats?.lettersCount} delay={0.15} />
           <StatCard icon={Mic} label="Voice notes" value={stats?.voiceNotesCount} delay={0.2} />
-          <StatCard icon={Sparkles} label="Dreams completed" value={stats?.dreamsCompleted} delay={0.25} />
+          <StatCard icon={CalendarDays} label="Plans ahead" value={stats?.upcomingPlans} delay={0.25} />
         </div>
       )}
 
@@ -171,7 +171,7 @@ const Home = () => {
         {[
           { to: '/timeline', label: 'Relive our timeline', icon: CalendarHeart },
           { to: '/polaroid-wall', label: 'Visit the polaroid wall', icon: Camera },
-          { to: '/dreams', label: 'Dream a little more', icon: Sparkles },
+          { to: '/calendar', label: 'Plan something together', icon: CalendarDays },
         ].map(({ to, label, icon: Icon }) => (
           <Link key={to} to={to}>
             <motion.div whileHover={{ y: -3 }} className="card-cosmic p-5 flex items-center gap-3 group">

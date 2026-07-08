@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { NavLink } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { LayoutGrid, Moon, Sun, LogOut } from "lucide-react";
+import { LayoutGrid, Moon, Sun, LogOut, Ellipsis } from "lucide-react";
 import { NAV_ITEMS } from "../../constants/navigation.js";
 import { useThemeStore } from "../../stores/themeStore.js";
 import { useAuthStore } from "../../stores/authStore.js";
@@ -153,8 +153,9 @@ const BottomNav = () => {
               className="w-full flex flex-col items-center gap-1 py-1.5"
               aria-label="More pages"
             >
+              
               <span className="p-1.5 rounded-full">
-                <LayoutGrid className="w-5 h-5 text-content-muted" />
+                <Ellipsis className="w-5 h-5 text-content-muted" />
               </span>
               <span className="text-[10px] font-medium text-content-faint">More</span>
             </button>

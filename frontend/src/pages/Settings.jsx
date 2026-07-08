@@ -10,6 +10,7 @@ import PageHeader from '../components/common/PageHeader.jsx';
 import FileUploader from '../components/common/FileUploader.jsx';
 import Button from '../components/common/Button.jsx';
 import FormField from '../components/common/FormField.jsx';
+import DatePicker from '../components/common/DatePicker.jsx';
 import { useFormValidation, required } from '../hooks/useFormValidation.js';
 
 // Curated to stay on-theme AND keep white button text readable.
@@ -103,7 +104,12 @@ const Settings = () => {
                 </span>
               }
             >
-              <input type="date" className="input-field" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+              <DatePicker
+                placeholder="The day it all began"
+                clearable
+                value={startDate}
+                onChange={setStartDate}
+              />
             </FormField>
             <Button type="submit" disabled={updateProfile.isPending}>
               {updateProfile.isPending ? 'Saving...' : 'Save profile'}

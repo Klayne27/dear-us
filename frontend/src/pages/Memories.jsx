@@ -26,6 +26,7 @@ import Button from "../components/common/Button.jsx";
 import Select from "../components/common/Select.jsx";
 import FormField from "../components/common/FormField.jsx";
 import MediaLightbox from "../components/common/MediaLightbox.jsx";
+import DatePicker from "../components/common/DatePicker.jsx";
 import { useFormValidation, required } from "../hooks/useFormValidation.js";
 import { useDebouncedValue } from "../hooks/useDebounce.js";
 import { videoPoster } from "../utils/cloudinary.js";
@@ -341,12 +342,11 @@ const Memories = () => {
             onChange={(e) => setForm((f) => ({ ...f, tags: e.target.value }))}
           />
           <FormField error={errors.date}>
-            <input
-              type="date"
-              className="input-field"
+            <DatePicker
+              placeholder="When did this happen?"
               value={form.date}
-              onChange={(e) => {
-                setForm((f) => ({ ...f, date: e.target.value }));
+              onChange={(date) => {
+                setForm((f) => ({ ...f, date }));
                 clearError("date");
               }}
             />

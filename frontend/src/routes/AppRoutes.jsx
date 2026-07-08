@@ -9,7 +9,7 @@ import PolaroidWall from '../pages/PolaroidWall.jsx';
 import Letters from '../pages/Letters.jsx';
 import VoiceNotes from '../pages/VoiceNotes.jsx';
 import Songs from '../pages/Songs.jsx';
-import Dreams from '../pages/Dreams.jsx';
+import Calendar from '../pages/Calendar.jsx';
 import Settings from '../pages/Settings.jsx';
 import NotFound from '../pages/NotFound.jsx';
 import Unauthorized from '../pages/Unauthorized.jsx';
@@ -34,7 +34,7 @@ const AppRoutes = () => (
         <Route path="/letters" element={<Letters />} />
         <Route path="/voice-notes" element={<VoiceNotes />} />
         <Route path="/songs" element={<Songs />} />
-        <Route path="/dreams" element={<Dreams />} />
+        <Route path="/calendar" element={<Calendar />} />
         <Route path="/settings" element={<Settings />} />
       </Route>
     </Route>

@@ -17,6 +17,7 @@ import FileUploader from "../components/common/FileUploader.jsx";
 import Button from "../components/common/Button.jsx";
 import FormField from "../components/common/FormField.jsx";
 import MediaLightbox from "../components/common/MediaLightbox.jsx";
+import DatePicker from "../components/common/DatePicker.jsx";
 import { useFormValidation, required } from "../hooks/useFormValidation.js";
 
 const emptyForm = {
@@ -208,12 +209,11 @@ const Timeline = () => {
             onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
           />
           <FormField error={errors.date}>
-            <input
-              type="date"
-              className="input-field"
+            <DatePicker
+              placeholder="When did this happen?"
               value={form.date}
-              onChange={(e) => {
-                setForm((f) => ({ ...f, date: e.target.value }));
+              onChange={(date) => {
+                setForm((f) => ({ ...f, date }));
                 clearError("date");
               }}
             />

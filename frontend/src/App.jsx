@@ -4,6 +4,7 @@ import { Toaster } from 'react-hot-toast';
 import AppRoutes from './routes/AppRoutes.jsx';
 import { useThemeStore, applyAccent } from './stores/themeStore.js';
 import { useAuthStore } from './stores/authStore.js';
+import { SocketProvider } from './context/SocketContext.jsx';
 
 const App = () => {
   const theme = useThemeStore((s) => s.theme);
@@ -30,7 +31,9 @@ const App = () => {
 
   return (
     <BrowserRouter>
-      <AppRoutes />
+      <SocketProvider>
+        <AppRoutes />
+      </SocketProvider>
       <Toaster
         position="top-center"
         toastOptions={{
