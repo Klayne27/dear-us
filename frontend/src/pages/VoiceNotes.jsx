@@ -121,43 +121,56 @@ const VoiceNotes = () => {
 
   return (
     <div className="page-container">
-      <PageHeader
+      {/* <PageHeader
         title="Voice Notes"
         subtitle="Little sounds of us"
         action={<Button onClick={openModal}><Plus className="w-4 h-4" /> Add voice note</Button>}
-      />
+      /> */}
+      <Button className='mb-6' onClick={openModal}>
+        <Plus className="w-4 h-4 " /> Add voice note
+      </Button>
 
       {isLoading ? (
         <Loader />
       ) : notes?.length === 0 ? (
-        <EmptyState icon={Mic} title="No voice notes yet" subtitle="Record your first message." />
+        <EmptyState
+          icon={Mic}
+          title="No voice notes yet"
+          subtitle="Record your first message."
+        />
       ) : (
         <div className="grid gap-4">
-          {notes?.map((note) => <VoiceNoteCard key={note._id} note={note} onDelete={setDeleteId} />)}
+          {notes?.map((note) => (
+            <VoiceNoteCard key={note._id} note={note} onDelete={setDeleteId} />
+          ))}
         </div>
       )}
 
-      <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title="New voice note">
+      <Modal
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title="New voice note"
+      >
         <form onSubmit={handleSubmit} noValidate className="space-y-3">
           {/* Record / Upload segmented tabs */}
           <div className="relative flex rounded-full bg-surface/70 dark:bg-white/5 border border-line/40 dark:border-white/10 p-1">
             {[
-              { key: 'record', label: 'Record', icon: Mic },
-              { key: 'upload', label: 'Upload file', icon: UploadCloud },
+              { key: "record", label: "Record", icon: Mic },
+              { key: "upload", label: "Upload file", icon: UploadCloud },
             ].map(({ key, label, icon: Icon }) => (
               <button
                 key={key}
                 type="button"
                 onClick={() => setTab(key)}
                 className={`relative flex-1 flex items-center justify-center px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                  tab === key ? 'text-white' : 'text-content-muted'
+                  tab === key ? "text-white" : "text-content-muted"
                 }`}
               >
                 {tab === key && (
                   <motion.span
                     layoutId="voice-tab-thumb"
                     className="absolute inset-0 rounded-full bg-gradient-to-r from-accent to-accent-2"
-                    transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                    transition={{ type: "spring", stiffness: 400, damping: 32 }}
                   />
                 )}
                 <span className="relative z-10 flex items-center gap-1.5">
@@ -173,21 +186,36 @@ const VoiceNotes = () => {
                 <div className="rounded-2xl border-2 border-dashed border-green-400/50 p-4 flex flex-col items-center gap-2">
                   <span className="flex items-center gap-2 text-sm text-green-500 font-medium">
                     <CheckCircle2 className="w-4 h-4" /> Audio ready
-                    {form.duration ? <span className="text-content-faint">({formatDuration(form.duration)})</span> : null}
+                    {form.duration ? (
+                      <span className="text-content-faint">
+                        ({formatDuration(form.duration)})
+                      </span>
+                    ) : null}
                   </span>
                   <audio controls src={form.audioUrl} className="w-full" />
                   <button
                     type="button"
                     className="text-xs text-content-muted underline underline-offset-2"
-                    onClick={() => setForm((f) => ({ ...f, audioUrl: '', audioPublicId: '', duration: 0 }))}
+                    onClick={() =>
+                      setForm((f) => ({
+                        ...f,
+                        audioUrl: "",
+                        audioPublicId: "",
+                        duration: 0,
+                      }))
+                    }
                   >
                     Start over
                   </button>
                 </div>
-              ) : tab === 'record' ? (
+              ) : tab === "record" ? (
                 <VoiceRecorder onUploaded={setAudio} />
               ) : (
-                <FileUploader label="Upload audio file" accept="audio/*" onUploaded={(res) => setAudio(res, res.duration)} />
+                <FileUploader
+                  label="Upload audio file"
+                  accept="audio/*"
+                  onUploaded={(res) => setAudio(res, res.duration)}
+                />
               )}
             </div>
           </FormField>
@@ -197,7 +225,10 @@ const VoiceNotes = () => {
               placeholder="Title"
               className="input-field"
               value={form.title}
-              onChange={(e) => { setForm((f) => ({ ...f, title: e.target.value })); clearError('title'); }}
+              onChange={(e) => {
+                setForm((f) => ({ ...f, title: e.target.value }));
+                clearError("title");
+              }}
             />
           </FormField>
           <textarea
@@ -212,16 +243,24 @@ const VoiceNotes = () => {
               type="date"
               className="input-field"
               value={form.date}
-              onChange={(e) => { setForm((f) => ({ ...f, date: e.target.value })); clearError('date'); }}
+              onChange={(e) => {
+                setForm((f) => ({ ...f, date: e.target.value }));
+                clearError("date");
+              }}
             />
           </FormField>
           <Button type="submit" disabled={createNote.isPending} className="w-full !py-3">
-            {createNote.isPending ? 'Saving...' : 'Save voice note'}
+            {createNote.isPending ? "Saving..." : "Save voice note"}
           </Button>
         </form>
       </Modal>
 
-      <ConfirmDialog isOpen={!!deleteId} onClose={() => setDeleteId(null)} onConfirm={() => deleteNote.mutate(deleteId)} description="This voice note will be deleted forever." />
+      <ConfirmDialog
+        isOpen={!!deleteId}
+        onClose={() => setDeleteId(null)}
+        onConfirm={() => deleteNote.mutate(deleteId)}
+        description="This voice note will be deleted forever."
+      />
     </div>
   );
 };

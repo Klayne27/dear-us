@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Moon, Sun, User, Calendar, Palette, Heart, Sparkles } from 'lucide-react';
+import { Moon, Sun, User, Calendar, Palette, Heart, Sparkles, LogOut } from 'lucide-react';
 import { useAuthStore } from '../stores/authStore.js';
 import { useThemeStore } from '../stores/themeStore.js';
 import { useUpdateProfile, useUsers } from '../hooks/useUsers.js';
+import { useLogout } from '../hooks/useAuth.js';
 import * as userService from '../services/userService.js';
 import PageHeader from '../components/common/PageHeader.jsx';
 import FileUploader from '../components/common/FileUploader.jsx';
@@ -45,6 +46,7 @@ const Settings = () => {
   const { theme, setTheme, accentColor, setAccentColor } = useThemeStore();
   const { data: users } = useUsers();
   const updateProfile = useUpdateProfile();
+  const logout = useLogout();
   const { errors, validate, clearError } = useFormValidation({
     name: [required('Please enter your name')],
   });
@@ -71,7 +73,7 @@ const Settings = () => {
 
   return (
     <div className="page-container">
-      <PageHeader title="Settings" subtitle="Make our universe feel like home" />
+      {/* <PageHeader title="Settings" subtitle="Make our universe feel like home" /> */}
 
       <div className="space-y-6">
         <SectionCard icon={User} title="Profile">
@@ -203,6 +205,13 @@ const Settings = () => {
             </div>
           )}
         </SectionCard>
+
+        <button
+          onClick={() => logout.mutate()}
+          className="w-full flex items-center justify-center gap-2 rounded-full py-3 text-sm font-semibold text-red-400 border border-red-400/30 hover:bg-red-400/10 transition"
+        >
+          <LogOut className="w-4 h-4" /> Sign out
+        </button>
       </div>
     </div>
   );

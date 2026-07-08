@@ -2,6 +2,7 @@ import asyncHandler from '../utils/asyncHandler.js';
 import { success, AppError } from '../utils/apiResponse.js';
 import Letter from '../models/Letter.js';
 import { deleteFromCloudinary } from '../services/cloudinaryService.js';
+import { notifyPartner } from '../services/notificationService.js';
 
 // One real letter per person per day — drafts don't count until they're sent.
 const hasSentToday = (userId) => {
@@ -32,6 +33,7 @@ export const createLetter = asyncHandler(async (req, res) => {
     throw new AppError(DAILY_LIMIT_MESSAGE, 429);
   }
   const letter = await Letter.create({ ...req.body, author: req.user._id });
+  if (!letter.isDraft) notifyPartner(req.user._id, 'letter', letter.title);
   success(res, 201, { letter }, 'Letter created');
 });
 
@@ -48,6 +50,7 @@ export const updateLetter = asyncHandler(async (req, res) => {
 
   Object.assign(letter, req.body);
   await letter.save();
+  if (sendingDraft) notifyPartner(req.user._id, 'letter', letter.title);
   success(res, 200, { letter }, 'Letter updated');
 });
 

@@ -110,15 +110,24 @@ const Letters = () => {
 
   return (
     <div className="page-container">
-      <PageHeader
+      {/* <PageHeader
         title="Letters"
         subtitle="Words we've written to each other"
         action={<Button onClick={openCreate}><Plus className="w-4 h-4" /> Write a letter</Button>}
-      />
+      /> */}
+
+      <Button className='mb-6' onClick={openCreate}>
+        <Plus className="w-4 h-4" /> Write a letter
+      </Button>
 
       <div className="relative mb-6">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-content-faint" />
-        <input placeholder="Search letters..." className="input-field pl-9" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <input
+          placeholder="Search letters..."
+          className="input-field pl-9"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
       </div>
 
       {isLoading ? (
@@ -137,23 +146,47 @@ const Letters = () => {
               onClick={() => readLetter(letter)}
               className="card-cosmic p-5 cursor-pointer relative"
             >
-              {letter.isDraft && <span className="absolute top-3 right-3 text-[10px] px-2 py-0.5 rounded-full bg-lavender text-ink/70">Draft</span>}
+              {letter.isDraft && (
+                <span className="absolute top-3 right-3 text-[10px] px-2 py-0.5 rounded-full bg-lavender text-ink/70">
+                  Draft
+                </span>
+              )}
               <Mail className="w-6 h-6 text-accent mb-3" />
               <p className="font-display text-lg truncate">{letter.title}</p>
-              <p className="text-sm text-content-muted line-clamp-2 mt-1">{stripHtml(letter.content)}</p>
+              <p className="text-sm text-content-muted line-clamp-2 mt-1">
+                {stripHtml(letter.content)}
+              </p>
               <div className="flex items-center justify-between mt-4">
                 <p className="text-xs text-content-faint flex items-center gap-1.5">
                   {letter.sentAt?.slice(0, 10)}
-                  {letter.image?.url && <Paperclip className="w-3 h-3" aria-label="Has photo" />}
+                  {letter.image?.url && (
+                    <Paperclip className="w-3 h-3" aria-label="Has photo" />
+                  )}
                 </p>
                 <div className="flex gap-1" onClick={(e) => e.stopPropagation()}>
-                  <button onClick={() => toggleFavorite.mutate(letter._id)} aria-label="Toggle favorite" className="p-1.5 rounded-full hover:bg-accent/15">
-                    <Heart className={`w-4 h-4 ${letter.isFavorite ? 'fill-accent text-accent' : ''}`} />
+                  <button
+                    onClick={() => toggleFavorite.mutate(letter._id)}
+                    aria-label="Toggle favorite"
+                    className="p-1.5 rounded-full hover:bg-accent/15"
+                  >
+                    <Heart
+                      className={`w-4 h-4 ${letter.isFavorite ? "fill-accent text-accent" : ""}`}
+                    />
                   </button>
-                  <button onClick={() => togglePin.mutate(letter._id)} aria-label="Toggle pin" className="p-1.5 rounded-full hover:bg-accent/15">
-                    <Pin className={`w-4 h-4 ${letter.isPinned ? 'fill-accent text-accent' : ''}`} />
+                  <button
+                    onClick={() => togglePin.mutate(letter._id)}
+                    aria-label="Toggle pin"
+                    className="p-1.5 rounded-full hover:bg-accent/15"
+                  >
+                    <Pin
+                      className={`w-4 h-4 ${letter.isPinned ? "fill-accent text-accent" : ""}`}
+                    />
                   </button>
-                  <button onClick={() => setDeleteId(letter._id)} aria-label="Delete letter" className="p-1.5 rounded-full hover:bg-red-400/10 text-red-400">
+                  <button
+                    onClick={() => setDeleteId(letter._id)}
+                    aria-label="Delete letter"
+                    className="p-1.5 rounded-full hover:bg-red-400/10 text-red-400"
+                  >
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
@@ -174,7 +207,9 @@ const Letters = () => {
         {activeLetter && (
           <div className="px-2 pb-4">
             <p className="font-hand text-xl opacity-60 text-right">
-              {activeLetter.sentAt ? format(new Date(activeLetter.sentAt), 'MMMM d, yyyy') : ''}
+              {activeLetter.sentAt
+                ? format(new Date(activeLetter.sentAt), "MMMM d, yyyy")
+                : ""}
             </p>
             <h2 className="font-display text-3xl mt-2 leading-8">{activeLetter.title}</h2>
 
@@ -203,12 +238,15 @@ const Letters = () => {
             />
 
             <p className="font-hand text-2xl leading-8 mt-8 text-right">
-              — {activeLetter.author?.name || 'with love'} ♡
+              — {activeLetter.author?.name || "with love"} ♡
             </p>
 
             <div className="mt-6 text-right">
               <button
-                onClick={() => { openEdit(activeLetter); setLetterOpen(false); }}
+                onClick={() => {
+                  openEdit(activeLetter);
+                  setLetterOpen(false);
+                }}
                 className="font-hand text-xl opacity-60 hover:opacity-100 underline underline-offset-4 transition"
               >
                 edit this letter
@@ -219,20 +257,37 @@ const Letters = () => {
       </Modal>
 
       <MediaLightbox
-        items={activeLetter?.image?.url ? [{ type: 'image', src: activeLetter.image.url, caption: activeLetter.title }] : []}
+        items={
+          activeLetter?.image?.url
+            ? [
+                {
+                  type: "image",
+                  src: activeLetter.image.url,
+                  caption: activeLetter.title,
+                },
+              ]
+            : []
+        }
         index={photoOpen ? 0 : null}
         onClose={() => setPhotoOpen(false)}
         onIndexChange={() => {}}
       />
 
-      <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title={editingId ? 'Edit letter' : 'Write a letter'}>
+      <Modal
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title={editingId ? "Edit letter" : "Write a letter"}
+      >
         <form onSubmit={handleSubmit} noValidate className="space-y-3">
           <FormField error={errors.title}>
             <input
               placeholder="Title"
               className="input-field"
               value={form.title}
-              onChange={(e) => { setForm((f) => ({ ...f, title: e.target.value })); clearError('title'); }}
+              onChange={(e) => {
+                setForm((f) => ({ ...f, title: e.target.value }));
+                clearError("title");
+              }}
             />
           </FormField>
           <FormField error={errors.content}>
@@ -241,7 +296,10 @@ const Letters = () => {
               rows={8}
               className="input-field"
               value={form.content}
-              onChange={(e) => { setForm((f) => ({ ...f, content: e.target.value })); clearError('content'); }}
+              onChange={(e) => {
+                setForm((f) => ({ ...f, content: e.target.value }));
+                clearError("content");
+              }}
             />
           </FormField>
 
@@ -249,7 +307,11 @@ const Letters = () => {
             <div>
               {form.image?.url ? (
                 <div className="flex items-center gap-3">
-                  <img src={form.image.url} alt="" className="w-16 h-16 rounded-lg object-cover" />
+                  <img
+                    src={form.image.url}
+                    alt=""
+                    className="w-16 h-16 rounded-lg object-cover"
+                  />
                   <button
                     type="button"
                     onClick={() => setForm((f) => ({ ...f, image: null }))}
@@ -262,7 +324,12 @@ const Letters = () => {
                 <FileUploader
                   label="Attach a photo"
                   accept="image/*"
-                  onUploaded={(res) => setForm((f) => ({ ...f, image: { url: res.url, publicId: res.publicId } }))}
+                  onUploaded={(res) =>
+                    setForm((f) => ({
+                      ...f,
+                      image: { url: res.url, publicId: res.publicId },
+                    }))
+                  }
                 />
               )}
             </div>
@@ -285,7 +352,8 @@ const Letters = () => {
               className="flex items-start gap-2 text-xs text-content-muted bg-accent/10 border border-accent/20 rounded-xl px-3 py-2.5"
             >
               <CalendarClock className="w-4 h-4 text-accent shrink-0 mt-0.5" />
-              You've already sent a letter today — one a day keeps them precious. You can still save this as a draft and send it tomorrow. 💌
+              You've already sent a letter today — one a day keeps them precious. You can
+              still save this as a draft and send it tomorrow. 💌
             </motion.p>
           )}
 
@@ -294,12 +362,17 @@ const Letters = () => {
             disabled={createLetter.isPending || updateLetter.isPending || blockSend}
             className="w-full !py-3"
           >
-            {editingId ? 'Save changes' : form.isDraft ? 'Save draft' : 'Seal letter'}
+            {editingId ? "Save changes" : form.isDraft ? "Save draft" : "Seal letter"}
           </Button>
         </form>
       </Modal>
 
-      <ConfirmDialog isOpen={!!deleteId} onClose={() => setDeleteId(null)} onConfirm={() => deleteLetter.mutate(deleteId)} description="This letter will be deleted forever." />
+      <ConfirmDialog
+        isOpen={!!deleteId}
+        onClose={() => setDeleteId(null)}
+        onConfirm={() => deleteLetter.mutate(deleteId)}
+        description="This letter will be deleted forever."
+      />
     </div>
   );
 };

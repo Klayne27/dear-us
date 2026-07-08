@@ -1,42 +1,124 @@
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Search, X, Heart } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { useSearch } from '../../hooks/useSearch.js';
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Search, X, Heart, Mail, Bell } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useSearch } from "../../hooks/useSearch.js";
+import { useNotifications } from "../../hooks/useNotifications.js";
+import { useAuthStore } from "../../stores/authStore.js";
+import { NAV_ITEMS } from "../../constants/navigation.js";
+import NotificationsSheet from "./NotificationsSheet.jsx";
 
 const SECTION_ROUTES = {
-  memories: '/memories',
-  timeline: '/timeline',
-  letters: '/letters',
-  songs: '/songs',
-  polaroids: '/polaroid-wall',
+  memories: "/memories",
+  timeline: "/timeline",
+  letters: "/letters",
+  songs: "/songs",
+  polaroids: "/polaroid-wall",
+};
+
+const pageTitle = (pathname) => {
+  if (pathname === "/") return "Our Universe";
+  return NAV_ITEMS.find((i) => i.path === pathname)?.label || "Our Universe";
+};
+
+const pageDescription = (pathname) => {
+  if (pathname === "/") return "Wayne & Cha";
+  return NAV_ITEMS.find((i) => i.path === pathname)?.description || "Wayne & Cha";
 };
 
 const Navbar = () => {
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState("");
   const [isSearchOpen, setSearchOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
   const { data } = useSearch(query);
+  const { data: notifications } = useNotifications();
+  const user = useAuthStore((s) => s.user);
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
 
   const hasResults = data && Object.values(data).some((arr) => arr.length > 0);
+  const unread = (notifications || []).filter((n) => !n.isRead).length;
 
   const closeSearch = () => {
     setSearchOpen(false);
-    setQuery('');
+    setQuery("");
   };
 
   return (
-    <header className="lg:hidden sticky top-0 z-40 glass border-b border-line/40 dark:border-white/10 px-4 py-3 flex items-center justify-between">
-      <Link to="/" className="flex items-center gap-2">
-        <Heart className="w-6 h-6 text-accent fill-accent" />
-        <span className="font-display text-lg text-gradient">Our Universe</span>
+    <header className="sticky top-0 z-40 glass border-b border-line/40 dark:border-white/10 px-3 py-2.5 flex items-center justify-between gap-2">
+      <Link to="/" className="flex  flex-col items-left min-w-0">
+        <motion.span
+          key={`title-${pathname}`}  
+          initial={{ opacity: 0, y: 4 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="font-display text-lg text-gradient truncate"
+        >
+          {pageTitle(pathname)}
+        </motion.span>
+        <motion.span
+          key={`desc-${pathname}`}
+          initial={{ opacity: 0, y: 4 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="text-content-muted text-xs"
+        >
+          {pageDescription(pathname)}
+        </motion.span>
       </Link>
-      <button
-        onClick={() => setSearchOpen((v) => !v)}
-        className="p-2 rounded-full hover:bg-accent/15"
-        aria-label="Search"
-      >
-        {isSearchOpen ? <X className="w-5 h-5" /> : <Search className="w-5 h-5" />}
-      </button>
+
+      <div className="flex items-center gap-0.5 shrink-0">
+        <button
+          onClick={() => setSearchOpen((v) => !v)}
+          className="p-2 rounded-full hover:bg-accent/15"
+          aria-label="Search"
+        >
+          {isSearchOpen ? <X className="w-5 h-5" /> : <Search className="w-5 h-5" />}
+        </button>
+
+        <Link
+          to="/letters"
+          aria-label="Letters"
+          className="p-2 rounded-full hover:bg-accent/15"
+        >
+          <Mail className="w-5 h-5" />
+        </Link>
+
+        <button
+          onClick={() => setNotifOpen(true)}
+          className="relative p-2 rounded-full hover:bg-accent/15"
+          aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
+        >
+          <Bell className="w-5 h-5" />
+          {unread > 0 && (
+            <motion.span
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              className="absolute top-0.5 right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-gradient-to-r from-accent to-accent-2 text-white text-[9px] font-bold grid place-items-center"
+            >
+              {unread > 9 ? "9+" : unread}
+            </motion.span>
+          )}
+        </button>
+
+        <button
+          onClick={() => navigate("/settings")}
+          aria-label="Settings and profile"
+          className="ml-1 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        >
+          <span className="w-8 h-8 rounded-full overflow-hidden bg-gradient-dreamy ring-2 ring-accent/40 text-white text-xs font-semibold grid place-items-center">
+            {user?.avatar ? (
+              <img
+                src={user.avatar}
+                alt={user.name}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              user?.name?.[0]
+            )}
+          </span>
+        </button>
+      </div>
+
+      <NotificationsSheet isOpen={notifOpen} onClose={() => setNotifOpen(false)} />
 
       <AnimatePresence>
         {isSearchOpen && (
@@ -58,11 +140,13 @@ const Navbar = () => {
                 {Object.entries(data).map(([key, arr]) =>
                   arr.length > 0 ? (
                     <div key={key}>
-                      <p className="text-xs uppercase tracking-wide text-content-faint mb-1">{key}</p>
+                      <p className="text-xs uppercase tracking-wide text-content-faint mb-1">
+                        {key}
+                      </p>
                       {arr.slice(0, 3).map((item) => (
                         <Link
                           key={item._id}
-                          to={SECTION_ROUTES[key] || '/'}
+                          to={SECTION_ROUTES[key] || "/"}
                           onClick={closeSearch}
                           className="block truncate py-1 rounded-lg px-2 -mx-2 hover:bg-accent/10 transition"
                         >
@@ -70,7 +154,7 @@ const Navbar = () => {
                         </Link>
                       ))}
                     </div>
-                  ) : null
+                  ) : null,
                 )}
               </div>
             )}

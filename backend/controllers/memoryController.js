@@ -3,6 +3,7 @@ import { success, AppError } from '../utils/apiResponse.js';
 import Memory from '../models/Memory.js';
 import { deleteFromCloudinary } from '../services/cloudinaryService.js';
 import escapeRegex from '../utils/escapeRegex.js';
+import { notifyPartner } from '../services/notificationService.js';
 
 // @route GET /api/memories
 export const getMemories = asyncHandler(async (req, res) => {
@@ -40,6 +41,7 @@ export const getMemory = asyncHandler(async (req, res) => {
 
 export const createMemory = asyncHandler(async (req, res) => {
   const memory = await Memory.create({ ...req.body, createdBy: req.user._id });
+  notifyPartner(req.user._id, 'memory', memory.title);
   success(res, 201, { memory }, 'Memory created');
 });
 

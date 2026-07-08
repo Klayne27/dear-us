@@ -1,20 +1,32 @@
-import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { Plus, Trash2, Pencil, MapPin, Calendar } from 'lucide-react';
-import { format } from 'date-fns';
-import { useTimeline, useCreateTimelineEvent, useUpdateTimelineEvent, useDeleteTimelineEvent } from '../hooks/useTimeline.js';
-import PageHeader from '../components/common/PageHeader.jsx';
-import Loader from '../components/common/Loader.jsx';
-import EmptyState from '../components/common/EmptyState.jsx';
-import Modal from '../components/common/Modal.jsx';
-import ConfirmDialog from '../components/common/ConfirmDialog.jsx';
-import FileUploader from '../components/common/FileUploader.jsx';
-import Button from '../components/common/Button.jsx';
-import FormField from '../components/common/FormField.jsx';
-import MediaLightbox from '../components/common/MediaLightbox.jsx';
-import { useFormValidation, required } from '../hooks/useFormValidation.js';
+import { useState } from "react";
+import { motion } from "framer-motion";
+import { Plus, Trash2, Pencil, MapPin, Calendar } from "lucide-react";
+import { format } from "date-fns";
+import {
+  useTimeline,
+  useCreateTimelineEvent,
+  useUpdateTimelineEvent,
+  useDeleteTimelineEvent,
+} from "../hooks/useTimeline.js";
+import PageHeader from "../components/common/PageHeader.jsx";
+import Loader from "../components/common/Loader.jsx";
+import EmptyState from "../components/common/EmptyState.jsx";
+import Modal from "../components/common/Modal.jsx";
+import ConfirmDialog from "../components/common/ConfirmDialog.jsx";
+import FileUploader from "../components/common/FileUploader.jsx";
+import Button from "../components/common/Button.jsx";
+import FormField from "../components/common/FormField.jsx";
+import MediaLightbox from "../components/common/MediaLightbox.jsx";
+import { useFormValidation, required } from "../hooks/useFormValidation.js";
 
-const emptyForm = { title: '', description: '', date: '', images: [], videos: [], location: { name: '' } };
+const emptyForm = {
+  title: "",
+  description: "",
+  date: "",
+  images: [],
+  videos: [],
+  location: { name: "" },
+};
 
 const Timeline = () => {
   const { data: events, isLoading } = useTimeline();
@@ -28,11 +40,16 @@ const Timeline = () => {
   const [deleteId, setDeleteId] = useState(null);
   const [lightbox, setLightbox] = useState(null); // { items, index }
   const { errors, validate, clearError, clearAll } = useFormValidation({
-    title: [required('Give this milestone a title')],
-    date: [required('When did this happen?')],
+    title: [required("Give this milestone a title")],
+    date: [required("When did this happen?")],
   });
 
-  const openCreate = () => { setForm(emptyForm); setEditingId(null); clearAll(); setModalOpen(true); };
+  const openCreate = () => {
+    setForm(emptyForm);
+    setEditingId(null);
+    clearAll();
+    setModalOpen(true);
+  };
   const openEdit = (event) => {
     setForm({ ...emptyForm, ...event, date: event.date?.slice(0, 10) });
     setEditingId(event._id);
@@ -42,7 +59,11 @@ const Timeline = () => {
 
   const openLightbox = (event, index) => {
     setLightbox({
-      items: event.images.map((img) => ({ type: 'image', src: img.url, caption: event.title })),
+      items: event.images.map((img) => ({
+        type: "image",
+        src: img.url,
+        caption: event.title,
+      })),
       index,
     });
   };
@@ -52,7 +73,10 @@ const Timeline = () => {
     if (!validate(form)) return;
     const payload = { ...form };
     if (editingId) {
-      updateEvent.mutate({ id: editingId, ...payload }, { onSuccess: () => setModalOpen(false) });
+      updateEvent.mutate(
+        { id: editingId, ...payload },
+        { onSuccess: () => setModalOpen(false) },
+      );
     } else {
       createEvent.mutate(payload, { onSuccess: () => setModalOpen(false) });
     }
@@ -60,16 +84,23 @@ const Timeline = () => {
 
   return (
     <div className="page-container">
-      <PageHeader
+      {/* <PageHeader
         title="Our Timeline"
         subtitle="Every milestone, from the very first hello"
         action={<Button onClick={openCreate}><Plus className="w-4 h-4" /> Add milestone</Button>}
-      />
+      /> */}
+      <Button className="" onClick={openCreate}>
+        <Plus className="w-4 h-4 " /> Add milestone
+      </Button>
 
       {isLoading ? (
         <Loader />
       ) : events?.length === 0 ? (
-        <EmptyState icon={Calendar} title="No milestones yet" subtitle="Add your first memory to start the timeline." />
+        <EmptyState
+          icon={Calendar}
+          title="No milestones yet"
+          subtitle="Add your first memory to start the timeline."
+        />
       ) : (
         <div className="relative pl-8 space-y-8">
           {/* constellation spine */}
@@ -93,19 +124,31 @@ const Timeline = () => {
               <div className="card-cosmic p-5">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="text-xs text-content-faint">{format(new Date(event.date), 'MMMM d, yyyy')}</p>
+                    <p className="text-xs text-content-faint">
+                      {format(new Date(event.date), "MMMM d, yyyy")}
+                    </p>
                     <h3 className="font-display text-xl mt-1">{event.title}</h3>
                   </div>
                   <div className="flex gap-1 shrink-0">
-                    <button onClick={() => openEdit(event)} aria-label="Edit milestone" className="p-2 rounded-full hover:bg-accent/15">
+                    <button
+                      onClick={() => openEdit(event)}
+                      aria-label="Edit milestone"
+                      className="p-2 rounded-full hover:bg-accent/15"
+                    >
                       <Pencil className="w-4 h-4" />
                     </button>
-                    <button onClick={() => setDeleteId(event._id)} aria-label="Delete milestone" className="p-2 rounded-full hover:bg-red-400/10 text-red-400">
+                    <button
+                      onClick={() => setDeleteId(event._id)}
+                      aria-label="Delete milestone"
+                      className="p-2 rounded-full hover:bg-red-400/10 text-red-400"
+                    >
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
-                {event.description && <p className="text-sm mt-2 text-content-muted">{event.description}</p>}
+                {event.description && (
+                  <p className="text-sm mt-2 text-content-muted">{event.description}</p>
+                )}
                 {event.location?.name && (
                   <p className="text-xs mt-2 flex items-center gap-1 text-content-faint">
                     <MapPin className="w-3.5 h-3.5" /> {event.location.name}
@@ -144,14 +187,21 @@ const Timeline = () => {
         onIndexChange={(index) => setLightbox((l) => ({ ...l, index }))}
       />
 
-      <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title={editingId ? 'Edit milestone' : 'New milestone'}>
+      <Modal
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title={editingId ? "Edit milestone" : "New milestone"}
+      >
         <form onSubmit={handleSubmit} noValidate className="space-y-3">
           <FormField error={errors.title}>
             <input
               placeholder="Title"
               className="input-field"
               value={form.title}
-              onChange={(e) => { setForm((f) => ({ ...f, title: e.target.value })); clearError('title'); }}
+              onChange={(e) => {
+                setForm((f) => ({ ...f, title: e.target.value }));
+                clearError("title");
+              }}
             />
           </FormField>
           <textarea
@@ -166,22 +216,39 @@ const Timeline = () => {
               type="date"
               className="input-field"
               value={form.date}
-              onChange={(e) => { setForm((f) => ({ ...f, date: e.target.value })); clearError('date'); }}
+              onChange={(e) => {
+                setForm((f) => ({ ...f, date: e.target.value }));
+                clearError("date");
+              }}
             />
           </FormField>
           <input
             placeholder="Location (optional)"
             className="input-field"
-            value={form.location?.name || ''}
-            onChange={(e) => setForm((f) => ({ ...f, location: { ...f.location, name: e.target.value } }))}
+            value={form.location?.name || ""}
+            onChange={(e) =>
+              setForm((f) => ({
+                ...f,
+                location: { ...f.location, name: e.target.value },
+              }))
+            }
           />
           <FileUploader
             label="Add a photo (optional)"
             accept="image/*"
-            onUploaded={(res) => setForm((f) => ({ ...f, images: [...(f.images || []), { url: res.url, publicId: res.publicId }] }))}
+            onUploaded={(res) =>
+              setForm((f) => ({
+                ...f,
+                images: [...(f.images || []), { url: res.url, publicId: res.publicId }],
+              }))
+            }
           />
-          <Button type="submit" disabled={createEvent.isPending || updateEvent.isPending} className="w-full !py-3">
-            {editingId ? 'Save changes' : 'Add to timeline'}
+          <Button
+            type="submit"
+            disabled={createEvent.isPending || updateEvent.isPending}
+            className="w-full !py-3"
+          >
+            {editingId ? "Save changes" : "Add to timeline"}
           </Button>
         </form>
       </Modal>

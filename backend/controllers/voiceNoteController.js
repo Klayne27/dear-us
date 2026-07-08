@@ -2,6 +2,7 @@ import asyncHandler from '../utils/asyncHandler.js';
 import { success, AppError } from '../utils/apiResponse.js';
 import VoiceNote from '../models/VoiceNote.js';
 import { deleteFromCloudinary } from '../services/cloudinaryService.js';
+import { notifyPartner } from '../services/notificationService.js';
 
 export const getVoiceNotes = asyncHandler(async (req, res) => {
   const notes = await VoiceNote.find().sort('-date').populate('createdBy', 'name avatar');
@@ -10,6 +11,7 @@ export const getVoiceNotes = asyncHandler(async (req, res) => {
 
 export const createVoiceNote = asyncHandler(async (req, res) => {
   const note = await VoiceNote.create({ ...req.body, createdBy: req.user._id });
+  notifyPartner(req.user._id, 'voiceNote', note.title);
   success(res, 201, { note }, 'Voice note created');
 });
 

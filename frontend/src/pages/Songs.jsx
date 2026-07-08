@@ -1,22 +1,36 @@
-import { useEffect, useState } from 'react';
-import { motion, Reorder } from 'framer-motion';
-import { useQueryClient } from '@tanstack/react-query';
-import ReactPlayer from 'react-player/youtube';
+import { useEffect, useState } from "react";
+import { motion, Reorder } from "framer-motion";
+import { useQueryClient } from "@tanstack/react-query";
+import ReactPlayer from "react-player/youtube";
 import {
-  Plus, Trash2, Music, Play, Pause, SkipBack, SkipForward, GripVertical, ExternalLink, Youtube,
-} from 'lucide-react';
-import { useSongs, useCreateSong, useDeleteSong, useReorderSongs } from '../hooks/useSongs.js';
-import PageHeader from '../components/common/PageHeader.jsx';
-import Loader from '../components/common/Loader.jsx';
-import EmptyState from '../components/common/EmptyState.jsx';
-import Modal from '../components/common/Modal.jsx';
-import ConfirmDialog from '../components/common/ConfirmDialog.jsx';
-import Button from '../components/common/Button.jsx';
-import FormField from '../components/common/FormField.jsx';
-import { useFormValidation, required } from '../hooks/useFormValidation.js';
-import { useDebouncedValue } from '../hooks/useDebounce.js';
-import { getYouTubeId, youTubeThumb, fetchYouTubeMeta } from '../utils/youtube.js';
-import { formatDate } from '../utils/dateUtils.js';
+  Plus,
+  Trash2,
+  Music,
+  Play,
+  Pause,
+  SkipBack,
+  SkipForward,
+  GripVertical,
+  ExternalLink,
+  Youtube,
+} from "lucide-react";
+import {
+  useSongs,
+  useCreateSong,
+  useDeleteSong,
+  useReorderSongs,
+} from "../hooks/useSongs.js";
+import PageHeader from "../components/common/PageHeader.jsx";
+import Loader from "../components/common/Loader.jsx";
+import EmptyState from "../components/common/EmptyState.jsx";
+import Modal from "../components/common/Modal.jsx";
+import ConfirmDialog from "../components/common/ConfirmDialog.jsx";
+import Button from "../components/common/Button.jsx";
+import FormField from "../components/common/FormField.jsx";
+import { useFormValidation, required } from "../hooks/useFormValidation.js";
+import { useDebouncedValue } from "../hooks/useDebounce.js";
+import { getYouTubeId, youTubeThumb, fetchYouTubeMeta } from "../utils/youtube.js";
+import { formatDate } from "../utils/dateUtils.js";
 
 const SongRow = ({ song, isActive, isPlaying, onPlay, onDelete, onDragEnd }) => {
   const videoId = getYouTubeId(song.youtubeLink);
@@ -126,12 +140,15 @@ const Songs = () => {
   const [isPlaying, setIsPlaying] = useState(false);
 
   // add-song form
-  const [link, setLink] = useState('');
+  const [link, setLink] = useState("");
   const debouncedLink = useDebouncedValue(link, 400);
   const previewId = getYouTubeId(debouncedLink);
   const [meta, setMeta] = useState(null);
   const { errors, validate, clearError, clearAll } = useFormValidation({
-    link: [required('Paste a YouTube link'), (v) => (getYouTubeId(v) ? null : "That doesn't look like a YouTube link")],
+    link: [
+      required("Paste a YouTube link"),
+      (v) => (getYouTubeId(v) ? null : "That doesn't look like a YouTube link"),
+    ],
   });
 
   useEffect(() => {
@@ -139,9 +156,13 @@ const Songs = () => {
     if (!previewId) return undefined;
     let cancelled = false;
     fetchYouTubeMeta(debouncedLink)
-      .then((m) => { if (!cancelled) setMeta(m); })
+      .then((m) => {
+        if (!cancelled) setMeta(m);
+      })
       .catch(() => {});
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [previewId, debouncedLink]);
 
   const list = songs || [];
@@ -171,12 +192,12 @@ const Songs = () => {
   };
 
   const commitOrder = () => {
-    const ordered = qc.getQueryData(['songs']) || [];
+    const ordered = qc.getQueryData(["songs"]) || [];
     reorder.mutate(ordered.map((s, idx) => ({ id: s._id, order: idx })));
   };
 
   const openModal = () => {
-    setLink('');
+    setLink("");
     setMeta(null);
     clearAll();
     setModalOpen(true);
@@ -187,18 +208,24 @@ const Songs = () => {
     if (!validate({ link })) return;
     createSong.mutate(
       {
-        title: meta?.title || 'Untitled song',
-        artist: meta?.author_name || 'YouTube',
+        title: meta?.title || "Untitled song",
+        artist: meta?.author_name || "YouTube",
         youtubeLink: link.trim(),
         order: list.length,
       },
-      { onSuccess: () => { setModalOpen(false); setLink(''); setMeta(null); } }
+      {
+        onSuccess: () => {
+          setModalOpen(false);
+          setLink("");
+          setMeta(null);
+        },
+      },
     );
   };
 
   return (
     <div className="page-container">
-      <PageHeader
+      {/* <PageHeader
         title="Our Playlist"
         subtitle={`The soundtrack to our love story${list.length ? ` · ${list.length} song${list.length === 1 ? "" : "s"}` : ""}`}
         action={
@@ -206,7 +233,10 @@ const Songs = () => {
             <Plus className="w-4 h-4" /> Add a song
           </Button>
         }
-      />
+      /> */}
+      <Button className="mb-6" onClick={openModal}>
+        <Plus className="w-4 h-4" /> Add a song
+      </Button>
 
       {isLoading ? (
         <Loader label="Tuning our playlist..." />

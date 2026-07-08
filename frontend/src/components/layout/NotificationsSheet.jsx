@@ -1,0 +1,125 @@
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
+import { GitCommit, Image, LayoutGrid, Mail, Mic, BellOff } from 'lucide-react';
+import { formatDistanceToNow } from 'date-fns';
+import { useNotifications, useMarkAllNotificationsRead } from '../../hooks/useNotifications.js';
+import { useOverlay } from '../../hooks/useOverlay.js';
+import Loader from '../common/Loader.jsx';
+
+const TYPE_META = {
+  timeline: { icon: GitCommit, verb: 'added a milestone to the timeline', path: '/timeline', tint: 'bg-pastel-blue-dark/20 text-pastel-blue-dark' },
+  memory: { icon: Image, verb: 'added a memory', path: '/memories', tint: 'bg-accent/15 text-accent' },
+  polaroid: { icon: LayoutGrid, verb: 'pinned a polaroid', path: '/polaroid-wall', tint: 'bg-lavender-dark/25 text-lavender-dark' },
+  letter: { icon: Mail, verb: 'sent you a letter', path: '/letters', tint: 'bg-accent/15 text-accent' },
+  voiceNote: { icon: Mic, verb: 'left a voice note', path: '/voice-notes', tint: 'bg-pastel-blue-dark/20 text-pastel-blue-dark' },
+};
+
+// Mounted fresh each time the sheet opens: remembers which items were unread
+// at that moment (so "new" styling survives the mark-all-read), then marks
+// everything read.
+const SheetContent = ({ onClose }) => {
+  const { data, isLoading } = useNotifications();
+  const markAll = useMarkAllNotificationsRead();
+  const navigate = useNavigate();
+  const items = data || [];
+  const [newIds] = useState(() => new Set(items.filter((n) => !n.isRead).map((n) => n._id)));
+
+  useEffect(() => {
+    if (items.some((n) => !n.isRead)) markAll.mutate();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const open = (n) => {
+    onClose();
+    navigate(TYPE_META[n.type]?.path || '/');
+  };
+
+  if (isLoading) return <Loader label="Checking for news..." />;
+
+  if (items.length === 0) {
+    return (
+      <div className="flex flex-col items-center gap-2 py-10 text-center">
+        <BellOff className="w-8 h-8 text-content-faint" />
+        <p className="text-sm text-content-muted">Nothing yet — go make a memory together 💗</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-1.5 max-h-[55vh] overflow-y-auto -mx-2 px-2">
+      {items.map((n) => {
+        const meta = TYPE_META[n.type] || TYPE_META.memory;
+        const Icon = meta.icon;
+        const isNew = newIds.has(n._id);
+        return (
+          <button
+            key={n._id}
+            type="button"
+            onClick={() => open(n)}
+            className={`w-full flex items-start gap-3 p-3 rounded-2xl text-left transition-colors hover:bg-accent/10 ${
+              isNew ? 'bg-accent/10' : ''
+            }`}
+          >
+            <span className={`w-9 h-9 rounded-full grid place-items-center shrink-0 ${meta.tint}`}>
+              <Icon className="w-4 h-4" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm">
+                <span className="font-semibold">{n.actor?.name || 'Someone'}</span> {meta.verb}
+              </span>
+              {n.title && <span className="block text-xs text-content-muted truncate">"{n.title}"</span>}
+              <span className="block text-[10px] text-content-faint mt-0.5">
+                {formatDistanceToNow(new Date(n.createdAt), { addSuffix: true })}
+              </span>
+            </span>
+            {isNew && <span className="w-2 h-2 rounded-full bg-accent shrink-0 mt-1.5" aria-label="New" />}
+          </button>
+        );
+      })}
+    </div>
+  );
+};
+
+const NotificationsSheet = ({ isOpen, onClose }) => {
+  const panelRef = useRef(null);
+  useOverlay({ isOpen, onClose, panelRef });
+
+  return createPortal(
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={onClose}
+        >
+          <motion.div
+            ref={panelRef}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Notifications"
+            initial={{ y: '100%' }}
+            animate={{ y: 0 }}
+            exit={{ y: '100%' }}
+            transition={{ type: 'spring', stiffness: 320, damping: 32 }}
+            className="absolute bottom-0 inset-x-0 mx-auto w-full max-w-md card-cosmic !rounded-b-none !rounded-t-3xl p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] outline-none"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <span aria-hidden className="block mx-auto mb-4 w-10 h-1 rounded-full bg-content/15" />
+            <h2 className="font-display text-xl mb-4 flex items-center gap-2">
+              Notifications <span className="text-accent text-xs" aria-hidden>✦</span>
+            </h2>
+            <SheetContent onClose={onClose} />
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>,
+    document.body
+  );
+};
+
+export default NotificationsSheet;

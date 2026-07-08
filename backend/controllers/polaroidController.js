@@ -2,6 +2,7 @@ import asyncHandler from '../utils/asyncHandler.js';
 import { success, AppError } from '../utils/apiResponse.js';
 import Polaroid from '../models/Polaroid.js';
 import { deleteFromCloudinary } from '../services/cloudinaryService.js';
+import { notifyPartner } from '../services/notificationService.js';
 
 export const getPolaroids = asyncHandler(async (req, res) => {
   const polaroids = await Polaroid.find().sort({ isPinned: -1, order: 1, createdAt: -1 }).populate('author', 'name avatar');
@@ -10,6 +11,7 @@ export const getPolaroids = asyncHandler(async (req, res) => {
 
 export const createPolaroid = asyncHandler(async (req, res) => {
   const polaroid = await Polaroid.create({ ...req.body, author: req.user._id });
+  notifyPartner(req.user._id, 'polaroid', polaroid.title);
   success(res, 201, { polaroid }, 'Polaroid created');
 });
 

@@ -88,7 +88,7 @@ const MoreSheet = ({ isOpen, onClose }) => {
                 </NavLink>
               ))}
             </div>
-
+{/* 
             <div className="flex gap-2 pt-4 border-t border-line/40 dark:border-white/10">
               <button onClick={toggleTheme} className="btn-secondary flex-1 !py-2.5 text-sm">
                 {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
@@ -100,7 +100,7 @@ const MoreSheet = ({ isOpen, onClose }) => {
               >
                 <LogOut className="w-4 h-4" /> Logout
               </button>
-            </div>
+            </div> */}
           </motion.div>
         </motion.div>
       )}
