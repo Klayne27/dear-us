@@ -85,12 +85,6 @@ const Dreams = () => {
 
   return (
     <div className="page-container">
-      {/* <PageHeader
-        title="Dreams"
-        subtitle="Our bucket list of places and adventures"
-        action={<Button onClick={openCreate}><Plus className="w-4 h-4" /> Add dream</Button>}
-      /> */}
-
       <Button className="mb-6" onClick={openCreate}>
         <Plus className="w-4 h-4" /> Add dream
       </Button>

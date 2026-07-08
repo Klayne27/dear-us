@@ -225,15 +225,6 @@ const Songs = () => {
 
   return (
     <div className="page-container">
-      {/* <PageHeader
-        title="Our Playlist"
-        subtitle={`The soundtrack to our love story${list.length ? ` · ${list.length} song${list.length === 1 ? "" : "s"}` : ""}`}
-        action={
-          <Button onClick={openModal}>
-            <Plus className="w-4 h-4" /> Add a song
-          </Button>
-        }
-      /> */}
       <Button className="mb-6" onClick={openModal}>
         <Plus className="w-4 h-4" /> Add a song
       </Button>

@@ -221,11 +221,6 @@ const PolaroidWall = () => {
 
   return (
     <div className="page-container">
-      {/* <PageHeader
-        title="Polaroid Wall"
-        subtitle="Flip a polaroid to read the story behind it"
-        action={<Button onClick={openCreate}><Plus className="w-4 h-4" /> Add polaroid</Button>}
-      /> */}
       <Button className="mb-6" onClick={openCreate}>
         <Plus className="w-4 h-4" /> Add polaroid
       </Button>

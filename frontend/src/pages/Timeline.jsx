@@ -84,11 +84,7 @@ const Timeline = () => {
 
   return (
     <div className="page-container">
-      {/* <PageHeader
-        title="Our Timeline"
-        subtitle="Every milestone, from the very first hello"
-        action={<Button onClick={openCreate}><Plus className="w-4 h-4" /> Add milestone</Button>}
-      /> */}
+
       <Button className="" onClick={openCreate}>
         <Plus className="w-4 h-4 " /> Add milestone
       </Button>

@@ -110,12 +110,6 @@ const Letters = () => {
 
   return (
     <div className="page-container">
-      {/* <PageHeader
-        title="Letters"
-        subtitle="Words we've written to each other"
-        action={<Button onClick={openCreate}><Plus className="w-4 h-4" /> Write a letter</Button>}
-      /> */}
-
       <Button className='mb-6' onClick={openCreate}>
         <Plus className="w-4 h-4" /> Write a letter
       </Button>

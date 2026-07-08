@@ -117,12 +117,6 @@ const Memories = () => {
 
   return (
     <div className="page-container">
-      {/* <PageHeader
-        title="Memories"
-        subtitle="Every photo, video, and voice we've collected"
-        action={<Button onClick={() => setModalOpen(true)}><Plus className="w-4 h-4" /> Add memory</Button>}
-      /> */}
-
       <Button className="mb-6" onClick={() => setModalOpen(true)}>
         <Plus className="w-4 h-4" /> Add memory
       </Button>

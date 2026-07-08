@@ -73,7 +73,6 @@ const Settings = () => {
 
   return (
     <div className="page-container">
-      {/* <PageHeader title="Settings" subtitle="Make our universe feel like home" /> */}
 
       <div className="space-y-6">
         <SectionCard icon={User} title="Profile">

@@ -121,11 +121,6 @@ const VoiceNotes = () => {
 
   return (
     <div className="page-container">
-      {/* <PageHeader
-        title="Voice Notes"
-        subtitle="Little sounds of us"
-        action={<Button onClick={openModal}><Plus className="w-4 h-4" /> Add voice note</Button>}
-      /> */}
       <Button className='mb-6' onClick={openModal}>
         <Plus className="w-4 h-4 " /> Add voice note
       </Button>
