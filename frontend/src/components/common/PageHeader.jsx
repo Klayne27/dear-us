@@ -8,7 +8,7 @@ const PageHeader = ({ title, subtitle, action }) => (
   >
     <div>
       <h1 className="font-display text-3xl sm:text-4xl">{title}</h1>
-      {subtitle && <p className="text-ink/60 dark:text-white/50 mt-1">{subtitle}</p>}
+      {subtitle && <p className="text-content-muted mt-1">{subtitle}</p>}
     </div>
     {action}
   </motion.div>

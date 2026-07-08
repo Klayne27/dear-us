@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import * as service from '../services/polaroidService.js';
 import { getErrorMessage } from '../services/api.js';
+import { useOptimisticMutation, toggleField, removeById, applyOrder } from './optimistic.js';
 
 export const usePolaroids = () => useQuery({ queryKey: ['polaroids'], queryFn: service.fetchPolaroids });
 
@@ -23,29 +24,25 @@ export const useUpdatePolaroid = () => {
   });
 };
 
-export const useDeletePolaroid = () => {
-  const qc = useQueryClient();
-  return useMutation({
+export const useDeletePolaroid = () =>
+  useOptimisticMutation({
     mutationFn: service.deletePolaroid,
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['polaroids'] }); toast.success('Polaroid removed'); },
-    onError: (e) => toast.error(getErrorMessage(e)),
+    queryKey: ['polaroids'],
+    updater: removeById,
+    successMessage: 'Polaroid removed',
   });
-};
 
-export const useTogglePinPolaroid = () => {
-  const qc = useQueryClient();
-  return useMutation({
+export const useTogglePinPolaroid = () =>
+  useOptimisticMutation({
     mutationFn: service.togglePinPolaroid,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['polaroids'] }),
-    onError: (e) => toast.error(getErrorMessage(e)),
+    queryKey: ['polaroids'],
+    updater: toggleField('isPinned'),
   });
-};
 
-export const useReorderPolaroids = () => {
-  const qc = useQueryClient();
-  return useMutation({
+// optimistic reorder is what stops the drag-drop from visibly snapping back
+export const useReorderPolaroids = () =>
+  useOptimisticMutation({
     mutationFn: service.reorderPolaroids,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['polaroids'] }),
-    onError: (e) => toast.error(getErrorMessage(e)),
+    queryKey: ['polaroids'],
+    updater: applyOrder,
   });
-};

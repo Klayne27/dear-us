@@ -16,7 +16,7 @@ const EmptyState = ({ icon: Icon, title, subtitle, action }) => (
       </motion.div>
     )}
     <h3 className="font-display text-xl">{title}</h3>
-    {subtitle && <p className="text-sm text-ink/60 dark:text-white/50 max-w-sm">{subtitle}</p>}
+    {subtitle && <p className="text-sm text-content-muted max-w-sm">{subtitle}</p>}
     {action}
   </motion.div>
 );

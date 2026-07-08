@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import * as service from '../services/timelineService.js';
 import { getErrorMessage } from '../services/api.js';
+import { useOptimisticMutation, removeById } from './optimistic.js';
 
 export const useTimeline = () => useQuery({ queryKey: ['timeline'], queryFn: service.fetchTimelineEvents });
 
@@ -23,11 +24,10 @@ export const useUpdateTimelineEvent = () => {
   });
 };
 
-export const useDeleteTimelineEvent = () => {
-  const qc = useQueryClient();
-  return useMutation({
+export const useDeleteTimelineEvent = () =>
+  useOptimisticMutation({
     mutationFn: service.deleteTimelineEvent,
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['timeline'] }); toast.success('Milestone deleted'); },
-    onError: (e) => toast.error(getErrorMessage(e)),
+    queryKey: ['timeline'],
+    updater: removeById,
+    successMessage: 'Milestone deleted',
   });
-};

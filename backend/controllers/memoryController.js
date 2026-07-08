@@ -2,6 +2,7 @@ import asyncHandler from '../utils/asyncHandler.js';
 import { success, AppError } from '../utils/apiResponse.js';
 import Memory from '../models/Memory.js';
 import { deleteFromCloudinary } from '../services/cloudinaryService.js';
+import escapeRegex from '../utils/escapeRegex.js';
 
 // @route GET /api/memories
 export const getMemories = asyncHandler(async (req, res) => {
@@ -10,7 +11,10 @@ export const getMemories = asyncHandler(async (req, res) => {
   if (type) filter.type = type;
   if (tag) filter.tags = tag;
   if (favorite === 'true') filter.isFavorite = true;
-  if (search) filter.$text = { $search: search };
+  if (search) {
+    const rx = { $regex: escapeRegex(search), $options: 'i' };
+    filter.$or = [{ title: rx }, { description: rx }, { tags: rx }];
+  }
 
   const skip = (Number(page) - 1) * Number(limit);
 

@@ -3,6 +3,7 @@ import toast from 'react-hot-toast';
 import * as memoryService from '../services/memoryService.js';
 import { getErrorMessage } from '../services/api.js';
 import { fireConfetti } from '../utils/confetti.js';
+import { useOptimisticMutation, toggleField, removeById } from './optimistic.js';
 
 export const useMemories = (filters = {}) =>
   useInfiniteQuery({
@@ -41,24 +42,18 @@ export const useUpdateMemory = () => {
   });
 };
 
-export const useDeleteMemory = () => {
-  const qc = useQueryClient();
-  return useMutation({
+export const useDeleteMemory = () =>
+  useOptimisticMutation({
     mutationFn: memoryService.deleteMemory,
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['memories'] });
-      qc.invalidateQueries({ queryKey: ['stats'] });
-      toast.success('Memory deleted');
-    },
-    onError: (e) => toast.error(getErrorMessage(e)),
+    queryKey: ['memories'],
+    updater: removeById,
+    invalidateKeys: [['stats']],
+    successMessage: 'Memory deleted',
   });
-};
 
-export const useToggleFavoriteMemory = () => {
-  const qc = useQueryClient();
-  return useMutation({
+export const useToggleFavoriteMemory = () =>
+  useOptimisticMutation({
     mutationFn: memoryService.toggleFavoriteMemory,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['memories'] }),
-    onError: (e) => toast.error(getErrorMessage(e)),
+    queryKey: ['memories'],
+    updater: toggleField('isFavorite'),
   });
-};

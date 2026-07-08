@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import * as service from '../services/dreamService.js';
 import { getErrorMessage } from '../services/api.js';
+import { useOptimisticMutation, removeById } from './optimistic.js';
 
 export const useDreams = () => useQuery({ queryKey: ['dreams'], queryFn: service.fetchDreams });
 
@@ -23,20 +24,24 @@ export const useUpdateDream = () => {
   });
 };
 
-export const useDeleteDream = () => {
-  const qc = useQueryClient();
-  return useMutation({
+export const useDeleteDream = () =>
+  useOptimisticMutation({
     mutationFn: service.deleteDream,
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['dreams'] }); toast.success('Dream removed'); },
-    onError: (e) => toast.error(getErrorMessage(e)),
+    queryKey: ['dreams'],
+    updater: removeById,
+    successMessage: 'Dream removed',
   });
-};
 
-export const useToggleCompleteDream = () => {
-  const qc = useQueryClient();
-  return useMutation({
+export const useToggleCompleteDream = () =>
+  useOptimisticMutation({
     mutationFn: service.toggleCompleteDream,
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['dreams'] }); qc.invalidateQueries({ queryKey: ['stats'] }); toast.success('Dream status updated! 🎉'); },
-    onError: (e) => toast.error(getErrorMessage(e)),
+    queryKey: ['dreams'],
+    updater: (items, id) =>
+      items.map((d) =>
+        d._id === id
+          ? { ...d, isCompleted: !d.isCompleted, progress: !d.isCompleted ? 100 : d.progress }
+          : d
+      ),
+    invalidateKeys: [['stats']],
+    successMessage: 'Dream status updated! 🎉',
   });
-};

@@ -1,95 +1,208 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Moon, Sun, User, Calendar, Palette } from 'lucide-react';
+import { Moon, Sun, User, Calendar, Palette, Heart, Sparkles } from 'lucide-react';
 import { useAuthStore } from '../stores/authStore.js';
 import { useThemeStore } from '../stores/themeStore.js';
 import { useUpdateProfile, useUsers } from '../hooks/useUsers.js';
+import * as userService from '../services/userService.js';
 import PageHeader from '../components/common/PageHeader.jsx';
 import FileUploader from '../components/common/FileUploader.jsx';
 import Button from '../components/common/Button.jsx';
+import FormField from '../components/common/FormField.jsx';
+import { useFormValidation, required } from '../hooks/useFormValidation.js';
 
-const ACCENTS = ['#e8a1bd', '#a1c2e8', '#c9b6e4', '#f6c667', '#8fd3b6'];
+// Curated to stay on-theme AND keep white button text readable.
+const ACCENTS = ['#e8a1bd', '#a1c2e8', '#c9b6e4', '#d67d9b', '#84a9d9'];
+const DEFAULT_ACCENT = '#e8a1bd';
+
+const SectionCard = ({ icon: Icon, title, children }) => (
+  <div className="card-cosmic p-6">
+    <h3 className="font-display text-lg mb-5 flex items-center gap-2.5">
+      <span className="w-8 h-8 rounded-lg bg-accent/15 text-accent grid place-items-center">
+        <Icon className="w-[18px] h-[18px]" />
+      </span>
+      {title}
+    </h3>
+    {children}
+  </div>
+);
+
+const UserBubble = ({ u }) => (
+  <div className="flex flex-col items-center gap-2">
+    <div className="w-16 h-16 rounded-full overflow-hidden bg-gradient-dreamy flex items-center justify-center text-white text-xl font-semibold ring-2 ring-accent/40 ring-offset-2 ring-offset-surface-2">
+      {u.avatar ? <img src={u.avatar} alt={u.name} className="w-full h-full object-cover" /> : u.name?.[0]}
+    </div>
+    <div className="text-center">
+      <p className="font-medium text-sm">{u.name}</p>
+      <p className="text-xs text-content-faint">@{u.username}</p>
+    </div>
+  </div>
+);
 
 const Settings = () => {
   const user = useAuthStore((s) => s.user);
-  const { theme, toggleTheme, accentColor, setAccentColor } = useThemeStore();
+  const updateUser = useAuthStore((s) => s.updateUser);
+  const { theme, setTheme, accentColor, setAccentColor } = useThemeStore();
   const { data: users } = useUsers();
   const updateProfile = useUpdateProfile();
+  const { errors, validate, clearError } = useFormValidation({
+    name: [required('Please enter your name')],
+  });
 
   const [name, setName] = useState(user?.name || '');
   const [startDate, setStartDate] = useState(user?.relationshipStartDate?.slice(0, 10) || '');
 
   const handleSaveProfile = (e) => {
     e.preventDefault();
+    if (!validate({ name })) return;
     updateProfile.mutate({ name, relationshipStartDate: startDate || null });
   };
+
+  const handleAccent = (color) => {
+    setAccentColor(color);
+    // persist quietly to the profile so the accent follows the user across devices
+    userService
+      .updateMe({ accentColor: color })
+      .then((updated) => updateUser?.(updated))
+      .catch(() => {});
+  };
+
+  const pair = users?.length === 2 ? users : null;
 
   return (
     <div className="page-container max-w-3xl">
       <PageHeader title="Settings" subtitle="Make our universe feel like home" />
 
       <div className="space-y-6">
-        <div className="card-soft p-6">
-          <h3 className="font-display text-lg mb-4 flex items-center gap-2"><User className="w-5 h-5" /> Profile</h3>
-          <form onSubmit={handleSaveProfile} className="space-y-3">
+        <SectionCard icon={User} title="Profile">
+          <form onSubmit={handleSaveProfile} noValidate className="space-y-4">
             <div className="flex items-center gap-4">
-              <div className="w-16 h-16 rounded-full overflow-hidden bg-gradient-dreamy flex items-center justify-center text-white text-xl font-semibold shrink-0">
+              <div className="w-16 h-16 rounded-full overflow-hidden bg-gradient-dreamy flex items-center justify-center text-white text-xl font-semibold shrink-0 ring-2 ring-accent/40 ring-offset-2 ring-offset-surface-2">
                 {user?.avatar ? <img src={user.avatar} alt={name} className="w-full h-full object-cover" /> : name?.[0]}
               </div>
               <div className="flex-1">
                 <FileUploader label="Change profile picture" accept="image/*" onUploaded={(res) => updateProfile.mutate({ avatar: res.url })} />
               </div>
             </div>
-            <input className="input-field" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" />
-            <div>
-              <label className="text-xs text-ink/50 flex items-center gap-1 mb-1"><Calendar className="w-3.5 h-3.5" /> Relationship start date</label>
+            <FormField label="Your name" error={errors.name}>
+              <input
+                className="input-field"
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  clearError('name');
+                }}
+                placeholder="Your name"
+              />
+            </FormField>
+            <FormField
+              label={
+                <span className="inline-flex items-center gap-1">
+                  <Calendar className="w-3.5 h-3.5" /> Relationship start date
+                </span>
+              }
+            >
               <input type="date" className="input-field" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
-            </div>
-            <Button type="submit">Save profile</Button>
+            </FormField>
+            <Button type="submit" disabled={updateProfile.isPending}>
+              {updateProfile.isPending ? 'Saving...' : 'Save profile'}
+            </Button>
           </form>
-        </div>
+        </SectionCard>
 
-        <div className="card-soft p-6">
-          <h3 className="font-display text-lg mb-4">Appearance</h3>
-          <div className="flex items-center justify-between mb-4">
-            <span className="text-sm">Theme</span>
-            <button onClick={toggleTheme} className="btn-secondary">
-              {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
-              {theme === 'light' ? 'Switch to dark' : 'Switch to light'}
-            </button>
+        <SectionCard icon={Palette} title="Appearance">
+          <div className="space-y-6">
+            <div>
+              <p className="text-sm mb-2 text-content-muted">Theme</p>
+              <div className="relative flex rounded-full bg-surface/70 dark:bg-white/5 border border-line/40 dark:border-white/10 p-1 max-w-xs">
+                {[
+                  { key: 'light', label: 'Daydream', icon: Sun },
+                  { key: 'dark', label: 'Night sky', icon: Moon },
+                ].map(({ key, label, icon: Icon }) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setTheme(key)}
+                    className={`relative flex-1 flex items-center justify-center px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+                      theme === key ? 'text-white' : 'text-content-muted'
+                    }`}
+                  >
+                    {theme === key && (
+                      <motion.span
+                        layoutId="theme-thumb"
+                        className="absolute inset-0 rounded-full bg-gradient-to-r from-accent to-accent-2 shadow-soft"
+                        transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                      />
+                    )}
+                    <span className="relative z-10 flex items-center gap-1.5">
+                      <Icon className="w-4 h-4" /> {label}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <p className="text-sm mb-2 text-content-muted">Accent color</p>
+              <div className="flex items-center gap-3 flex-wrap">
+                {ACCENTS.map((color) => (
+                  <motion.button
+                    key={color}
+                    type="button"
+                    whileTap={{ scale: 0.9 }}
+                    onClick={() => handleAccent(color)}
+                    style={{ backgroundColor: color }}
+                    aria-label={`Accent ${color}`}
+                    className={`w-9 h-9 rounded-full shadow-soft transition ${
+                      accentColor === color ? 'ring-2 ring-offset-2 ring-content/50 ring-offset-surface-2 scale-110' : ''
+                    }`}
+                  />
+                ))}
+                {accentColor !== DEFAULT_ACCENT && (
+                  <button
+                    type="button"
+                    onClick={() => handleAccent(DEFAULT_ACCENT)}
+                    className="text-xs text-content-muted underline underline-offset-2 hover:text-content transition"
+                  >
+                    Reset
+                  </button>
+                )}
+              </div>
+              <div className="mt-4 flex items-center gap-3">
+                <span className="btn-primary !px-4 !py-1.5 text-sm pointer-events-none">Preview</span>
+                <span className="text-gradient font-display">Our Universe</span>
+              </div>
+            </div>
           </div>
-          <div>
-            <p className="text-sm mb-2 flex items-center gap-1"><Palette className="w-4 h-4" /> Accent color</p>
-            <div className="flex gap-3">
-              {ACCENTS.map((color) => (
-                <motion.button
-                  key={color}
-                  whileTap={{ scale: 0.9 }}
-                  onClick={() => setAccentColor(color)}
-                  style={{ backgroundColor: color }}
-                  className={`w-9 h-9 rounded-full shadow-soft ${accentColor === color ? 'ring-2 ring-offset-2 ring-ink/50' : ''}`}
-                />
+        </SectionCard>
+
+        <SectionCard icon={Heart} title="Us">
+          {pair ? (
+            <div className="flex items-center justify-center py-2">
+              <UserBubble u={pair[0]} />
+              <div className="relative flex-1 max-w-[10rem] mx-4 self-start mt-8">
+                <div className="h-px bg-gradient-to-r from-accent via-accent-2 to-accent" />
+                <Heart className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-5 h-5 text-accent fill-accent animate-float" />
+                <Sparkles className="absolute left-1/4 -top-3 w-3 h-3 text-accent-2 animate-twinkle" />
+              </div>
+              <UserBubble u={pair[1]} />
+            </div>
+          ) : (
+            <div className="grid sm:grid-cols-2 gap-4">
+              {users?.map((u) => (
+                <div key={u._id} className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-full overflow-hidden bg-gradient-dreamy flex items-center justify-center text-white font-semibold">
+                    {u.avatar ? <img src={u.avatar} alt={u.name} className="w-full h-full object-cover" /> : u.name?.[0]}
+                  </div>
+                  <div>
+                    <p className="font-medium">{u.name}</p>
+                    <p className="text-xs text-content-faint">@{u.username}</p>
+                  </div>
+                </div>
               ))}
             </div>
-          </div>
-        </div>
-
-        <div className="card-soft p-6">
-          <h3 className="font-display text-lg mb-4">Us</h3>
-          <div className="grid sm:grid-cols-2 gap-4">
-            {users?.map((u) => (
-              <div key={u._id} className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-full overflow-hidden bg-gradient-dreamy flex items-center justify-center text-white font-semibold">
-                  {u.avatar ? <img src={u.avatar} alt={u.name} className="w-full h-full object-cover" /> : u.name?.[0]}
-                </div>
-                <div>
-                  <p className="font-medium">{u.name}</p>
-                  <p className="text-xs text-ink/50">@{u.username}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+          )}
+        </SectionCard>
       </div>
     </div>
   );

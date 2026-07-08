@@ -67,9 +67,23 @@ app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
 
+// Render's free tier spins the service down after ~15 min without traffic;
+// ping our own public health endpoint every 14 min to stay awake.
+const startKeepAlive = () => {
+  const base = process.env.SELF_PING_URL || process.env.RENDER_EXTERNAL_URL;
+  if (process.env.NODE_ENV !== 'production' || !base) return;
+  const pingUrl = `${base.replace(/\/$/, '')}/api/health`;
+  const intervalMs = 14 * 60 * 1000;
+  setInterval(() => {
+    fetch(pingUrl).catch(() => {});
+  }, intervalMs);
+  console.log(`⏰ Keep-alive ping enabled → ${pingUrl} every 14 min`);
+};
+
 connectDB().then(() => {
   app.listen(PORT, () => {
     console.log(`💗 Our Universe server running on port ${PORT} [${process.env.NODE_ENV || 'development'}]`);
+    startKeepAlive();
   });
 });
 

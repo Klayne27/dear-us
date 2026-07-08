@@ -4,21 +4,44 @@
 @tailwind components;
 @tailwind utilities;
 
-html, body, #root {
+/* ---------------------------------------------------------------------------
+   Semantic theme tokens — space-separated RGB channels so Tailwind opacity
+   modifiers (text-content/60) keep working. Dark mode is fixed here, at the
+   token level, instead of per-utility dark: variants.
+--------------------------------------------------------------------------- */
+:root {
+  --surface: 255 250 243; /* warm-white — page background */
+  --surface-2: 255 255 255; /* elevated: cards, modals, popovers */
+  --content: 58 46 57; /* ink — primary text */
+  --line: 244 201 216; /* borders, pastel-pink tinted */
+  --accent: 232 161 189; /* runtime-overridable from Settings */
+  --accent-2: 201 182 228; /* gradient partner (lavender-dark) */
+  --star: 255 255 255;
+  color-scheme: light;
+}
+
+.dark {
+  --surface: 26 22 33; /* deep night */
+  --surface-2: 36 31 43;
+  --content: 243 233 240;
+  --line: 255 255 255; /* used at low opacity: border-line/10 */
+  --star: 243 233 240;
+  color-scheme: dark; /* native date pickers, selects, scrollbars */
+}
+
+html,
+body,
+#root {
   height: 100%;
 }
 
 body {
-  @apply bg-warm-white text-ink font-body transition-colors duration-500;
-}
-
-.dark body {
-  @apply bg-[#1e1a24] text-[#f3e9f0];
+  @apply bg-surface text-content font-body transition-colors duration-500;
 }
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: #e8a1bd transparent;
+  scrollbar-color: rgb(var(--accent)) transparent;
 }
 
 ::-webkit-scrollbar {
@@ -26,35 +49,84 @@ body {
   height: 8px;
 }
 ::-webkit-scrollbar-thumb {
-  background: #e8a1bd;
+  background: rgb(var(--accent) / 0.8);
   border-radius: 999px;
 }
 
 .glass {
-  @apply backdrop-blur-xl bg-white/50 dark:bg-white/5 border border-white/40 dark:border-white/10;
+  @apply backdrop-blur-xl bg-surface-2/50 dark:bg-white/5 border border-line/40 dark:border-white/10;
 }
 
 .card-soft {
   @apply glass rounded-2xl shadow-soft;
 }
 
+/* Opaque card with a cosmic gradient hairline border (padding-box trick). */
+.card-cosmic {
+  @apply rounded-2xl shadow-soft;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(rgb(var(--surface-2)), rgb(var(--surface-2))) padding-box,
+    linear-gradient(
+        135deg,
+        rgb(var(--accent) / 0.55),
+        rgb(var(--accent-2) / 0.45),
+        rgb(161 194 232 / 0.55)
+      )
+      border-box;
+}
+
+.text-gradient {
+  @apply bg-gradient-to-r from-accent to-accent-2 bg-clip-text text-transparent;
+}
+
 .btn-primary {
   @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 font-semibold text-white
-    bg-gradient-to-r from-pastel-pink-dark to-lavender-dark shadow-soft
+    bg-gradient-to-r from-accent to-accent-2 shadow-soft
     transition-transform duration-200 hover:scale-[1.03] active:scale-95 disabled:opacity-50 disabled:pointer-events-none;
 }
 
 .btn-secondary {
   @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 font-semibold
-    bg-white/70 dark:bg-white/10 text-ink dark:text-white shadow-soft border border-white/60 dark:border-white/10
+    bg-surface-2/70 dark:bg-white/10 text-content shadow-soft border border-line/60 dark:border-white/10
     transition-transform duration-200 hover:scale-[1.03] active:scale-95;
 }
 
 .input-field {
-  @apply w-full rounded-xl border border-pastel-pink/60 dark:border-white/10 bg-white/70 dark:bg-white/5
-    px-4 py-2.5 outline-none focus:ring-2 focus:ring-pastel-pink-dark/60 transition placeholder:text-ink/40;
+  @apply w-full rounded-xl border border-line/60 dark:border-white/10 bg-surface-2/70 dark:bg-white/5
+    px-4 py-2.5 outline-none focus:ring-2 focus:ring-accent/60 transition placeholder:text-content/40;
 }
 
 .page-container {
   @apply max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10;
+}
+
+/* Used via inline style animations (per-instance radius/duration), so they
+   live here as plain CSS — Tailwind only emits theme keyframes referenced
+   by an animate-* class. */
+@keyframes orbit {
+  from {
+    transform: rotate(0deg) translateX(var(--orbit-r, 90px)) rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg) translateX(var(--orbit-r, 90px)) rotate(-360deg);
+  }
+}
+
+@keyframes shooting-star {
+  0% {
+    transform: translate(0, 0) rotate(-35deg) scaleX(0.3);
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  16% {
+    transform: translate(-260px, 170px) rotate(-35deg) scaleX(1);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(-260px, 170px) rotate(-35deg) scaleX(1);
+    opacity: 0;
+  }
 }

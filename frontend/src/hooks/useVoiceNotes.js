@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import * as service from '../services/voiceNoteService.js';
 import { getErrorMessage } from '../services/api.js';
+import { useOptimisticMutation, removeById } from './optimistic.js';
 
 export const useVoiceNotes = () => useQuery({ queryKey: ['voiceNotes'], queryFn: service.fetchVoiceNotes });
 
@@ -23,11 +24,10 @@ export const useUpdateVoiceNote = () => {
   });
 };
 
-export const useDeleteVoiceNote = () => {
-  const qc = useQueryClient();
-  return useMutation({
+export const useDeleteVoiceNote = () =>
+  useOptimisticMutation({
     mutationFn: service.deleteVoiceNote,
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['voiceNotes'] }); toast.success('Voice note deleted'); },
-    onError: (e) => toast.error(getErrorMessage(e)),
+    queryKey: ['voiceNotes'],
+    updater: removeById,
+    successMessage: 'Voice note deleted',
   });
-};

@@ -6,7 +6,7 @@ const userSchema = new mongoose.Schema(
     password: { type: String, required: true },
     name: { type: String, required: true },
     avatar: { type: String, default: '' },
-    accentColor: { type: String, default: '#f4a8c1' },
+    accentColor: { type: String, default: '#e8a1bd' },
     relationshipStartDate: { type: Date, default: null },
   },
   { timestamps: true }

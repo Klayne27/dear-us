@@ -1,39 +1,65 @@
+import { useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
+import { useOverlay } from '../../hooks/useOverlay.js';
 
-const Modal = ({ isOpen, onClose, title, children, maxWidth = 'max-w-lg' }) => (
-  <AnimatePresence>
-    {isOpen && (
-      <motion.div
-        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        onClick={onClose}
-      >
+const defaultVariants = {
+  initial: { opacity: 0, scale: 0.92, y: 20 },
+  animate: { opacity: 1, scale: 1, y: 0 },
+  exit: { opacity: 0, scale: 0.92, y: 20 },
+  transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] },
+};
+
+const Modal = ({ isOpen, onClose, title, children, maxWidth = 'max-w-lg', variants }) => {
+  const panelRef = useRef(null);
+  useOverlay({ isOpen, onClose, panelRef });
+  const motionProps = variants || defaultVariants;
+
+  return createPortal(
+    <AnimatePresence>
+      {isOpen && (
         <motion.div
-          className={`card-soft w-full ${maxWidth} max-h-[90vh] overflow-y-auto p-6 bg-warm-white dark:bg-[#241f2b]`}
-          initial={{ opacity: 0, scale: 0.92, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.92, y: 20 }}
-          transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-          onClick={(e) => e.stopPropagation()}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={onClose}
         >
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="font-display text-xl">{title}</h2>
-            <button
-              onClick={onClose}
-              aria-label="Close modal"
-              className="p-2 rounded-full hover:bg-pastel-pink/20 transition"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-          {children}
+          <motion.div
+            ref={panelRef}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            className={`card-cosmic relative w-full ${maxWidth} max-h-[90vh] overflow-y-auto p-6 outline-none`}
+            initial={motionProps.initial}
+            animate={motionProps.animate}
+            exit={motionProps.exit}
+            transition={motionProps.transition || defaultVariants.transition}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className={`flex items-center ${title ? 'justify-between mb-4' : 'justify-end mb-1'}`}>
+              {title && (
+                <h2 className="font-display text-xl text-gradient flex items-center gap-2">
+                  {title}
+                  <span className="text-accent text-xs" aria-hidden>✦</span>
+                </h2>
+              )}
+              <button
+                onClick={onClose}
+                aria-label="Close modal"
+                className="p-2 rounded-full hover:bg-accent/15 transition"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            {children}
+          </motion.div>
         </motion.div>
-      </motion.div>
-    )}
-  </AnimatePresence>
-);
+      )}
+    </AnimatePresence>,
+    document.body
+  );
+};
 
 export default Modal;

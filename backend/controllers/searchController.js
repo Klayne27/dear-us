@@ -5,6 +5,7 @@ import TimelineEvent from '../models/TimelineEvent.js';
 import Letter from '../models/Letter.js';
 import Song from '../models/Song.js';
 import Polaroid from '../models/Polaroid.js';
+import escapeRegex from '../utils/escapeRegex.js';
 
 // @desc Global search across all content types
 // @route GET /api/search?q=
@@ -16,7 +17,7 @@ export const globalSearch = asyncHandler(async (req, res) => {
     }, 'Empty query');
   }
 
-  const regex = { $regex: q, $options: 'i' };
+  const regex = { $regex: escapeRegex(q), $options: 'i' };
 
   const [memories, timeline, letters, songs, polaroids] = await Promise.all([
     Memory.find({ $or: [{ title: regex }, { description: regex }, { tags: regex }] }).limit(20),

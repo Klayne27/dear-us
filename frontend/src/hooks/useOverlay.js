@@ -1,0 +1,58 @@
+import { useEffect, useRef } from 'react';
+
+// Shared by overlays that stack (Modal over page, ConfirmDialog over Modal,
+// lightbox): only the topmost overlay reacts to Escape, and body scroll stays
+// locked until the last one closes.
+const overlayStack = [];
+
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+export const useOverlay = ({ isOpen, onClose, panelRef }) => {
+  const restoreFocusRef = useRef(null);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
+    const token = {};
+    overlayStack.push(token);
+    document.body.style.overflow = 'hidden';
+
+    restoreFocusRef.current = document.activeElement;
+    const panel = panelRef.current;
+    if (panel && !panel.contains(document.activeElement)) panel.focus();
+
+    const handleKeyDown = (e) => {
+      if (overlayStack[overlayStack.length - 1] !== token) return;
+      if (e.key === 'Escape') {
+        onClose?.();
+        return;
+      }
+      if (e.key !== 'Tab' || !panelRef.current) return;
+      const focusables = panelRef.current.querySelectorAll(FOCUSABLE);
+      if (focusables.length === 0) {
+        e.preventDefault();
+        return;
+      }
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      const i = overlayStack.indexOf(token);
+      if (i !== -1) overlayStack.splice(i, 1);
+      if (overlayStack.length === 0) document.body.style.overflow = '';
+      restoreFocusRef.current?.focus?.();
+    };
+  }, [isOpen, onClose, panelRef]);
+};

@@ -14,6 +14,22 @@ export default {
         lavender: '#e3d9f0',
         'lavender-dark': '#c9b6e4',
         ink: '#3a2e39',
+        // Semantic tokens backed by CSS variables (see styles/index.css)
+        surface: {
+          DEFAULT: 'rgb(var(--surface) / <alpha-value>)',
+          2: 'rgb(var(--surface-2) / <alpha-value>)',
+        },
+        content: {
+          DEFAULT: 'rgb(var(--content) / <alpha-value>)',
+          muted: 'rgb(var(--content) / 0.6)',
+          faint: 'rgb(var(--content) / 0.4)',
+        },
+        line: 'rgb(var(--line) / <alpha-value>)',
+        accent: {
+          DEFAULT: 'rgb(var(--accent) / <alpha-value>)',
+          2: 'rgb(var(--accent-2) / <alpha-value>)',
+        },
+        star: 'rgb(var(--star) / <alpha-value>)',
       },
       fontFamily: {
         display: ['"Playfair Display"', 'serif'],
@@ -22,6 +38,7 @@ export default {
       boxShadow: {
         soft: '0 8px 30px rgba(150, 100, 130, 0.12)',
         glow: '0 0 40px rgba(244, 168, 193, 0.35)',
+        'glow-accent': '0 0 24px rgb(var(--accent) / 0.45)',
       },
       borderRadius: {
         xl2: '1.75rem',
@@ -38,10 +55,17 @@ export default {
           '0%, 100%': { opacity: 0.2 },
           '50%': { opacity: 1 },
         },
+        drift: {
+          '0%, 100%': { transform: 'translate(0, 0) scale(1)' },
+          '33%': { transform: 'translate(40px, -30px) scale(1.08)' },
+          '66%': { transform: 'translate(-30px, 25px) scale(0.95)' },
+        },
       },
       animation: {
         float: 'float 6s ease-in-out infinite',
         twinkle: 'twinkle 3s ease-in-out infinite',
+        drift: 'drift 24s ease-in-out infinite',
+        shake: 'shake 0.4s ease-in-out',
       },
     },
   },

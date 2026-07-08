@@ -1,13 +1,17 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Heart, Shuffle, Camera, MapPin, Mail, Mic, Sparkles, CalendarHeart } from 'lucide-react';
+import { Heart, Shuffle, Camera, MapPin, Mail, Mic, Sparkles, CalendarHeart, Play } from 'lucide-react';
 import { format } from 'date-fns';
+import { Link } from 'react-router-dom';
 import { useStats } from '../hooks/useStats.js';
 import { useAuthStore } from '../stores/authStore.js';
 import { getRandomQuote } from '../constants/quotes.js';
 import { useMemories } from '../hooks/useMemories.js';
 import Loader from '../components/common/Loader.jsx';
-import { Link } from 'react-router-dom';
+import OrbitHero from '../components/home/OrbitHero.jsx';
+import MediaLightbox from '../components/common/MediaLightbox.jsx';
+import { ShootingStar } from '../components/layout/CosmicBackground.jsx';
+import { videoPoster } from '../utils/cloudinary.js';
 
 const StatCard = ({ icon: Icon, label, value, delay }) => (
   <motion.div
@@ -15,14 +19,14 @@ const StatCard = ({ icon: Icon, label, value, delay }) => (
     animate={{ opacity: 1, y: 0 }}
     transition={{ delay }}
     whileHover={{ y: -4 }}
-    className="card-soft p-5 flex items-center gap-4"
+    className="card-cosmic p-5 flex items-center gap-4"
   >
-    <div className="w-11 h-11 rounded-full bg-gradient-dreamy flex items-center justify-center shrink-0">
+    <div className="w-11 h-11 rounded-full bg-gradient-to-br from-accent to-accent-2 flex items-center justify-center shrink-0 shadow-glow-accent">
       <Icon className="w-5 h-5 text-white" />
     </div>
     <div>
       <p className="text-2xl font-display">{value ?? '—'}</p>
-      <p className="text-xs text-ink/50 dark:text-white/40">{label}</p>
+      <p className="text-xs text-content-faint">{label}</p>
     </div>
   </motion.div>
 );
@@ -39,19 +43,30 @@ const Home = () => {
   );
 
   const [randomMemory, setRandomMemory] = useState(null);
+  const [lightboxIndex, setLightboxIndex] = useState(null);
 
   const showRandomMemory = () => {
     if (allMemories.length === 0) return;
     setRandomMemory(allMemories[Math.floor(Math.random() * allMemories.length)]);
   };
 
+  const memoryHasMedia = randomMemory && (randomMemory.type === 'photo' || randomMemory.type === 'video');
+  const lightboxItems = memoryHasMedia
+    ? [{
+        type: randomMemory.type === 'video' ? 'video' : 'image',
+        src: randomMemory.mediaUrl,
+        poster: randomMemory.type === 'video' ? videoPoster(randomMemory.mediaUrl) : undefined,
+        caption: randomMemory.title,
+      }]
+    : [];
+
   return (
     <div className="page-container">
-      <div className="relative rounded-3xl overflow-hidden bg-gradient-dreamy p-8 sm:p-12 mb-10 shadow-glow">
+      <div className="relative rounded-3xl overflow-hidden bg-gradient-dreamy dark:bg-none dark:bg-surface-2/80 dark:border dark:border-line/10 p-8 sm:p-12 mb-10 shadow-glow text-white dark:text-content">
         {[...Array(20)].map((_, i) => (
           <motion.span
             key={i}
-            className="absolute text-white/70 text-xs"
+            className="absolute text-white/70 dark:text-star/60 text-xs"
             style={{ left: `${(i * 23) % 100}%`, top: `${(i * 41) % 100}%` }}
             animate={{ opacity: [0.1, 1, 0.1] }}
             transition={{ repeat: Infinity, duration: 2 + (i % 5), delay: i * 0.2 }}
@@ -59,49 +74,84 @@ const Home = () => {
             ✦
           </motion.span>
         ))}
-        <motion.div
-          className="absolute right-8 top-8 text-3xl"
-          animate={{ y: [0, -20, 0], opacity: [0.6, 1, 0.6] }}
-          transition={{ repeat: Infinity, duration: 5 }}
-        >
-          💗
-        </motion.div>
+        <ShootingStar delay="2s" top="10%" right="14%" />
+        <ShootingStar delay="9s" top="45%" right="40%" />
 
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="relative z-10 text-white">
-          <p className="text-sm opacity-80">{format(new Date(), 'EEEE, MMMM d, yyyy')}</p>
-          <h1 className="font-display text-4xl sm:text-5xl mt-2 flex items-center gap-3">
-            Welcome Home <Heart className="w-8 h-8 fill-white" />
-          </h1>
-          <p className="mt-3 max-w-xl opacity-90">Hello {user?.name}, {stats?.daysTogether != null ? `we've been building our universe for ${stats.daysTogether} days.` : 'welcome to our little universe.'}</p>
-          <motion.p key={quote} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="italic mt-5 max-w-lg opacity-90">
-            "{quote}"
-          </motion.p>
-          <div className="flex flex-wrap gap-3 mt-6">
-            <button onClick={() => setQuote(getRandomQuote())} className="btn-secondary !bg-white/20 !text-white !border-white/30">
-              <Shuffle className="w-4 h-4" /> New quote
-            </button>
-            <button onClick={showRandomMemory} className="btn-secondary !bg-white/20 !text-white !border-white/30">
-              <Sparkles className="w-4 h-4" /> Random memory
-            </button>
-          </div>
-        </motion.div>
+        <div className="relative z-10 flex flex-col lg:flex-row items-center gap-8 lg:gap-12">
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex-1 text-center lg:text-left">
+            <p className="text-sm opacity-80">{format(new Date(), 'EEEE, MMMM d, yyyy')}</p>
+            <h1 className="font-display text-4xl sm:text-5xl mt-2 flex items-center justify-center lg:justify-start gap-3">
+              Welcome Home <Heart className="w-8 h-8 fill-current" />
+            </h1>
+            <p className="mt-3 max-w-xl opacity-90">
+              Hello {user?.name},{' '}
+              {stats?.daysTogether != null
+                ? `we've been building our universe for ${stats.daysTogether} days.`
+                : 'welcome to our little universe.'}
+            </p>
+            <motion.p key={quote} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="italic mt-5 max-w-lg opacity-90 mx-auto lg:mx-0">
+              "{quote}"
+            </motion.p>
+            <div className="flex flex-wrap gap-3 mt-6 justify-center lg:justify-start">
+              <button
+                onClick={() => setQuote(getRandomQuote())}
+                className="btn-secondary !bg-white/20 !text-white !border-white/30 dark:!bg-white/10 dark:!text-content dark:!border-white/10"
+              >
+                <Shuffle className="w-4 h-4" /> New quote
+              </button>
+              <button
+                onClick={showRandomMemory}
+                className="btn-secondary !bg-white/20 !text-white !border-white/30 dark:!bg-white/10 dark:!text-content dark:!border-white/10"
+              >
+                <Sparkles className="w-4 h-4" /> Random memory
+              </button>
+            </div>
+          </motion.div>
+
+          <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.15 }}>
+            <OrbitHero days={stats?.daysTogether} />
+          </motion.div>
+        </div>
       </div>
 
       {randomMemory && (
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="card-soft p-4 mb-8 flex gap-4 items-center"
+          className="card-cosmic p-4 mb-8 flex gap-4 items-center"
         >
-          {randomMemory.type === 'photo' && (
-            <img src={randomMemory.mediaUrl} alt={randomMemory.title} className="w-20 h-20 rounded-xl object-cover" />
+          {memoryHasMedia && (
+            <button
+              type="button"
+              onClick={() => setLightboxIndex(0)}
+              className="relative shrink-0 rounded-xl overflow-hidden focus-visible:ring-2 focus-visible:ring-accent outline-none group"
+              aria-label={`View ${randomMemory.title}`}
+            >
+              <img
+                src={randomMemory.type === 'video' ? videoPoster(randomMemory.mediaUrl) : randomMemory.mediaUrl}
+                alt={randomMemory.title}
+                className="w-20 h-20 object-cover group-hover:scale-105 transition-transform"
+              />
+              {randomMemory.type === 'video' && (
+                <span className="absolute inset-0 grid place-items-center bg-black/20">
+                  <Play className="w-6 h-6 text-white drop-shadow" />
+                </span>
+              )}
+            </button>
           )}
           <div>
             <p className="font-display text-lg">{randomMemory.title}</p>
-            <p className="text-sm text-ink/60 dark:text-white/50 line-clamp-2">{randomMemory.description}</p>
+            <p className="text-sm text-content-muted line-clamp-2">{randomMemory.description}</p>
           </div>
         </motion.div>
       )}
+
+      <MediaLightbox
+        items={lightboxItems}
+        index={lightboxIndex}
+        onClose={() => setLightboxIndex(null)}
+        onIndexChange={setLightboxIndex}
+      />
 
       {isLoading ? (
         <Loader label="Counting our moments..." />
@@ -123,8 +173,11 @@ const Home = () => {
           { to: '/dreams', label: 'Dream a little more', icon: Sparkles },
         ].map(({ to, label, icon: Icon }) => (
           <Link key={to} to={to}>
-            <motion.div whileHover={{ y: -3 }} className="card-soft p-5 flex items-center gap-3">
-              <Icon className="w-5 h-5 text-pastel-pink-dark" />
+            <motion.div whileHover={{ y: -3 }} className="card-cosmic p-5 flex items-center gap-3 group">
+              <span className="relative flex items-center justify-center">
+                <Icon className="w-5 h-5 text-accent" />
+                <span className="absolute -top-1 -right-1.5 w-1 h-1 rounded-full bg-accent-2 opacity-0 group-hover:opacity-100 animate-twinkle" />
+              </span>
               <span className="font-medium">{label}</span>
             </motion.div>
           </Link>
