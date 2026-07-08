@@ -282,7 +282,6 @@ const EventFormSheet = ({ isOpen, onClose }) => {
                     <SelectedIcon className="w-5 h-5" />
                   </span>
                   <input
-                    autoFocus
                     placeholder="e.g. Anniversary dinner"
                     className="input-field"
                     value={form.title}

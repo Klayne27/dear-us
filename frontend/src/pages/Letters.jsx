@@ -10,6 +10,7 @@ import PageHeader from '../components/common/PageHeader.jsx';
 import Loader from '../components/common/Loader.jsx';
 import EmptyState from '../components/common/EmptyState.jsx';
 import Modal from '../components/common/Modal.jsx';
+import BottomSheet from '../components/common/BottomSheet.jsx';
 import ConfirmDialog from '../components/common/ConfirmDialog.jsx';
 import Button from '../components/common/Button.jsx';
 import FormField from '../components/common/FormField.jsx';
@@ -267,7 +268,7 @@ const Letters = () => {
         onIndexChange={() => {}}
       />
 
-      <Modal
+      <BottomSheet
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
         title={editingId ? "Edit letter" : "Write a letter"}
@@ -359,7 +360,7 @@ const Letters = () => {
             {editingId ? "Save changes" : form.isDraft ? "Save draft" : "Seal letter"}
           </Button>
         </form>
-      </Modal>
+      </BottomSheet>
 
       <ConfirmDialog
         isOpen={!!deleteId}

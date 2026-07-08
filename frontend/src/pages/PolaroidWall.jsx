@@ -12,7 +12,7 @@ import {
 import PageHeader from "../components/common/PageHeader.jsx";
 import Loader from "../components/common/Loader.jsx";
 import EmptyState from "../components/common/EmptyState.jsx";
-import Modal from "../components/common/Modal.jsx";
+import BottomSheet from "../components/common/BottomSheet.jsx";
 import ConfirmDialog from "../components/common/ConfirmDialog.jsx";
 import FileUploader from "../components/common/FileUploader.jsx";
 import Button from "../components/common/Button.jsx";
@@ -262,7 +262,7 @@ const PolaroidWall = () => {
         onIndexChange={() => {}}
       />
 
-      <Modal
+      <BottomSheet
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
         title={editingId ? "Edit polaroid" : "New polaroid"}
@@ -341,7 +341,7 @@ const PolaroidWall = () => {
             {editingId ? "Save changes" : "Pin to wall"}
           </Button>
         </form>
-      </Modal>
+      </BottomSheet>
 
       <ConfirmDialog
         isOpen={!!deleteId}

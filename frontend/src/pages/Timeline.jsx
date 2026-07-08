@@ -11,7 +11,7 @@ import {
 import PageHeader from "../components/common/PageHeader.jsx";
 import Loader from "../components/common/Loader.jsx";
 import EmptyState from "../components/common/EmptyState.jsx";
-import Modal from "../components/common/Modal.jsx";
+import BottomSheet from "../components/common/BottomSheet.jsx";
 import ConfirmDialog from "../components/common/ConfirmDialog.jsx";
 import FileUploader from "../components/common/FileUploader.jsx";
 import Button from "../components/common/Button.jsx";
@@ -184,7 +184,7 @@ const Timeline = () => {
         onIndexChange={(index) => setLightbox((l) => ({ ...l, index }))}
       />
 
-      <Modal
+      <BottomSheet
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
         title={editingId ? "Edit milestone" : "New milestone"}
@@ -247,7 +247,7 @@ const Timeline = () => {
             {editingId ? "Save changes" : "Add to timeline"}
           </Button>
         </form>
-      </Modal>
+      </BottomSheet>
 
       <ConfirmDialog
         isOpen={!!deleteId}

@@ -23,7 +23,7 @@ import {
 import PageHeader from "../components/common/PageHeader.jsx";
 import Loader from "../components/common/Loader.jsx";
 import EmptyState from "../components/common/EmptyState.jsx";
-import Modal from "../components/common/Modal.jsx";
+import BottomSheet from "../components/common/BottomSheet.jsx";
 import ConfirmDialog from "../components/common/ConfirmDialog.jsx";
 import Button from "../components/common/Button.jsx";
 import FormField from "../components/common/FormField.jsx";
@@ -313,13 +313,12 @@ const Songs = () => {
         </div>
       )}
 
-      <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title="Add a song">
+      <BottomSheet isOpen={modalOpen} onClose={() => setModalOpen(false)} title="Add a song">
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
           <FormField label="YouTube link" error={errors.link}>
             <div className="relative">
               <Youtube className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-content-faint" />
               <input
-                autoFocus
                 placeholder="https://www.youtube.com/watch?v=..."
                 className="input-field pl-9"
                 value={link}
@@ -359,7 +358,7 @@ const Songs = () => {
             {createSong.isPending ? "Adding..." : "Add to playlist"}
           </Button>
         </form>
-      </Modal>
+      </BottomSheet>
 
       <ConfirmDialog
         isOpen={!!deleteId}

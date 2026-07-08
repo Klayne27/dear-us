@@ -19,7 +19,7 @@ import {
 import PageHeader from "../components/common/PageHeader.jsx";
 import Loader from "../components/common/Loader.jsx";
 import EmptyState from "../components/common/EmptyState.jsx";
-import Modal from "../components/common/Modal.jsx";
+import BottomSheet from "../components/common/BottomSheet.jsx";
 import ConfirmDialog from "../components/common/ConfirmDialog.jsx";
 import FileUploader from "../components/common/FileUploader.jsx";
 import Button from "../components/common/Button.jsx";
@@ -283,7 +283,7 @@ const Memories = () => {
         onIndexChange={setLightboxIndex}
       />
 
-      <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title="New memory">
+      <BottomSheet isOpen={modalOpen} onClose={() => setModalOpen(false)} title="New memory">
         <form onSubmit={handleSubmit} noValidate className="space-y-3">
           <FormField label="Type">
             <Select
@@ -359,7 +359,7 @@ const Memories = () => {
             {createMemory.isPending ? "Saving..." : "Save memory"}
           </Button>
         </form>
-      </Modal>
+      </BottomSheet>
 
       <ConfirmDialog
         isOpen={!!deleteId}
