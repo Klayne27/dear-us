@@ -11,7 +11,7 @@ import { apiLimiter } from './middleware/rateLimiter.js';
 import authRoutes from './routes/authRoutes.js';
 import memoryRoutes from './routes/memoryRoutes.js';
 import timelineRoutes from './routes/timelineRoutes.js';
-import polaroidRoutes from './routes/polaroidRoutes.js';
+import stripRoutes from './routes/stripRoutes.js';
 import letterRoutes from './routes/letterRoutes.js';
 import voiceNoteRoutes from './routes/voiceNoteRoutes.js';
 import songRoutes from './routes/songRoutes.js';
@@ -55,7 +55,7 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/memories', memoryRoutes);
 app.use('/api/timeline', timelineRoutes);
-app.use('/api/polaroids', polaroidRoutes);
+app.use('/api/strips', stripRoutes);
 app.use('/api/letters', letterRoutes);
 app.use('/api/voice-notes', voiceNoteRoutes);
 app.use('/api/songs', songRoutes);

@@ -11,7 +11,8 @@ import Loader from '../common/Loader.jsx';
 const TYPE_META = {
   timeline: { icon: GitCommit, verb: 'added a milestone to the timeline', path: '/timeline', tint: 'bg-pastel-blue-dark/20 text-pastel-blue-dark' },
   memory: { icon: Image, verb: 'added a memory', path: '/memories', tint: 'bg-accent/15 text-accent' },
-  polaroid: { icon: LayoutGrid, verb: 'pinned a polaroid', path: '/polaroid-wall', tint: 'bg-lavender-dark/25 text-lavender-dark' },
+  polaroid: { icon: LayoutGrid, verb: 'pinned a polaroid', path: '/booth', tint: 'bg-lavender-dark/25 text-lavender-dark' },
+  strip: { icon: LayoutGrid, verb: 'saved a photo-booth strip', path: '/booth', tint: 'bg-lavender-dark/25 text-lavender-dark' },
   letter: { icon: Mail, verb: 'sent you a letter', path: '/letters', tint: 'bg-accent/15 text-accent' },
   voiceNote: { icon: Mic, verb: 'left a voice note', path: '/voice-notes', tint: 'bg-pastel-blue-dark/20 text-pastel-blue-dark' },
   event: { icon: CalendarDays, verb: 'added a plan to the calendar', path: '/calendar', tint: 'bg-lavender-dark/25 text-lavender-dark' },

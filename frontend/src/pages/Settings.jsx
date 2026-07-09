@@ -1,21 +1,31 @@
-import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { Moon, Sun, User, Calendar, Palette, Heart, Sparkles, LogOut } from 'lucide-react';
-import { useAuthStore } from '../stores/authStore.js';
-import { useThemeStore } from '../stores/themeStore.js';
-import { useUpdateProfile, useUsers } from '../hooks/useUsers.js';
-import { useLogout } from '../hooks/useAuth.js';
-import * as userService from '../services/userService.js';
-import PageHeader from '../components/common/PageHeader.jsx';
-import FileUploader from '../components/common/FileUploader.jsx';
-import Button from '../components/common/Button.jsx';
-import FormField from '../components/common/FormField.jsx';
-import DatePicker from '../components/common/DatePicker.jsx';
-import { useFormValidation, required } from '../hooks/useFormValidation.js';
+import { useState, useRef } from "react";
+import { motion } from "framer-motion";
+import {
+  Moon,
+  Sun,
+  User,
+  Calendar,
+  Palette,
+  Heart,
+  Sparkles,
+  LogOut,
+  Camera,
+} from "lucide-react";
+import { useAuthStore } from "../stores/authStore.js";
+import { useThemeStore } from "../stores/themeStore.js";
+import { useUpdateProfile, useUsers } from "../hooks/useUsers.js";
+import { useLogout } from "../hooks/useAuth.js";
+import * as userService from "../services/userService.js";
+import PageHeader from "../components/common/PageHeader.jsx";
+import FileUploader from "../components/common/FileUploader.jsx";
+import Button from "../components/common/Button.jsx";
+import FormField from "../components/common/FormField.jsx";
+import DatePicker from "../components/common/DatePicker.jsx";
+import { useFormValidation, required } from "../hooks/useFormValidation.js";
 
 // Curated to stay on-theme AND keep white button text readable.
-const ACCENTS = ['#e8a1bd', '#a1c2e8', '#c9b6e4', '#d67d9b', '#84a9d9'];
-const DEFAULT_ACCENT = '#e8a1bd';
+const ACCENTS = ["#e8a1bd", "#a1c2e8", "#c9b6e4", "#d67d9b", "#84a9d9"];
+const DEFAULT_ACCENT = "#e8a1bd";
 
 const SectionCard = ({ icon: Icon, title, children }) => (
   <div className="card-cosmic p-6">
@@ -32,7 +42,11 @@ const SectionCard = ({ icon: Icon, title, children }) => (
 const UserBubble = ({ u }) => (
   <div className="flex flex-col items-center gap-2">
     <div className="w-16 h-16 rounded-full overflow-hidden bg-gradient-dreamy flex items-center justify-center text-white text-xl font-semibold ring-2 ring-accent/40 ring-offset-2 ring-offset-surface-2">
-      {u.avatar ? <img src={u.avatar} alt={u.name} className="w-full h-full object-cover" /> : u.name?.[0]}
+      {u.avatar ? (
+        <img src={u.avatar} alt={u.name} className="w-full h-full object-cover" />
+      ) : (
+        u.name?.[0]
+      )}
     </div>
     <div className="text-center">
       <p className="font-medium text-sm">{u.name}</p>
@@ -49,11 +63,16 @@ const Settings = () => {
   const updateProfile = useUpdateProfile();
   const logout = useLogout();
   const { errors, validate, clearError } = useFormValidation({
-    name: [required('Please enter your name')],
+    name: [required("Please enter your name")],
   });
 
-  const [name, setName] = useState(user?.name || '');
-  const [startDate, setStartDate] = useState(user?.relationshipStartDate?.slice(0, 10) || '');
+  const [name, setName] = useState(user?.name || "");
+  const [startDate, setStartDate] = useState(
+    user?.relationshipStartDate?.slice(0, 10) || "",
+  );
+  const [avatarPreview, setAvatarPreview] = useState(null);
+  const [avatarUploading, setAvatarUploading] = useState(false);
+  const avatarInputRef = useRef(null);
 
   const handleSaveProfile = (e) => {
     e.preventDefault();
@@ -70,49 +89,92 @@ const Settings = () => {
       .catch(() => {});
   };
 
+  const handleAvatarClick = () => {
+    avatarInputRef.current?.click();
+  };
+
+  const handleAvatarChange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // show an instant local preview while the upload is in flight
+    const localUrl = URL.createObjectURL(file);
+    setAvatarPreview(localUrl);
+    setAvatarUploading(true);
+
+    try {
+      // NOTE: adjust this to whatever your userService's actual upload
+      // method/endpoint is called (this mirrors the FileUploader.onUploaded
+      // pattern already used elsewhere in this file: res.url).
+      const res = await userService.uploadAvatar(file);
+      updateProfile.mutate({ avatar: res.url });
+    } catch (err) {
+      setAvatarPreview(null);
+    } finally {
+      setAvatarUploading(false);
+      e.target.value = "";
+    }
+  };
+
   const pair = users?.length === 2 ? users : null;
+  const avatarSrc = avatarPreview || user?.avatar;
 
   return (
     <div className="page-container">
-
       <div className="space-y-6">
         <SectionCard icon={User} title="Profile">
           <form onSubmit={handleSaveProfile} noValidate className="space-y-4">
             <div className="flex items-center gap-4">
-              <div className="w-16 h-16 rounded-full overflow-hidden bg-gradient-dreamy flex items-center justify-center text-white text-xl font-semibold shrink-0 ring-2 ring-accent/40 ring-offset-2 ring-offset-surface-2">
-                {user?.avatar ? <img src={user.avatar} alt={name} className="w-full h-full object-cover" /> : name?.[0]}
-              </div>
-              <div className="flex-1">
-                <FileUploader label="Change profile picture" accept="image/*" onUploaded={(res) => updateProfile.mutate({ avatar: res.url })} />
-              </div>
-            </div>
-            <FormField label="Your name" error={errors.name}>
-              <input
-                className="input-field"
-                value={name}
-                onChange={(e) => {
-                  setName(e.target.value);
-                  clearError('name');
-                }}
-                placeholder="Your name"
-              />
-            </FormField>
-            <FormField
-              label={
-                <span className="inline-flex items-center gap-1">
-                  <Calendar className="w-3.5 h-3.5" /> Relationship start date
+              <button
+                type="button"
+                onClick={handleAvatarClick}
+                aria-label="Change profile picture"
+                className="relative shrink-0 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface-2"
+              >
+                <div className="w-16 h-16 rounded-full overflow-hidden bg-gradient-dreamy flex items-center justify-center text-white text-xl font-semibold ring-2 ring-accent/40 ring-offset-2 ring-offset-surface-2">
+                  {avatarSrc ? (
+                    <img
+                      src={avatarSrc}
+                      alt={name}
+                      className={`w-full h-full object-cover ${avatarUploading ? "opacity-60" : ""}`}
+                    />
+                  ) : (
+                    name?.[0]
+                  )}
+                </div>
+                <span className="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-gradient-to-r from-accent to-accent-2 shadow-soft ring-2 ring-surface-2 flex items-center justify-center">
+                  <Camera className="w-3 h-3 text-white" />
                 </span>
-              }
-            >
+                <input
+                  ref={avatarInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleAvatarChange}
+                  className="hidden"
+                />
+              </button>
+              <FormField className="w-full" label="Your name" error={errors.name}>
+                <input
+                  className="input-field"
+                  value={name}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    clearError("name");
+                  }}
+                  placeholder="Your name"
+                />
+              </FormField>
+            </div>
+            <FormField>
               <DatePicker
-                placeholder="The day it all began"
+                placeholder="Relationship start date"
                 clearable
                 value={startDate}
                 onChange={setStartDate}
               />
             </FormField>
             <Button type="submit" disabled={updateProfile.isPending}>
-              {updateProfile.isPending ? 'Saving...' : 'Save profile'}
+              {updateProfile.isPending ? "Saving..." : "Save profile"}
             </Button>
           </form>
         </SectionCard>
@@ -123,22 +185,22 @@ const Settings = () => {
               <p className="text-sm mb-2 text-content-muted">Theme</p>
               <div className="relative flex rounded-full bg-surface/70 dark:bg-white/5 border border-line/40 dark:border-white/10 p-1 max-w-xs">
                 {[
-                  { key: 'light', label: 'Daydream', icon: Sun },
-                  { key: 'dark', label: 'Night sky', icon: Moon },
+                  { key: "light", label: "Daydream", icon: Sun },
+                  { key: "dark", label: "Night sky", icon: Moon },
                 ].map(({ key, label, icon: Icon }) => (
                   <button
                     key={key}
                     type="button"
                     onClick={() => setTheme(key)}
                     className={`relative flex-1 flex items-center justify-center px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                      theme === key ? 'text-white' : 'text-content-muted'
+                      theme === key ? "text-white" : "text-content-muted"
                     }`}
                   >
                     {theme === key && (
                       <motion.span
                         layoutId="theme-thumb"
                         className="absolute inset-0 rounded-full bg-gradient-to-r from-accent to-accent-2 shadow-soft"
-                        transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                        transition={{ type: "spring", stiffness: 400, damping: 32 }}
                       />
                     )}
                     <span className="relative z-10 flex items-center gap-1.5">
@@ -161,7 +223,9 @@ const Settings = () => {
                     style={{ backgroundColor: color }}
                     aria-label={`Accent ${color}`}
                     className={`w-9 h-9 rounded-full shadow-soft transition ${
-                      accentColor === color ? 'ring-2 ring-offset-2 ring-content/50 ring-offset-surface-2 scale-110' : ''
+                      accentColor === color
+                        ? "ring-2 ring-offset-2 ring-content/50 ring-offset-surface-2 scale-110"
+                        : ""
                     }`}
                   />
                 ))}
@@ -175,10 +239,6 @@ const Settings = () => {
                   </button>
                 )}
               </div>
-              {/* <div className="mt-4 flex items-center gap-3">
-                <span className="btn-primary !px-4 !py-1.5 text-sm pointer-events-none">Preview</span>
-                <span className="text-gradient font-display">Our Universe</span>
-              </div> */}
             </div>
           </div>
         </SectionCard>
@@ -199,7 +259,15 @@ const Settings = () => {
               {users?.map((u) => (
                 <div key={u._id} className="flex items-center gap-3">
                   <div className="w-11 h-11 rounded-full overflow-hidden bg-gradient-dreamy flex items-center justify-center text-white font-semibold">
-                    {u.avatar ? <img src={u.avatar} alt={u.name} className="w-full h-full object-cover" /> : u.name?.[0]}
+                    {u.avatar ? (
+                      <img
+                        src={u.avatar}
+                        alt={u.name}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      u.name?.[0]
+                    )}
                   </div>
                   <div>
                     <p className="font-medium">{u.name}</p>

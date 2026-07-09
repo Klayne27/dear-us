@@ -24,9 +24,9 @@ export const NAV_ITEMS = [
     icon: Image,
   },
   {
-    label: "Polaroid Wall",
-    path: "/polaroid-wall",
-    description: "Flip a polaroid to read the story behind it",
+    label: "Photo Booth",
+    path: "/booth",
+    description: "Four shots, endless keepsakes",
     icon: LayoutGrid,
   },
   {

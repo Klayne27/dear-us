@@ -160,7 +160,7 @@ const Home = () => {
         <div className="grid grid-cols-2 gap-3 mb-8">
           <StatCard icon={CalendarHeart} label="Days together" value={stats?.daysTogether} delay={0} />
           <StatCard icon={Camera} label="Media uploaded" value={stats?.photosCount + stats?.videosCount} delay={0.05} />
-          <StatCard icon={MapPin} label="Polaroids Taken" value={stats?.polaroidsCount} delay={0.1} />
+          <StatCard icon={MapPin} label="Strips snapped" value={stats?.stripsCount} delay={0.1} />
           <StatCard icon={Mail} label="Letters written" value={stats?.lettersCount} delay={0.15} />
           <StatCard icon={Mic} label="Voice notes" value={stats?.voiceNotesCount} delay={0.2} />
           <StatCard icon={CalendarDays} label="Plans ahead" value={stats?.upcomingPlans} delay={0.25} />
@@ -170,7 +170,7 @@ const Home = () => {
       <div className="grid gap-3">
         {[
           { to: '/timeline', label: 'Relive our timeline', icon: CalendarHeart },
-          { to: '/polaroid-wall', label: 'Visit the polaroid wall', icon: Camera },
+          { to: '/booth', label: 'Hop in the photo booth', icon: Camera },
           { to: '/calendar', label: 'Plan something together', icon: CalendarDays },
         ].map(({ to, label, icon: Icon }) => (
           <Link key={to} to={to}>

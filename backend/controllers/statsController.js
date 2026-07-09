@@ -5,7 +5,7 @@ import TimelineEvent from '../models/TimelineEvent.js';
 import Letter from '../models/Letter.js';
 import VoiceNote from '../models/VoiceNote.js';
 import Event from '../models/Event.js';
-import Polaroid from '../models/Polaroid.js';
+import Strip from '../models/Strip.js';
 import User from '../models/User.js';
 
 // @desc Get relationship-wide statistics
@@ -14,7 +14,7 @@ export const getStats = asyncHandler(async (req, res) => {
   const startOfToday = new Date();
   startOfToday.setHours(0, 0, 0, 0);
 
-  const [photosCount, videosCount, placesVisited, lettersCount, voiceNotesCount, upcomingPlans, polaroidsCount, anyUser] =
+  const [photosCount, videosCount, placesVisited, lettersCount, voiceNotesCount, upcomingPlans, stripsCount, anyUser] =
     await Promise.all([
       Memory.countDocuments({ type: 'photo' }),
       Memory.countDocuments({ type: 'video' }),
@@ -22,7 +22,7 @@ export const getStats = asyncHandler(async (req, res) => {
       Letter.countDocuments({ isDraft: false }),
       VoiceNote.countDocuments(),
       Event.countDocuments({ date: { $gte: startOfToday } }),
-      Polaroid.countDocuments(),
+      Strip.countDocuments(),
       User.findOne({ relationshipStartDate: { $ne: null } }),
     ]);
 
@@ -40,7 +40,7 @@ export const getStats = asyncHandler(async (req, res) => {
     lettersCount,
     voiceNotesCount,
     upcomingPlans,
-    polaroidsCount,
+    stripsCount,
     daysTogether,
     relationshipStartDate: anyUser?.relationshipStartDate || null,
   }, 'Stats fetched');

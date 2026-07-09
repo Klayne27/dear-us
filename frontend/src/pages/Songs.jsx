@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { motion, Reorder } from "framer-motion";
+import { motion, Reorder, useDragControls } from "framer-motion";
 import { useQueryClient } from "@tanstack/react-query";
 import ReactPlayer from "react-player/youtube";
 import {
@@ -34,11 +34,15 @@ import { formatDate } from "../utils/dateUtils.js";
 
 const SongRow = ({ song, isActive, isPlaying, onPlay, onDelete, onDragEnd }) => {
   const videoId = getYouTubeId(song.youtubeLink);
+  const dragControls = useDragControls();
 
   return (
     <Reorder.Item
       value={song}
       as="div"
+      drag="y"
+      dragListener={false}
+      dragControls={dragControls}
       onDragEnd={onDragEnd}
       whileDrag={{ scale: 1.03, zIndex: 10, boxShadow: "0 12px 30px rgba(0,0,0,0.18)" }}
       className={`card-cosmic p-2.5 pr-3 flex items-center gap-3 select-none ${
@@ -46,8 +50,9 @@ const SongRow = ({ song, isActive, isPlaying, onPlay, onDelete, onDragEnd }) => 
       }`}
     >
       <span
+        onPointerDown={(e) => dragControls.start(e)}
         className="cursor-grab active:cursor-grabbing text-content-faint shrink-0 touch-none"
-        aria-hidden
+        aria-label="Drag to reorder"
       >
         <GripVertical className="w-4 h-4" />
       </span>
@@ -225,10 +230,6 @@ const Songs = () => {
 
   return (
     <div className="page-container">
-      <Button className="mb-6" onClick={openModal}>
-        <Plus className="w-4 h-4" /> Add a song
-      </Button>
-
       {isLoading ? (
         <Loader label="Tuning our playlist..." />
       ) : list.length === 0 ? (
@@ -313,7 +314,15 @@ const Songs = () => {
         </div>
       )}
 
-      <BottomSheet isOpen={modalOpen} onClose={() => setModalOpen(false)} title="Add a song">
+      <Button className="w-full !py-3.5 mt-6" onClick={openModal}>
+        <Plus className="w-4 h-4" /> Add a song
+      </Button>
+
+      <BottomSheet
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title="Add a song"
+      >
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
           <FormField label="YouTube link" error={errors.link}>
             <div className="relative">

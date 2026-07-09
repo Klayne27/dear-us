@@ -6,7 +6,7 @@ const notificationSchema = new mongoose.Schema(
     actor: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     type: {
       type: String,
-      enum: ['timeline', 'memory', 'polaroid', 'letter', 'voiceNote', 'event'],
+      enum: ['timeline', 'memory', 'polaroid', 'letter', 'voiceNote', 'event', 'strip'],
       required: true,
     },
     title: { type: String, default: '' },

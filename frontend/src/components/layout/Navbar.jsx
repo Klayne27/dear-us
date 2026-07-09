@@ -13,7 +13,6 @@ const SECTION_ROUTES = {
   timeline: "/timeline",
   letters: "/letters",
   songs: "/songs",
-  polaroids: "/polaroid-wall",
 };
 
 const pageTitle = (pathname) => {
