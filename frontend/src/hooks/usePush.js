@@ -74,6 +74,16 @@ export const usePush = () => {
     [supported]
   );
 
+  const sendTest = useCallback(async () => {
+    try {
+      await pushService.sendTestPush();
+      toast.success('Test sent — lock your screen to see it land 🔔');
+    } catch (e) {
+      const msg = e?.response?.data?.message || 'Could not send a test notification';
+      toast.error(msg);
+    }
+  }, []);
+
   const unsubscribe = useCallback(async () => {
     if (!supported) return;
     try {
@@ -93,5 +103,5 @@ export const usePush = () => {
     }
   }, [supported]);
 
-  return { supported, permission, isSubscribed, busy, subscribe, unsubscribe };
+  return { supported, permission, isSubscribed, busy, subscribe, unsubscribe, sendTest };
 };

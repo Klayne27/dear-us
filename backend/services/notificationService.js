@@ -1,8 +1,7 @@
 import Notification from '../models/Notification.js';
 import User from '../models/User.js';
-import PushSubscription from '../models/PushSubscription.js';
 import { emitToUser } from '../socket.js';
-import { isPushEnabled, sendPush } from './webpush.js';
+import { sendPushToUsers } from './webpush.js';
 
 // Per-type copy + the in-app page a notification links to.
 const TYPE_META = {
@@ -13,23 +12,6 @@ const TYPE_META = {
   voiceNote: { verb: 'left a voice note', url: '/voice-notes' },
   event: { verb: 'added a plan to the calendar', url: '/calendar' },
   strip: { verb: 'saved a photo-booth strip', url: '/booth' },
-};
-
-// Deliver a Web Push to all of the recipients' devices; prune dead subscriptions.
-const pushToUsers = async (recipientIds, payload) => {
-  if (!isPushEnabled()) return;
-  const subs = await PushSubscription.find({ user: { $in: recipientIds } });
-  await Promise.all(
-    subs.map((s) =>
-      sendPush({ endpoint: s.endpoint, keys: s.keys }, payload).catch((err) => {
-        if (err.statusCode === 404 || err.statusCode === 410) {
-          return PushSubscription.deleteOne({ _id: s._id });
-        }
-        console.error('push send failed:', err.statusCode || err.message);
-        return null;
-      })
-    )
-  );
 };
 
 // Notify everyone except the actor (a two-person site, so: the partner).
@@ -52,7 +34,7 @@ export const notifyPartner = async (actorId, type, title = '') => {
     });
 
     const meta = TYPE_META[type] || { verb: 'shared something', url: '/' };
-    await pushToUsers(
+    await sendPushToUsers(
       others.map((u) => u._id),
       {
         title: 'Our Universe 💗',
