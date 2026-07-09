@@ -7,7 +7,7 @@ import { notifyPartner } from '../services/notificationService.js';
 
 // @route GET /api/memories
 export const getMemories = asyncHandler(async (req, res) => {
-  const { type, tag, favorite, sort = '-date', page = 1, limit = 20, search } = req.query;
+  const { type, tag, favorite, page = 1, limit = 20, search } = req.query;
   const filter = {};
   if (type) filter.type = type;
   if (tag) filter.tags = tag;
@@ -19,8 +19,9 @@ export const getMemories = asyncHandler(async (req, res) => {
 
   const skip = (Number(page) - 1) * Number(limit);
 
+  // Manual order first (0 = never reordered), newest date as the tiebreaker.
   const [items, total] = await Promise.all([
-    Memory.find(filter).sort(sort).skip(skip).limit(Number(limit)).populate('createdBy', 'name avatar'),
+    Memory.find(filter).sort({ order: 1, date: -1 }).skip(skip).limit(Number(limit)).populate('createdBy', 'name avatar'),
     Memory.countDocuments(filter),
   ]);
 
@@ -67,4 +68,15 @@ export const toggleFavoriteMemory = asyncHandler(async (req, res) => {
   memory.isFavorite = !memory.isFavorite;
   await memory.save();
   success(res, 200, { memory }, 'Favorite toggled');
+});
+
+// @route PATCH /api/memories/reorder
+// @body { order: [{ id, order }] }
+export const reorderMemories = asyncHandler(async (req, res) => {
+  const { order } = req.body;
+  if (!Array.isArray(order)) throw new AppError('order must be an array', 400);
+  await Promise.all(
+    order.map(({ id, order: newOrder }) => Memory.findByIdAndUpdate(id, { order: newOrder }))
+  );
+  success(res, 200, null, 'Memories reordered');
 });

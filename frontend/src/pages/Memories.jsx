@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { motion, Reorder, useDragControls } from "framer-motion";
 import {
   Plus,
   Heart,
@@ -9,12 +9,16 @@ import {
   Video,
   Mic,
   Play,
+  ArrowUpDown,
+  GripVertical,
+  Check,
 } from "lucide-react";
 import {
   useMemories,
   useCreateMemory,
   useDeleteMemory,
   useToggleFavoriteMemory,
+  useReorderMemories,
 } from "../hooks/useMemories.js";
 import PageHeader from "../components/common/PageHeader.jsx";
 import Loader from "../components/common/Loader.jsx";
@@ -53,6 +57,55 @@ const TYPE_FORM_OPTIONS = [
   { value: "voice", label: "Voice recording", icon: Mic },
 ];
 
+const MemoryThumb = ({ memory }) => {
+  if (memory.type === "photo") {
+    return <img src={memory.mediaUrl} alt="" className="w-full h-full object-cover" />;
+  }
+  if (memory.type === "video") {
+    return (
+      <div className="relative w-full h-full">
+        <img src={videoPoster(memory.mediaUrl)} alt="" className="w-full h-full object-cover" />
+        <span className="absolute inset-0 grid place-items-center bg-black/20">
+          <Play className="w-4 h-4 text-white fill-white" />
+        </span>
+      </div>
+    );
+  }
+  return <Mic className="w-5 h-5 text-accent" />;
+};
+
+// Drag-to-sort row shown in reorder mode. Only the grip starts a drag, so the
+// page still scrolls when you swipe the row body.
+const MemoryReorderRow = ({ memory, onDragEnd }) => {
+  const controls = useDragControls();
+  return (
+    <Reorder.Item
+      value={memory}
+      as="div"
+      dragListener={false}
+      dragControls={controls}
+      onDragEnd={onDragEnd}
+      whileDrag={{ scale: 1.02, zIndex: 10, boxShadow: "0 12px 30px rgba(0,0,0,0.18)" }}
+      className="card-soft p-2 flex items-center gap-3 select-none"
+    >
+      <span
+        onPointerDown={(e) => controls.start(e)}
+        className="cursor-grab active:cursor-grabbing touch-none text-content-faint shrink-0 p-1"
+        aria-label="Drag to reorder"
+      >
+        <GripVertical className="w-5 h-5" />
+      </span>
+      <div className="w-12 h-12 rounded-lg overflow-hidden bg-accent/5 grid place-items-center shrink-0">
+        <MemoryThumb memory={memory} />
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-medium truncate">{memory.title}</p>
+        <p className="text-xs text-content-faint">{memory.date?.slice(0, 10)}</p>
+      </div>
+    </Reorder.Item>
+  );
+};
+
 const Memories = () => {
   const [filters, setFilters] = useState({ type: "", favorite: false, search: "" });
   const debouncedSearch = useDebouncedValue(filters.search, 300);
@@ -64,11 +117,16 @@ const Memories = () => {
   const createMemory = useCreateMemory();
   const deleteMemory = useDeleteMemory();
   const toggleFavorite = useToggleFavoriteMemory();
+  const reorderMemories = useReorderMemories();
 
   const [modalOpen, setModalOpen] = useState(false);
   const [form, setForm] = useState(emptyForm);
   const [deleteId, setDeleteId] = useState(null);
   const [lightboxIndex, setLightboxIndex] = useState(null);
+  const [reordering, setReordering] = useState(false);
+  const [order, setOrder] = useState([]);
+  const orderRef = useRef([]);
+  orderRef.current = order;
   const { errors, validate, clearError, clearAll } = useFormValidation({
     title: [required("Give this memory a title")],
     date: [required("When did this happen?")],
@@ -97,6 +155,36 @@ const Memories = () => {
     [visualItems],
   );
 
+  // In reorder mode, pull in every page so the sort covers the whole list.
+  useEffect(() => {
+    if (reordering && memoriesQuery.hasNextPage && !memoriesQuery.isFetchingNextPage) {
+      memoriesQuery.fetchNextPage();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reordering, memoriesQuery.hasNextPage, memoriesQuery.isFetchingNextPage]);
+
+  // Seed the sortable list once everything is loaded (keep it stable after that).
+  useEffect(() => {
+    if (reordering && !memoriesQuery.hasNextPage) {
+      setOrder((prev) => (prev.length ? prev : items));
+    }
+  }, [reordering, memoriesQuery.hasNextPage, items]);
+
+  const toggleReorder = () => {
+    if (reordering) {
+      setReordering(false);
+      setOrder([]);
+    } else {
+      // reorder the full list, so drop any active filters
+      setFilters({ type: "", favorite: false, search: "" });
+      setOrder([]);
+      setReordering(true);
+    }
+  };
+
+  const commitOrder = () =>
+    reorderMemories.mutate(orderRef.current.map((m, i) => ({ id: m._id, order: i })));
+
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!validate(form)) return;
@@ -118,34 +206,54 @@ const Memories = () => {
 
   return (
     <div className="page-container">
-      <Button className="mb-6" onClick={() => setModalOpen(true)}>
-        <Plus className="w-4 h-4" /> Add memory
-      </Button>
-
-      <div className="flex flex-wrap gap-3 mb-6">
-        <div className="relative flex-1 min-w-[180px]">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-content-faint" />
-          <input
-            placeholder="Search memories..."
-            className="input-field pl-9"
-            value={filters.search}
-            onChange={(e) => setFilters((f) => ({ ...f, search: e.target.value }))}
-          />
-        </div>
-        <Select
-          className="w-40"
-          ariaLabel="Filter by type"
-          value={filters.type}
-          onChange={(type) => setFilters((f) => ({ ...f, type }))}
-          options={TYPE_FILTER_OPTIONS}
-        />
-        <button
-          onClick={() => setFilters((f) => ({ ...f, favorite: !f.favorite }))}
-          className={`btn-secondary ${filters.favorite ? "!bg-accent !text-white !border-transparent" : ""}`}
-        >
-          <Heart className="w-4 h-4" /> Favorites
-        </button>
+      <div className="flex items-center gap-2 mb-6">
+        <Button onClick={() => setModalOpen(true)}>
+          <Plus className="w-4 h-4" /> Add memory
+        </Button>
+        {items.length > 1 && (
+          <button
+            onClick={toggleReorder}
+            className={`btn-secondary ml-auto ${reordering ? "!bg-accent !text-white !border-transparent" : ""}`}
+          >
+            {reordering ? (
+              <>
+                <Check className="w-4 h-4" /> Done
+              </>
+            ) : (
+              <>
+                <ArrowUpDown className="w-4 h-4" /> Reorder
+              </>
+            )}
+          </button>
+        )}
       </div>
+
+      {!reordering && (
+        <div className="flex flex-wrap gap-3 mb-6">
+          <div className="relative flex-1 min-w-[180px]">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-content-faint" />
+            <input
+              placeholder="Search memories..."
+              className="input-field pl-9"
+              value={filters.search}
+              onChange={(e) => setFilters((f) => ({ ...f, search: e.target.value }))}
+            />
+          </div>
+          <Select
+            className="w-40"
+            ariaLabel="Filter by type"
+            value={filters.type}
+            onChange={(type) => setFilters((f) => ({ ...f, type }))}
+            options={TYPE_FILTER_OPTIONS}
+          />
+          <button
+            onClick={() => setFilters((f) => ({ ...f, favorite: !f.favorite }))}
+            className={`btn-secondary ${filters.favorite ? "!bg-accent !text-white !border-transparent" : ""}`}
+          >
+            <Heart className="w-4 h-4" /> Favorites
+          </button>
+        </div>
+      )}
 
       {memoriesQuery.isLoading ? (
         <Loader />
@@ -155,6 +263,27 @@ const Memories = () => {
           title="No memories yet"
           subtitle="Start collecting the little moments."
         />
+      ) : reordering ? (
+        memoriesQuery.hasNextPage ? (
+          <Loader label="Loading all memories..." />
+        ) : (
+          <>
+            <p className="text-xs text-content-faint mb-3">
+              Drag the handle to reorder — changes save automatically.
+            </p>
+            <Reorder.Group
+              axis="y"
+              as="div"
+              values={order}
+              onReorder={setOrder}
+              className="space-y-2"
+            >
+              {order.map((memory) => (
+                <MemoryReorderRow key={memory._id} memory={memory} onDragEnd={commitOrder} />
+              ))}
+            </Reorder.Group>
+          </>
+        )
       ) : (
         <div className="grid grid-cols-2 gap-3">
           {items.map((memory, i) => {
@@ -264,7 +393,7 @@ const Memories = () => {
         </div>
       )}
 
-      {memoriesQuery.hasNextPage && (
+      {!reordering && memoriesQuery.hasNextPage && (
         <div className="text-center mt-8">
           <Button
             variant="secondary"

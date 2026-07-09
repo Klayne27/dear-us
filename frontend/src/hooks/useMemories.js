@@ -57,3 +57,41 @@ export const useToggleFavoriteMemory = () =>
     queryKey: ['memories'],
     updater: toggleField('isFavorite'),
   });
+
+// Reorder needs custom optimistic handling: memories is an infinite query, so
+// the generic per-page updater can't move items across page boundaries. We
+// flatten every page, sort by the new order map, then re-chunk preserving each
+// page's original length.
+const reorderInfinite = (data, orderList) => {
+  if (!data?.pages) return data;
+  const pos = new Map(orderList.map(({ id, order }) => [id, order]));
+  const flat = data.pages.flatMap((p) => p.items);
+  const sorted = [...flat].sort(
+    (a, b) => (pos.get(a._id) ?? a.order ?? 0) - (pos.get(b._id) ?? b.order ?? 0)
+  );
+  const pages = [];
+  let i = 0;
+  for (const p of data.pages) {
+    pages.push({ ...p, items: sorted.slice(i, i + p.items.length) });
+    i += p.items.length;
+  }
+  return { ...data, pages };
+};
+
+export const useReorderMemories = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: memoryService.reorderMemories,
+    onMutate: async (orderList) => {
+      await qc.cancelQueries({ queryKey: ['memories'] });
+      const snapshots = qc.getQueriesData({ queryKey: ['memories'] });
+      qc.setQueriesData({ queryKey: ['memories'] }, (old) => reorderInfinite(old, orderList));
+      return { snapshots };
+    },
+    onError: (e, _vars, ctx) => {
+      ctx?.snapshots?.forEach(([key, data]) => qc.setQueryData(key, data));
+      toast.error(getErrorMessage(e));
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: ['memories'] }),
+  });
+};

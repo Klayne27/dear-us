@@ -10,6 +10,7 @@ const memorySchema = new mongoose.Schema(
     thumbnailUrl: { type: String, default: '' },
     tags: [{ type: String, trim: true }],
     isFavorite: { type: Boolean, default: false },
+    order: { type: Number, default: 0 }, // manual sort position (0 = fall back to date)
     date: { type: Date, default: Date.now },
     location: {
       name: { type: String, default: '' },
