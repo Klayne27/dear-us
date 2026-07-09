@@ -36,7 +36,7 @@ const BLOBS = [
 ];
 
 const CosmicBackground = () => (
-  <div aria-hidden className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+  <div aria-hidden className="cosmic-bg fixed inset-0 -z-10 overflow-hidden pointer-events-none">
     {BLOBS.map((cls, i) => (
       <div
         key={i}

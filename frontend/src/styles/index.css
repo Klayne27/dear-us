@@ -102,6 +102,16 @@ body {
   @apply w-full px-4 py-6;
 }
 
+/* While a modal/sheet is open, its full-screen backdrop-blur would otherwise
+   re-blur the drifting aurora + twinkling stars every frame — the main cause
+   of open-lag on mobile. Pausing only the background's CSS animations makes
+   the blurred backdrop cacheable; it's invisible behind the dark scrim anyway,
+   and framer-motion (JS-driven) open animations are unaffected. */
+.overlay-open .cosmic-bg,
+.overlay-open .cosmic-bg * {
+  animation-play-state: paused !important;
+}
+
 /* An opened letter: warm ruled stationery that stays paper-colored in both
    themes, like the polaroid fronts. Line spacing matches leading-8 (32px). */
 .paper-letter {
