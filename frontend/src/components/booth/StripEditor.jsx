@@ -345,7 +345,7 @@ const StripEditor = ({ photos: initialPhotos, columns = 1, isShared = false, onB
       </div>
 
       {/* canvas */}
-      <div ref={containerRef} className="flex justify-center">
+      <div ref={containerRef} className="flex justify-center w-32 mx-auto container">
         <div className="rounded-xl overflow-hidden shadow-soft" style={{ width: W * scale, height: H * scale }}>
           <Stage
             ref={stageRef}
@@ -353,14 +353,15 @@ const StripEditor = ({ photos: initialPhotos, columns = 1, isShared = false, onB
             height={H * scale}
             scaleX={scale}
             scaleY={scale}
+            // Let touches on the canvas scroll the page: Konva cancels touch
+            // events by default, which traps vertical scrolling on the strip.
+            preventDefault={false}
+            style={{ touchAction: 'pan-y' }}
             onMouseDown={checkDeselect}
             onTouchStart={checkDeselect}
           >
             <Layer>
               <Rect x={0} y={0} width={W} height={H} fill={bg} />
-              {/* Note: no active-photo highlight is drawn on the canvas — anything
-                  drawn here ends up in the exported PNG. Selection lives in the
-                  DOM thumbnail row below instead. */}
               {slots.map((slot, i) =>
                 photos[i] ? (
                   <Group key={i}>

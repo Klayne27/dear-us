@@ -128,7 +128,7 @@ const PhotoBooth = () => {
             <Camera className="w-6 h-6" />
           </span>
           <span className="font-display">Start Booth</span>
-          <span className="text-xs text-content-faint">Solo session, 4 photos</span>
+          <span className="text-xs text-content-faint">Solo session, 3 photos</span>
         </motion.button>
         <motion.button
           whileTap={{ scale: 0.97 }}
