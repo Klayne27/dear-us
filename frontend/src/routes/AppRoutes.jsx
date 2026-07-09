@@ -1,4 +1,5 @@
-import { Routes, Route } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Routes, Route, useNavigate } from 'react-router-dom';
 import AppLayout from '../components/layout/AppLayout.jsx';
 import ProtectedRoute from '../components/common/ProtectedRoute.jsx';
 import Login from '../pages/Login.jsx';
@@ -21,7 +22,21 @@ import Unauthorized from '../pages/Unauthorized.jsx';
 // toggle) left the old page stuck on screen. It also remounted the whole
 // AppLayout on every navigation, restarting the background and killing the
 // sidebar's layoutId transition.
-const AppRoutes = () => (
+const AppRoutes = () => {
+  const navigate = useNavigate();
+
+  // When a push notification is tapped, the service worker focuses this tab and
+  // posts the target route — navigate there.
+  useEffect(() => {
+    if (!('serviceWorker' in navigator)) return undefined;
+    const onMessage = (e) => {
+      if (e.data?.type === 'notification-navigate' && e.data.url) navigate(e.data.url);
+    };
+    navigator.serviceWorker.addEventListener('message', onMessage);
+    return () => navigator.serviceWorker.removeEventListener('message', onMessage);
+  }, [navigate]);
+
+  return (
   <Routes>
     <Route path="/login" element={<Login />} />
     <Route path="/unauthorized" element={<Unauthorized />} />
@@ -43,6 +58,7 @@ const AppRoutes = () => (
 
     <Route path="*" element={<NotFound />} />
   </Routes>
-);
+  );
+};
 
 export default AppRoutes;

@@ -21,8 +21,11 @@ import statsRoutes from './routes/statsRoutes.js';
 import searchRoutes from './routes/searchRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 import notificationRoutes from './routes/notificationRoutes.js';
+import pushRoutes from './routes/pushRoutes.js';
+import { initWebPush } from './services/webpush.js';
 
 dotenv.config();
+initWebPush();
 
 const app = express();
 
@@ -65,6 +68,7 @@ app.use('/api/stats', statsRoutes);
 app.use('/api/search', searchRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/push', pushRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

@@ -10,11 +10,20 @@ import {
   Sparkles,
   LogOut,
   Camera,
+  Smartphone,
+  Download,
+  Share,
+  Plus,
+  Bell,
+  BellOff,
+  CheckCircle2,
 } from "lucide-react";
 import { useAuthStore } from "../stores/authStore.js";
 import { useThemeStore } from "../stores/themeStore.js";
 import { useUpdateProfile, useUsers } from "../hooks/useUsers.js";
 import { useLogout } from "../hooks/useAuth.js";
+import { usePush } from "../hooks/usePush.js";
+import { useInstallPrompt } from "../hooks/useInstallPrompt.js";
 import * as userService from "../services/userService.js";
 import PageHeader from "../components/common/PageHeader.jsx";
 import FileUploader from "../components/common/FileUploader.jsx";
@@ -62,6 +71,8 @@ const Settings = () => {
   const { data: users } = useUsers();
   const updateProfile = useUpdateProfile();
   const logout = useLogout();
+  const push = usePush();
+  const { canInstall, installed, iosNeedsInstall, promptInstall } = useInstallPrompt();
   const { errors, validate, clearError } = useFormValidation({
     name: [required("Please enter your name")],
   });
@@ -277,6 +288,71 @@ const Settings = () => {
               ))}
             </div>
           )}
+        </SectionCard>
+
+        <SectionCard icon={Smartphone} title="App & Notifications">
+          <div className="space-y-5">
+            {/* Install */}
+            <div>
+              <p className="text-sm font-medium mb-1">Install app</p>
+              {installed ? (
+                <p className="text-xs text-content-muted flex items-center gap-1.5">
+                  <CheckCircle2 className="w-4 h-4 text-green-500" /> Installed on this device
+                </p>
+              ) : iosNeedsInstall ? (
+                <p className="text-xs text-content-muted flex flex-wrap items-center gap-1">
+                  In Safari, tap <Share className="w-3.5 h-3.5 text-accent" /> Share →
+                  <Plus className="w-3.5 h-3.5 text-accent" /> “Add to Home Screen”.
+                </p>
+              ) : canInstall ? (
+                <button onClick={promptInstall} className="btn-secondary !py-2 text-sm">
+                  <Download className="w-4 h-4" /> Install Our Universe
+                </button>
+              ) : (
+                <p className="text-xs text-content-muted">
+                  Open this site in Chrome or Safari on your phone to install it.
+                </p>
+              )}
+            </div>
+
+            {/* Notifications */}
+            <div>
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-medium">Push notifications</p>
+                  <p className="text-xs text-content-muted">
+                    Get a love note when your partner adds something — even when the app is closed.
+                  </p>
+                </div>
+                {push.supported ? (
+                  push.isSubscribed ? (
+                    <button
+                      onClick={push.unsubscribe}
+                      disabled={push.busy}
+                      className="btn-secondary !py-2 text-sm shrink-0"
+                    >
+                      <BellOff className="w-4 h-4" /> Off
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => push.subscribe()}
+                      disabled={push.busy}
+                      className="btn-primary !py-2 text-sm shrink-0"
+                    >
+                      <Bell className="w-4 h-4" /> Enable
+                    </button>
+                  )
+                ) : (
+                  <span className="text-xs text-content-faint shrink-0">Unsupported</span>
+                )}
+              </div>
+              {push.permission === 'denied' && (
+                <p className="text-[11px] text-red-400 mt-2">
+                  Notifications are blocked — re-enable them in your browser/site settings.
+                </p>
+              )}
+            </div>
+          </div>
         </SectionCard>
 
         <button
