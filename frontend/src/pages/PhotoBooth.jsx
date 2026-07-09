@@ -89,7 +89,7 @@ const PhotoBooth = () => {
   if (view === 'camera') {
     return (
       <div className="page-container">
-        <PageHeader title="Photo Booth" subtitle="Strike a pose — 4 shots" />
+        <PageHeader title="Photo Booth" subtitle="Strike a pose — 3 shots" />
         <CameraBooth
           onCancel={() => setView('home')}
           onComplete={(shots) => {

@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Camera, VideoOff } from 'lucide-react';
 import { FILTERS, filterCss } from './filters.js';
 
-export const PHOTOS_PER_SESSION = 4;
+export const PHOTOS_PER_SESSION = 3;
 
 export const VIDEO_CONSTRAINTS = { facingMode: 'user', width: 1280, height: 960 };
 

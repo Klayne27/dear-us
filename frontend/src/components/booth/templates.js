@@ -49,12 +49,12 @@ export const TEMPLATES = {
     photoBorder: 8,
     radius: 10,
     shadow: true,
-    stickers: [
-      { emoji: '💗', fx: 0.06, fy: 0.015, size: 26, rotation: -15 },
-      { emoji: '💕', fx: 0.86, fy: 0.24, size: 24, rotation: 12 },
-      { emoji: '💘', fx: 0.05, fy: 0.52, size: 22, rotation: -8 },
-      { emoji: '💞', fx: 0.87, fy: 0.75, size: 24, rotation: 10 },
-    ],
+    // stickers: [
+    //   { emoji: '💗', fx: 0.06, fy: 0.015, size: 26, rotation: -15 },
+    //   { emoji: '💕', fx: 0.86, fy: 0.24, size: 24, rotation: 12 },
+    //   { emoji: '💘', fx: 0.05, fy: 0.52, size: 22, rotation: -8 },
+    //   { emoji: '💞', fx: 0.87, fy: 0.75, size: 24, rotation: 10 },
+    // ],
   },
   minimal: {
     label: 'Minimal',
@@ -84,13 +84,7 @@ export const TEMPLATES = {
     photoBorder: 8,
     radius: 16,
     shadow: true,
-    stickers: [
-      { emoji: '🌸', fx: 0.06, fy: 0.01, size: 26, rotation: 0 },
-      { emoji: '🎀', fx: 0.86, fy: 0.015, size: 26, rotation: 15 },
-      { emoji: '🧸', fx: 0.06, fy: 0.5, size: 24, rotation: -10 },
-      { emoji: '⭐', fx: 0.88, fy: 0.52, size: 20, rotation: 0 },
-      { emoji: '🍓', fx: 0.08, fy: 0.76, size: 22, rotation: 8 },
-    ],
+    stickers: [],
   },
   vintage: {
     label: 'Vintage',
@@ -105,7 +99,7 @@ export const TEMPLATES = {
     photoBorder: 10,
     radius: 2,
     shadow: true,
-    stickers: [{ emoji: '📻', fx: 0.85, fy: 0.012, size: 22, rotation: 8 }],
+    stickers: [],
   },
   polaroid: {
     label: 'Polaroid',
@@ -135,12 +129,7 @@ export const TEMPLATES = {
     photoBorder: 9,
     radius: 6,
     shadow: true,
-    stickers: [
-      { emoji: '📎', fx: 0.08, fy: 0.008, size: 26, rotation: -25 },
-      { emoji: '🩹', fx: 0.84, fy: 0.26, size: 24, rotation: 40 },
-      { emoji: '✂️', fx: 0.07, fy: 0.53, size: 22, rotation: -10 },
-      { emoji: '🖇️', fx: 0.86, fy: 0.77, size: 24, rotation: 20 },
-    ],
+    stickers: [],
   },
   wedding: {
     label: 'Wedding',
@@ -155,11 +144,7 @@ export const TEMPLATES = {
     photoBorder: 8,
     radius: 6,
     shadow: true,
-    stickers: [
-      { emoji: '🤍', fx: 0.07, fy: 0.012, size: 22, rotation: 0 },
-      { emoji: '🕊️', fx: 0.85, fy: 0.012, size: 24, rotation: 0 },
-      { emoji: '💍', fx: 0.87, fy: 0.51, size: 22, rotation: 0 },
-    ],
+    stickers: [],
   },
   anniversary: {
     label: 'Anniversary',
@@ -174,11 +159,7 @@ export const TEMPLATES = {
     photoBorder: 8,
     radius: 8,
     shadow: true,
-    stickers: [
-      { emoji: '🥂', fx: 0.85, fy: 0.012, size: 24, rotation: 10 },
-      { emoji: '🌹', fx: 0.06, fy: 0.26, size: 22, rotation: -12 },
-      { emoji: '💝', fx: 0.86, fy: 0.76, size: 24, rotation: 8 },
-    ],
+    stickers: [],
   },
   birthday: {
     label: 'Birthday',
@@ -193,12 +174,7 @@ export const TEMPLATES = {
     photoBorder: 8,
     radius: 12,
     shadow: true,
-    stickers: [
-      { emoji: '🎂', fx: 0.06, fy: 0.012, size: 26, rotation: -8 },
-      { emoji: '🎈', fx: 0.87, fy: 0.012, size: 26, rotation: 10 },
-      { emoji: '🎉', fx: 0.06, fy: 0.51, size: 24, rotation: -15 },
-      { emoji: '🎁', fx: 0.87, fy: 0.76, size: 24, rotation: 12 },
-    ],
+    stickers: [],
   },
   neon: {
     label: 'Neon',
@@ -213,10 +189,7 @@ export const TEMPLATES = {
     photoBorder: 4,
     radius: 10,
     shadow: false,
-    stickers: [
-      { emoji: '⚡', fx: 0.07, fy: 0.012, size: 24, rotation: -10 },
-      { emoji: '💜', fx: 0.87, fy: 0.51, size: 22, rotation: 0 },
-    ],
+    stickers: [],
   },
   cyberpunk: {
     label: 'Cyberpunk',
@@ -231,10 +204,7 @@ export const TEMPLATES = {
     photoBorder: 3,
     radius: 0,
     shadow: false,
-    stickers: [
-      { emoji: '🤖', fx: 0.86, fy: 0.012, size: 24, rotation: 0 },
-      { emoji: '👾', fx: 0.06, fy: 0.76, size: 22, rotation: -10 },
-    ],
+    stickers: [],
   },
   darkMode: {
     label: 'Dark Mode',
@@ -249,10 +219,7 @@ export const TEMPLATES = {
     photoBorder: 6,
     radius: 12,
     shadow: false,
-    stickers: [
-      { emoji: '🌙', fx: 0.86, fy: 0.012, size: 24, rotation: 0 },
-      { emoji: '✨', fx: 0.07, fy: 0.51, size: 20, rotation: 0 },
-    ],
+    stickers: [],
   },
 };
 

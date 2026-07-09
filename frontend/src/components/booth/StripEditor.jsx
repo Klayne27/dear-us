@@ -597,11 +597,11 @@ const StripEditor = ({ photos: initialPhotos, columns = 1, isShared = false, onB
             />
             <CalendarDays className="w-3.5 h-3.5" /> Date
           </label>
-          <button onClick={addText} className="flex items-center gap-1.5 text-sm text-accent font-semibold ml-auto">
+          {/* <button onClick={addText} className="flex items-center gap-1.5 text-sm text-accent font-semibold ml-auto">
             <Type className="w-4 h-4" /> Add text
-          </button>
+          </button> */}
         </div>
-        <div className="col-span-2">
+        {/* <div className="col-span-2">
           <SectionTitle>Stickers — tap to add, then drag / resize / rotate</SectionTitle>
           <div className="flex gap-1 flex-wrap">
             {STICKER_SET.map((emoji) => (
@@ -614,7 +614,7 @@ const StripEditor = ({ photos: initialPhotos, columns = 1, isShared = false, onB
               </button>
             ))}
           </div>
-        </div>
+        </div> */}
       </div>
 
       {/* export */}
