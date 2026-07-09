@@ -29,7 +29,7 @@ export const unsubscribe = asyncHandler(async (req, res) => {
 // verified (close the app, then tap the button before locking the screen).
 export const sendTest = asyncHandler(async (req, res) => {
   const result = await sendPushToUsers([req.user._id], {
-    title: 'Our Universe 💗',
+    title: 'Our Universe',
     body: "It works! You'll get love notes even when the app is closed.",
     url: '/',
     tag: 'test',

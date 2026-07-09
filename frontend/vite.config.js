@@ -20,7 +20,7 @@ export default defineConfig({
       manifest: {
         name: 'Our Universe',
         short_name: 'Our Universe',
-        description: 'A private galaxy for just the two of us 💗',
+        description: 'A private galaxy for just the two of us',
         theme_color: '#f4c9d8',
         background_color: '#fffaf3',
         display: 'standalone',
