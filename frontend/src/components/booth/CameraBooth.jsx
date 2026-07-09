@@ -3,6 +3,7 @@ import Webcam from 'react-webcam';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Camera, VideoOff } from 'lucide-react';
 import { FILTERS, filterCss } from './filters.js';
+import { useAuthStore } from '../../stores/authStore.js';
 
 export const PHOTOS_PER_SESSION = 3;
 
@@ -59,21 +60,42 @@ export const FlashOverlay = ({ on }) => (
   </AnimatePresence>
 );
 
-export const FilterBar = ({ value, onChange, disabled }) => (
-  <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+// Circular live previews per filter — previewSrc is usually the user's
+// avatar (booth) or the active captured photo (editor); falls back to a
+// gradient swatch, which CSS filters also tint.
+export const FilterBar = ({ value, onChange, disabled, previewSrc }) => (
+  <div className="flex gap-2.5 overflow-x-auto pb-1 -mx-1 px-1">
     {FILTERS.map((f) => (
       <button
         key={f.key}
         type="button"
         disabled={disabled}
         onClick={() => onChange(f.key)}
-        className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition border ${
-          value === f.key
-            ? 'bg-gradient-to-r from-accent to-accent-2 text-white border-transparent shadow-glow-accent'
-            : 'border-line/60 dark:border-white/10 text-content-muted hover:bg-accent/10'
-        } ${disabled ? 'opacity-50' : ''}`}
+        className={`shrink-0 flex flex-col items-center gap-1 transition ${disabled ? 'opacity-50' : ''}`}
       >
-        {f.label}
+        <span
+          className={`w-12 h-12 rounded-full overflow-hidden border-2 transition ${
+            value === f.key ? 'border-accent shadow-glow-accent scale-105' : 'border-line/60 dark:border-white/10'
+          }`}
+        >
+          {previewSrc ? (
+            <img
+              src={previewSrc}
+              alt=""
+              draggable={false}
+              className="w-full h-full object-cover"
+              style={{ filter: f.css === 'none' ? undefined : f.css }}
+            />
+          ) : (
+            <span
+              className="block w-full h-full bg-gradient-dreamy"
+              style={{ filter: f.css === 'none' ? undefined : f.css }}
+            />
+          )}
+        </span>
+        <span className={`text-[10px] ${value === f.key ? 'text-accent font-semibold' : 'text-content-faint font-medium'}`}>
+          {f.label}
+        </span>
       </button>
     ))}
   </div>
@@ -102,6 +124,7 @@ export const ShotProgress = ({ shots, total = PHOTOS_PER_SESSION, filter }) => (
 // Solo booth: preview -> filter -> 4 rounds of 3-2-1-flash-capture.
 const CameraBooth = ({ onComplete, onCancel }) => {
   const webcamRef = useRef(null);
+  const user = useAuthStore((s) => s.user);
   const [ready, setReady] = useState(false);
   const [camError, setCamError] = useState(false);
   const [filter, setFilter] = useState('original');
@@ -169,7 +192,7 @@ const CameraBooth = ({ onComplete, onCancel }) => {
       </div>
 
       <ShotProgress shots={shots} filter={filter} />
-      <FilterBar value={filter} onChange={setFilter} disabled={running} />
+      <FilterBar value={filter} onChange={setFilter} disabled={running} previewSrc={user?.avatar || undefined} />
 
       <div className="flex gap-3">
         <button className="btn-secondary flex-1" onClick={onCancel} disabled={running}>

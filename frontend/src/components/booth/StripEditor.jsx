@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import {
   Undo2, Redo2, RotateCcw, Download, Save, Share2, Trash2, Type, CalendarDays, ArrowLeft,
+  LayoutGrid, Rows3,
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { TEMPLATES, TEMPLATE_KEYS, STICKER_SET, STRIP_W, stripLayout } from './templates.js';
@@ -11,6 +12,7 @@ import { FILTERS, filterCss, applyFilterToDataUrl } from './filters.js';
 import { uploadFile } from '../../services/uploadService.js';
 import { useCreateStrip } from '../../hooks/useStrips.js';
 import Select from '../common/Select.jsx';
+import { FilterBar } from './CameraBooth.jsx';
 
 const BG_SWATCHES = ['#ffffff', '#fbdce8', '#fff0f6', '#e7f0fb', '#efe6fa', '#fff4d6', '#efe3cf', '#1a1621', '#140b26'];
 const FONT_OPTIONS = [
@@ -118,12 +120,15 @@ let nodeId = 1;
 const StripEditor = ({ photos: initialPhotos, columns = 1, isShared = false, onBack, onSaved }) => {
   const [template, setTemplate] = useState(isShared ? 'classicWhite' : 'pinkHearts');
   const tpl = TEMPLATES[template];
-  const rows = Math.ceil(initialPhotos.length / columns);
-  const layout = useMemo(() => stripLayout({ columns, photosPerColumn: rows }), [columns, rows]);
+  const [cols, setCols] = useState(columns); // 1 = strip, 2 = grid
+  const rows = Math.ceil(initialPhotos.length / cols);
+  const layout = useMemo(() => stripLayout({ columns: cols, photosPerColumn: rows }), [cols, rows]);
   const { W, H, slots, brandTop, margin } = { W: STRIP_W, ...layout };
 
   const [photos, setPhotos] = useState(() => initialPhotos.map((p) => ({ ...p, filtered: null })));
-  const [items, setItems] = useState(() => templateStickers(isShared ? 'classicWhite' : 'pinkHearts', layout.H));
+  // Stickers/text are disabled for now — strips stay clean.
+  // (templateStickers / addSticker / addText are kept below for future use.)
+  const [items, setItems] = useState([]);
   const [settings, setSettings] = useState({
     bg: null, caption: '', showDate: true, location: '', font: null, borderW: null, radius: null, shadow: null,
   });
@@ -198,7 +203,7 @@ const StripEditor = ({ photos: initialPhotos, columns = 1, isShared = false, onB
     restore(next);
   };
   const reset = () => commit(() => {
-    setItems(templateStickers(template, H));
+    setItems([]); // was: templateStickers(template, H) — stickers disabled for now
     setSettings({ bg: null, caption: '', showDate: true, location: '', font: null, borderW: null, radius: null, shadow: null });
     setPhotos((prev) => prev.map((p) => (p.filter === 'original' ? p : { ...p, filter: 'original', filtered: null })));
     setSelectedId(null);
@@ -206,7 +211,7 @@ const StripEditor = ({ photos: initialPhotos, columns = 1, isShared = false, onB
 
   const pickTemplate = (key) => commit(() => {
     setTemplate(key);
-    setItems(templateStickers(key, H));
+    setItems([]); // was: templateStickers(key, H) — stickers disabled for now
     setSelectedId(null);
   });
 
@@ -353,46 +358,38 @@ const StripEditor = ({ photos: initialPhotos, columns = 1, isShared = false, onB
           >
             <Layer>
               <Rect x={0} y={0} width={W} height={H} fill={bg} />
-              {slots.map((slot, i) => (
-                <Group key={i}>
-                  <Rect
-                    x={slot.x - borderW}
-                    y={slot.y - borderW}
-                    width={slot.w + borderW * 2}
-                    height={slot.h + borderW * 2}
-                    fill={tpl.frame}
-                    cornerRadius={radius + (borderW ? 2 : 0)}
-                    shadowEnabled={shadow}
-                    shadowColor="#000000"
-                    shadowBlur={12}
-                    shadowOpacity={0.16}
-                    shadowOffsetY={4}
-                  />
-                  <SlotPhoto src={photos[i]?.filtered || photos[i]?.raw} slot={slot} radius={radius} />
-                  {i === activePhoto && (
+              {/* Note: no active-photo highlight is drawn on the canvas — anything
+                  drawn here ends up in the exported PNG. Selection lives in the
+                  DOM thumbnail row below instead. */}
+              {slots.map((slot, i) =>
+                photos[i] ? (
+                  <Group key={i}>
                     <Rect
                       x={slot.x - borderW}
                       y={slot.y - borderW}
                       width={slot.w + borderW * 2}
                       height={slot.h + borderW * 2}
-                      stroke={tpl.accent}
-                      strokeWidth={2}
-                      cornerRadius={radius + 2}
-                      listening={false}
-                      opacity={0.9}
+                      fill={tpl.frame}
+                      cornerRadius={radius + (borderW ? 2 : 0)}
+                      shadowEnabled={shadow}
+                      shadowColor="#000000"
+                      shadowBlur={12}
+                      shadowOpacity={0.16}
+                      shadowOffsetY={4}
                     />
-                  )}
-                  <Rect
-                    x={slot.x}
-                    y={slot.y}
-                    width={slot.w}
-                    height={slot.h}
-                    opacity={0}
-                    onClick={() => setActivePhoto(i)}
-                    onTap={() => setActivePhoto(i)}
-                  />
-                </Group>
-              ))}
+                    <SlotPhoto src={photos[i]?.filtered || photos[i]?.raw} slot={slot} radius={radius} />
+                    <Rect
+                      x={slot.x}
+                      y={slot.y}
+                      width={slot.w}
+                      height={slot.h}
+                      opacity={0}
+                      onClick={() => setActivePhoto(i)}
+                      onTap={() => setActivePhoto(i)}
+                    />
+                  </Group>
+                ) : null
+              )}
 
               {/* branding area */}
               <KText
@@ -467,6 +464,33 @@ const StripEditor = ({ photos: initialPhotos, columns = 1, isShared = false, onB
         />
       )}
 
+      {/* layout */}
+      {/* <div>
+        <SectionTitle>Layout</SectionTitle>
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            onClick={() => setCols(1)}
+            className={`flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium border transition ${
+              cols === 1
+                ? 'border-accent text-accent bg-accent/10'
+                : 'border-line/60 dark:border-white/10 text-content-muted hover:bg-accent/10'
+            }`}
+          >
+            <Rows3 className="w-4 h-4" /> Strip (1×{initialPhotos.length})
+          </button>
+          <button
+            onClick={() => setCols(2)}
+            className={`flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium border transition ${
+              cols === 2
+                ? 'border-accent text-accent bg-accent/10'
+                : 'border-line/60 dark:border-white/10 text-content-muted hover:bg-accent/10'
+            }`}
+          >
+            <LayoutGrid className="w-4 h-4" /> Grid (2×{Math.ceil(initialPhotos.length / 2)})
+          </button>
+        </div>
+      </div> */}
+
       {/* templates */}
       <div>
         <SectionTitle>Template</SectionTitle>
@@ -490,22 +514,26 @@ const StripEditor = ({ photos: initialPhotos, columns = 1, isShared = false, onB
 
       {/* per-photo filters */}
       <div>
-        <SectionTitle>Filter — photo {activePhoto + 1} (tap a photo to switch)</SectionTitle>
-        <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
-          {FILTERS.map((f) => (
+        <SectionTitle>Filter — photo {activePhoto + 1}</SectionTitle>
+        <div className="flex gap-1.5 mb-2.5">
+          {photos.map((p, i) => (
             <button
-              key={f.key}
-              onClick={() => setPhotoFilter(activePhoto, f.key)}
-              className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border transition ${
-                photos[activePhoto]?.filter === f.key
-                  ? 'bg-gradient-to-r from-accent to-accent-2 text-white border-transparent'
-                  : 'border-line/60 dark:border-white/10 text-content-muted hover:bg-accent/10'
+              key={i}
+              onClick={() => setActivePhoto(i)}
+              aria-label={`Select photo ${i + 1}`}
+              className={`w-14 aspect-[4/3] rounded-lg overflow-hidden border-2 transition ${
+                i === activePhoto ? 'border-accent shadow-glow-accent' : 'border-transparent opacity-60 hover:opacity-90'
               }`}
             >
-              {f.label}
+              <img src={p.filtered || p.raw} alt="" draggable={false} className="w-full h-full object-cover" />
             </button>
           ))}
         </div>
+        <FilterBar
+          value={photos[activePhoto]?.filter}
+          onChange={(key) => setPhotoFilter(activePhoto, key)}
+          previewSrc={photos[activePhoto]?.raw}
+        />
         <button
           onClick={() => setPhotoFilter(activePhoto, photos[activePhoto]?.filter || 'original', true)}
           className="text-xs text-accent font-semibold mt-1.5 underline underline-offset-2"
@@ -542,6 +570,10 @@ const StripEditor = ({ photos: initialPhotos, columns = 1, isShared = false, onB
             onChange={(e) => setSettings((s) => ({ ...s, location: e.target.value }))}
           />
         </div>
+        {/* Background / border / corners / shadow / date controls are parked
+            for now — flip `false` to `true` to bring any of them back. The
+            template defaults still apply. */}
+        {false && (
         <div className="col-span-2">
           <SectionTitle>Background</SectionTitle>
           <div className="flex gap-2 flex-wrap items-center">
@@ -562,6 +594,8 @@ const StripEditor = ({ photos: initialPhotos, columns = 1, isShared = false, onB
             </button>
           </div>
         </div>
+        )}
+        {false && (
         <div>
           <SectionTitle>Border — {borderW}px</SectionTitle>
           <input
@@ -570,6 +604,8 @@ const StripEditor = ({ photos: initialPhotos, columns = 1, isShared = false, onB
             onChange={(e) => setSettings((s) => ({ ...s, borderW: Number(e.target.value) }))}
           />
         </div>
+        )}
+        {false && (
         <div>
           <SectionTitle>Corners — {radius}px</SectionTitle>
           <input
@@ -578,7 +614,9 @@ const StripEditor = ({ photos: initialPhotos, columns = 1, isShared = false, onB
             onChange={(e) => setSettings((s) => ({ ...s, radius: Number(e.target.value) }))}
           />
         </div>
+        )}
         <div className="col-span-2 flex items-center gap-4">
+          {false && (
           <label className="flex items-center gap-2 text-sm cursor-pointer">
             <input
               type="checkbox"
@@ -588,6 +626,8 @@ const StripEditor = ({ photos: initialPhotos, columns = 1, isShared = false, onB
             />
             Photo shadow
           </label>
+          )}
+          {false && (
           <label className="flex items-center gap-2 text-sm cursor-pointer">
             <input
               type="checkbox"
@@ -597,6 +637,7 @@ const StripEditor = ({ photos: initialPhotos, columns = 1, isShared = false, onB
             />
             <CalendarDays className="w-3.5 h-3.5" /> Date
           </label>
+          )}
           {/* <button onClick={addText} className="flex items-center gap-1.5 text-sm text-accent font-semibold ml-auto">
             <Type className="w-4 h-4" /> Add text
           </button> */}
