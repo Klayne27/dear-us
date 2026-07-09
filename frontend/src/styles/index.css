@@ -35,6 +35,15 @@ body,
   height: 100%;
 }
 
+html {
+  /* Always reserve the scrollbar's space so the centered column doesn't shift
+     between scrollable and short pages (or when a modal locks scroll).
+     scrollbar-gutter is the clean modern path; overflow-y:scroll is the
+     universal fallback for browsers that don't support it (older Safari). */
+  scrollbar-gutter: stable;
+  overflow-y: scroll;
+}
+
 body {
   @apply bg-surface text-content font-body transition-colors duration-500;
 }
@@ -92,9 +101,14 @@ body {
     transition-transform duration-200 hover:scale-[1.03] active:scale-95;
 }
 
-.input-field {
-  @apply w-full rounded-xl border border-line/60 dark:border-white/10 bg-surface-2/70 dark:bg-white/5
-    px-4 py-2.5 outline-none focus:ring-2 focus:ring-accent/60 transition placeholder:text-content/40;
+/* In @layer components so per-input padding utilities (pl-9/pl-10/pr-10 used
+   with leading icons) win over the base px-4 — otherwise the icon overlaps the
+   placeholder text. */
+@layer components {
+  .input-field {
+    @apply w-full rounded-xl border border-line/60 dark:border-white/10 bg-surface-2/70 dark:bg-white/5
+      px-4 py-2.5 outline-none focus:ring-2 focus:ring-accent/60 transition placeholder:text-content/40;
+  }
 }
 
 /* The app shell is a phone-width column; pages just pad inside it. */

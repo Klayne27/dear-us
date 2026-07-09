@@ -362,6 +362,23 @@ const Memories = () => {
                   <p className="text-xs text-content-faint">
                     {memory.date?.slice(0, 10)}
                   </p>
+                  {memory.description && (
+                    <p className="text-xs text-content-muted line-clamp-2 mt-1">
+                      {memory.description}
+                    </p>
+                  )}
+                  {memory.tags?.length > 0 && (
+                    <div className="flex flex-wrap gap-1 mt-1.5">
+                      {memory.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="text-[10px] px-1.5 py-0.5 rounded-full bg-accent/10 text-accent"
+                        >
+                          #{tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
                 <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition">
                   <button

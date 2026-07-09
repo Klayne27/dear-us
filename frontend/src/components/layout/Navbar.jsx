@@ -65,13 +65,13 @@ const Navbar = () => {
       </Link>
 
       <div className="flex items-center gap-0.5 shrink-0">
-        <button
+        {/* <button
           onClick={() => setSearchOpen((v) => !v)}
           className="p-2 rounded-full hover:bg-accent/15"
           aria-label="Search"
         >
           {isSearchOpen ? <X className="w-5 h-5" /> : <Search className="w-5 h-5" />}
-        </button>
+        </button> */}
 
         <Link
           to="/letters"
@@ -119,7 +119,7 @@ const Navbar = () => {
 
       <NotificationsSheet isOpen={notifOpen} onClose={() => setNotifOpen(false)} />
 
-      <AnimatePresence>
+      {/* <AnimatePresence>
         {isSearchOpen && (
           <motion.div
             initial={{ opacity: 0, y: -10 }}
@@ -159,7 +159,7 @@ const Navbar = () => {
             )}
           </motion.div>
         )}
-      </AnimatePresence>
+      </AnimatePresence> */}
     </header>
   );
 };

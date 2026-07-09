@@ -8,7 +8,7 @@ import CosmicBackground from './CosmicBackground.jsx';
 const AppLayout = () => (
   <div className="min-h-screen">
     <CosmicBackground />
-    <div className="relative mx-auto w-full max-w-md min-h-screen flex flex-col sm:border-x sm:border-line/40 dark:sm:border-white/10 sm:bg-surface/30 sm:shadow-soft">
+    <div className="relative mx-auto w-full max-w-md min-h-screen flex flex-col  sm:border-line/40 dark:sm:border-white/10 sm:bg-surface/30 sm:shadow-soft">
       <Navbar />
       <main className="flex-1 pb-24">
         <Outlet />

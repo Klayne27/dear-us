@@ -14,13 +14,13 @@ export const NAV_ITEMS = [
   {
     label: "Timeline",
     path: "/timeline",
-    description: "Every milestone, from the very first hello",
+    description: "Every milestone",
     icon: GitCommit,
   },
   {
     label: "Memories",
     path: "/memories",
-    description: "Every photo, video, and voice we've collected",
+    description: "Us",
     icon: Image,
   },
   {
@@ -32,7 +32,7 @@ export const NAV_ITEMS = [
   {
     label: "Letters",
     path: "/letters",
-    description: "Words we've written to each other",
+    description: "Words for each other",
     icon: Mail,
   },
   {
@@ -44,7 +44,7 @@ export const NAV_ITEMS = [
   {
     label: "Our Playlist",
     path: "/songs",
-    description: "The soundtrack to our love story",
+    description: "Our love's soundtrack",
     icon: Music,
   },
   {

@@ -78,7 +78,10 @@ const VoiceNoteCard = ({ note, onDelete }) => {
         </button>
       </div>
       {note.description && <p className="text-xs text-content-faint mt-2">{note.description}</p>}
-      <p className="text-[10px] text-content-faint mt-1">{note.date?.slice(0, 10)}</p>
+      <p className="text-[10px] text-content-faint mt-1">
+        {note.date?.slice(0, 10)}
+        {note.createdBy?.name ? ` · added by ${note.createdBy.name}` : ''}
+      </p>
     </motion.div>
   );
 };

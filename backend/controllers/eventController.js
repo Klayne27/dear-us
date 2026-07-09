@@ -15,7 +15,11 @@ export const createEvent = asyncHandler(async (req, res) => {
 });
 
 export const deleteEvent = asyncHandler(async (req, res) => {
-  const event = await Event.findByIdAndDelete(req.params.id);
+  const event = await Event.findById(req.params.id);
   if (!event) throw new AppError('Event not found', 404);
+  if (String(event.createdBy) !== String(req.user._id)) {
+    throw new AppError('You can only delete events you added', 403);
+  }
+  await event.deleteOne();
   success(res, 200, null, 'Event deleted');
 });

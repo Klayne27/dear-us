@@ -11,6 +11,7 @@ import {
   addMonths, isSameDay, isSameMonth, isToday, startOfDay,
 } from 'date-fns';
 import { useEvents, useCreateEvent, useDeleteEvent } from '../hooks/useEvents.js';
+import { useAuthStore } from '../stores/authStore.js';
 import PageHeader from '../components/common/PageHeader.jsx';
 import Loader from '../components/common/Loader.jsx';
 import EmptyState from '../components/common/EmptyState.jsx';
@@ -60,10 +61,11 @@ const SectionLabel = ({ children }) => (
   <p className="text-[10px] font-bold uppercase tracking-widest text-content-faint mb-2 px-1">{children}</p>
 );
 
-const EventCard = ({ event, onDelete }) => {
+const EventCard = ({ event, onDelete, currentUserId }) => {
   const Icon = EVENT_ICONS[event.icon] || CalendarIcon;
   const date = new Date(event.date);
   const subtitle = [format(date, 'EEE'), prettyTime(event.time), event.location].filter(Boolean).join(' · ');
+  const canDelete = (event.createdBy?._id || event.createdBy) === currentUserId;
 
   return (
     <motion.div
@@ -83,19 +85,24 @@ const EventCard = ({ event, onDelete }) => {
         <p className="font-medium truncate">{event.title}</p>
         {subtitle && <p className="text-xs text-content-faint truncate">{subtitle}</p>}
         {event.note && <p className="text-xs text-content-muted truncate">{event.note}</p>}
+        {event.createdBy?.name && (
+          <p className="text-[10px] text-content-faint mt-0.5">added by {event.createdBy.name}</p>
+        )}
       </div>
-      <button
-        onClick={() => onDelete(event._id)}
-        aria-label={`Delete ${event.title}`}
-        className="p-2 rounded-full hover:bg-red-400/10 text-content-faint hover:text-red-400 shrink-0"
-      >
-        <Trash2 className="w-4 h-4" />
-      </button>
+      {canDelete && (
+        <button
+          onClick={() => onDelete(event._id)}
+          aria-label={`Delete ${event.title}`}
+          className="p-2 rounded-full hover:bg-red-400/10 text-content-faint hover:text-red-400 shrink-0"
+        >
+          <Trash2 className="w-4 h-4" />
+        </button>
+      )}
     </motion.div>
   );
 };
 
-const ListView = ({ events, onDelete }) => {
+const ListView = ({ events, onDelete, currentUserId }) => {
   const today = startOfDay(new Date());
   const upcoming = events.filter((e) => new Date(e.date) >= today);
   const past = events.filter((e) => new Date(e.date) < today).reverse();
@@ -110,7 +117,7 @@ const ListView = ({ events, onDelete }) => {
         <SectionLabel>Upcoming</SectionLabel>
         {upcoming.length > 0 ? (
           <div className="space-y-3">
-            {upcoming.map((e) => <EventCard key={e._id} event={e} onDelete={onDelete} />)}
+            {upcoming.map((e) => <EventCard key={e._id} event={e} onDelete={onDelete} currentUserId={currentUserId} />)}
           </div>
         ) : (
           <p className="text-sm text-content-muted px-1">Nothing coming up — plan something sweet.</p>
@@ -120,7 +127,7 @@ const ListView = ({ events, onDelete }) => {
         <div className="opacity-70">
           <SectionLabel>Past</SectionLabel>
           <div className="space-y-3">
-            {past.map((e) => <EventCard key={e._id} event={e} onDelete={onDelete} />)}
+            {past.map((e) => <EventCard key={e._id} event={e} onDelete={onDelete} currentUserId={currentUserId} />)}
           </div>
         </div>
       )}
@@ -130,7 +137,7 @@ const ListView = ({ events, onDelete }) => {
 
 const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
-const CalendarView = ({ events, onDelete }) => {
+const CalendarView = ({ events, onDelete, currentUserId }) => {
   const [month, setMonth] = useState(() => startOfMonth(new Date()));
   const [selected, setSelected] = useState(() => new Date());
 
@@ -208,7 +215,7 @@ const CalendarView = ({ events, onDelete }) => {
         <SectionLabel>{format(selected, 'EEEE, MMM d')}</SectionLabel>
         {dayEvents.length > 0 ? (
           <div className="space-y-3">
-            {dayEvents.map((e) => <EventCard key={e._id} event={e} onDelete={onDelete} />)}
+            {dayEvents.map((e) => <EventCard key={e._id} event={e} onDelete={onDelete} currentUserId={currentUserId} />)}
           </div>
         ) : (
           <p className="text-sm text-content-muted px-1">Nothing planned this day.</p>
@@ -353,6 +360,7 @@ const EventFormSheet = ({ isOpen, onClose }) => {
 const Calendar = () => {
   const { data: events, isLoading } = useEvents();
   const deleteEvent = useDeleteEvent();
+  const currentUserId = useAuthStore((s) => s.user?._id);
   const [tab, setTab] = useState('list');
   const [formOpen, setFormOpen] = useState(false);
   const [deleteId, setDeleteId] = useState(null);
@@ -391,9 +399,9 @@ const Calendar = () => {
       {isLoading ? (
         <Loader label="Fetching our plans..." />
       ) : tab === 'list' ? (
-        <ListView events={list} onDelete={setDeleteId} />
+        <ListView events={list} onDelete={setDeleteId} currentUserId={currentUserId} />
       ) : (
-        <CalendarView events={list} onDelete={setDeleteId} />
+        <CalendarView events={list} onDelete={setDeleteId} currentUserId={currentUserId} />
       )}
 
       <Button onClick={() => setFormOpen(true)} className="w-full !py-3.5 mt-6">

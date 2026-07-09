@@ -89,7 +89,6 @@ const PhotoBooth = () => {
   if (view === 'camera') {
     return (
       <div className="page-container">
-        <PageHeader title="Photo Booth" subtitle="Strike a pose — 3 shots" />
         <CameraBooth
           onCancel={() => setView('home')}
           onComplete={(shots) => {
@@ -116,7 +115,6 @@ const PhotoBooth = () => {
 
   return (
     <div className="page-container">
-      <PageHeader title="Photo Booth" subtitle="Four shots, endless keepsakes" />
 
       <div className="grid grid-cols-2 gap-3 mb-8">
         <motion.button
