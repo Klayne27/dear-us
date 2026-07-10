@@ -312,7 +312,7 @@ const BoothRoom = () => {
           {phase === 'waiting' && (
             <div className="card-cosmic p-4 space-y-3">
               <p className="text-sm text-content-muted text-center">
-                Send this link to your partner — the booth starts when they join.
+                Send this link to your partner. The booth starts when they join.
               </p>
               <p className="text-center font-mono text-xs bg-accent/10 rounded-xl px-3 py-2 break-all">{inviteUrl}</p>
               <div className="grid grid-cols-2 gap-2">

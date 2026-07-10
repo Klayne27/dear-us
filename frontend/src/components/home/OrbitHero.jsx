@@ -34,13 +34,13 @@ const OrbitHero = ({ days }) => {
 
       {/* center: pulsing heart + counter */}
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-        <Heart className="w-7 h-7 mb-1 fill-current text-white dark:text-accent animate-float" />
+        {/* <Heart className="w-7 h-7 fill-current text-white dark:text-accent animate-float" /> */}
         {days != null ? (
           <>
             <span className="font-display text-5xl leading-none text-white dark:text-transparent dark:bg-clip-text dark:bg-gradient-to-r dark:from-accent dark:to-accent-2">
               {days}
             </span>
-            <span className="text-xs mt-1.5 opacity-80 max-w-[9rem]">days in our universe</span>
+            <span className="text-xs mt-1.5 opacity-80 max-w-[9rem] mb-5">days in our universe</span>
           </>
         ) : (
           <span className="text-sm opacity-80 max-w-[9rem]">our little universe</span>

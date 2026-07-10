@@ -11,7 +11,7 @@ const hasSentToday = (userId) => {
   return Letter.exists({ author: userId, isDraft: false, sentAt: { $gte: startOfDay } });
 };
 
-const DAILY_LIMIT_MESSAGE = "You've already sent a letter today — one a day keeps them precious 💌";
+const DAILY_LIMIT_MESSAGE = "You've already sent a letter today. One a day keeps them precious 💌";
 
 export const getLetters = asyncHandler(async (req, res) => {
   const { draft } = req.query;

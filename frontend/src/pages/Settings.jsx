@@ -200,7 +200,7 @@ const Settings = () => {
             </FormField>
             {avatarFile && (
               <p className="text-xs text-content-muted">
-                New photo selected — click “Save profile” to apply it.
+                Click “Save profile” to apply the new photo selected.
               </p>
             )}
             <Button type="submit" disabled={updateProfile.isPending || avatarUploading}>
@@ -305,7 +305,7 @@ const Settings = () => {
                   </div>
                   <div>
                     <p className="font-medium">{u.name}</p>
-                    <p className="text-xs text-content-faint">@{u.username}</p>
+                    {/* <p className="text-xs text-content-faint">@{u.username}</p>da */}
                   </div>
                 </div>
               ))}
@@ -344,7 +344,7 @@ const Settings = () => {
                 <div className="min-w-0">
                   <p className="text-sm font-medium">Push notifications</p>
                   <p className="text-xs text-content-muted">
-                    Get a love note when your partner adds something — even when the app is closed.
+                    Get a love note when your partner adds something.
                   </p>
                 </div>
                 {push.supported ? (

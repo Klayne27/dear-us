@@ -101,7 +101,7 @@ const VoiceRecorder = ({ onUploaded }) => {
   const startRecording = async () => {
     setErrorMsg('');
     if (typeof MediaRecorder === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
-      setErrorMsg("This browser doesn't support voice recording — upload a file instead.");
+      setErrorMsg("This browser doesn't support voice recording, upload a file instead.");
       setStatus('error');
       return;
     }

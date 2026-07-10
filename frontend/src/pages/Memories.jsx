@@ -269,7 +269,7 @@ const Memories = () => {
         ) : (
           <>
             <p className="text-xs text-content-faint mb-3">
-              Drag the handle to reorder — changes save automatically.
+              Drag the handle to reorder.
             </p>
             <Reorder.Group
               axis="y"

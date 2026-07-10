@@ -253,7 +253,7 @@ const Letters = () => {
             className="flex items-start gap-2 text-xs text-content-muted bg-accent/10 border border-accent/20 rounded-xl px-3 py-2.5 mt-4"
           >
             <CalendarClock className="w-4 h-4 text-accent shrink-0 mt-0.5" />
-            You've already sent a letter today — one a day keeps them precious. You can
+            You've already sent a letter today. One a day keeps them precious. You can
             still save this as a draft and send it tomorrow. 💌
           </motion.p>
         )}
@@ -388,7 +388,7 @@ const Letters = () => {
               — {activeLetter.author?.name || "with love"} ♡
             </p>
 
-            <div className="mt-6 text-right">
+            {activeLetter?.isDraft && <div className="mt-6 text-right">
               <button
                 onClick={() => {
                   openEdit(activeLetter);
@@ -398,7 +398,7 @@ const Letters = () => {
               >
                 edit this letter
               </button>
-            </div>
+            </div>}
           </div>
         )}
       </Modal>

@@ -60,7 +60,7 @@ const Home = () => {
     socket?.emit("hearts:send", { name: user?.name }, (ack) => {
       if (ack && ack.delivered === 0 && Date.now() - lastOfflineHint.current > 10_000) {
         lastOfflineHint.current = Date.now();
-        toast("Sent into the stars — they'll feel it when they're back 💫");
+        // toast("Sent into the stars — they'll feel it when they're back 💫");
       }
     });
   };
