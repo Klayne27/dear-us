@@ -56,7 +56,7 @@ const QuickActionButton = ({ item, index, onNavigate, total }) => {
         damping: 22,
         delay: index * 0.04, // Staggered entrance
       }}
-      className="pointer-events-auto flex flex-col items-center gap-2"
+      className="group pointer-events-auto flex flex-col items-center gap-2"
     >
       <NavLink
         to={item.path}
@@ -67,7 +67,7 @@ const QuickActionButton = ({ item, index, onNavigate, total }) => {
         {({ isActive }) => (
           <item.icon
             className={
-              isActive ? "text-accent" : "text-content-muted group-hover:text-content"
+              isActive ? "text-accent" : "text-content-muted group-hover:text-content transition duration-300"
             }
           />
         )}

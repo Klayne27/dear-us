@@ -237,7 +237,7 @@ const Letters = () => {
           <Camera className="w-4 h-4" /> {attachedUrl ? 'Change photo' : 'Attach photos'}
         </button>
 
-        <label className="flex items-center gap-2 text-sm cursor-pointer mt-4 px-1">
+        {/* <label className="flex items-center gap-2 text-sm cursor-pointer mt-4 px-1">
           <input
             type="checkbox"
             className="w-4 h-4 accent-[rgb(var(--accent))]"
@@ -245,7 +245,7 @@ const Letters = () => {
             onChange={(e) => setForm((f) => ({ ...f, isDraft: e.target.checked }))}
           />
           Save as draft
-        </label>
+        </label> */}
 
         {blockSend && (
           <motion.p
@@ -253,9 +253,8 @@ const Letters = () => {
             animate={{ opacity: 1, y: 0 }}
             className="flex items-start gap-2 text-xs text-content-muted bg-accent/10 border border-accent/20 rounded-xl px-3 py-2.5 mt-4"
           >
-            <CalendarClock className="w-4 h-4 text-accent shrink-0 mt-0.5" />
-            You've already sent a letter today. One a day keeps them precious. You can
-            still save this as a draft and send it tomorrow. 💌
+            {/* <CalendarClock className="w-4 h-4 text-accent shrink-0 mt-0.5" /> */}
+            You've already sent a letter today. One a day keeps them precious.💌
           </motion.p>
         )}
       </div>
@@ -264,7 +263,7 @@ const Letters = () => {
 
   return (
     <div className="page-container">
-      <Button className='mb-6' onClick={openCreate}>
+      <Button className="mb-6" onClick={openCreate}>
         <Plus className="w-4 h-4" /> Write a letter
       </Button>
 
@@ -284,63 +283,86 @@ const Letters = () => {
         <EmptyState icon={Mail} title="No letters yet" subtitle="Write the first one." />
       ) : (
         <div className="grid gap-4">
-          {filtered.map((letter, i) => (
-            <motion.div
-              key={letter._id}
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.05 }}
-              whileHover={{ y: -4 }}
-              onClick={() => readLetter(letter)}
-              className="card-cosmic p-5 cursor-pointer relative"
-            >
-              {letter.isDraft && (
-                <span className="absolute top-3 right-3 text-[10px] px-2 py-0.5 rounded-full bg-lavender text-ink/70">
-                  Draft
-                </span>
-              )}
-              <Mail className="w-6 h-6 text-accent mb-3" />
-              <p className="font-display text-lg truncate">{letter.title}</p>
-              <p className="text-sm text-content-muted line-clamp-2 mt-1">
-                {stripHtml(letter.content)}
-              </p>
-              <div className="flex items-center justify-between mt-4">
-                <p className="text-xs text-content-faint flex items-center gap-1.5">
-                  {letter.sentAt?.slice(0, 10)}
-                  {letter.image?.url && (
-                    <Paperclip className="w-3 h-3" aria-label="Has photo" />
-                  )}
+          {filtered.map((letter, i) => {
+            const authorId = letter.author?._id || letter.author;
+            const isMine = authorId === user?._id;
+            const senderName = isMine
+              ? "You"
+              : letter.author?.name || partner?.name || "them";
+
+            return (
+              <motion.div
+                key={letter._id}
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: i * 0.05 }}
+                whileHover={{ y: -4 }}
+                onClick={() => readLetter(letter)}
+                className="envelope-card p-5 pt-16 cursor-pointer relative"
+              >
+                {!letter.isDraft && (
+                  <div
+                    aria-hidden
+                    className="absolute top-4 right-4 w-9 h-11 bg-white/50 dark:bg-white/5 border-[1.5px] border-dashed border-black/20 dark:border-white/20 flex flex-col items-center justify-center rotate-3 group-hover:rotate-6 transition-transform z-0"
+                  >
+                    <Heart className="w-3.5 h-3.5 text-accent/40" />
+                  </div>
+                )}
+
+                {letter.isDraft && (
+                  <span className="absolute top-3 left-3 text-[10px] px-2 py-0.5 rounded-full bg-lavender text-ink/70">
+                    Draft
+                  </span>
+                )}
+
+                {/* Sender — sits like a return-address line above the title */}
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-accent/70 mb-1">
+                  From {senderName}
                 </p>
-                <div className="flex gap-1" onClick={(e) => e.stopPropagation()}>
-                  <button
-                    onClick={() => toggleFavorite.mutate(letter._id)}
-                    aria-label="Toggle favorite"
-                    className="p-1.5 rounded-full hover:bg-accent/15"
-                  >
-                    <Heart
-                      className={`w-4 h-4 ${letter.isFavorite ? "fill-accent text-accent" : ""}`}
-                    />
-                  </button>
-                  <button
-                    onClick={() => togglePin.mutate(letter._id)}
-                    aria-label="Toggle pin"
-                    className="p-1.5 rounded-full hover:bg-accent/15"
-                  >
-                    <Pin
-                      className={`w-4 h-4 ${letter.isPinned ? "fill-accent text-accent" : ""}`}
-                    />
-                  </button>
-                  <button
-                    onClick={() => setDeleteId(letter._id)}
-                    aria-label="Delete letter"
-                    className="p-1.5 rounded-full hover:bg-red-400/10 text-red-400"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+
+                <p className="font-display text-lg truncate">{letter.title}</p>
+                <p className="text-sm text-content-muted line-clamp-2 mt-1">
+                  {stripHtml(letter.content)}
+                </p>
+
+                <div className="flex items-center justify-between mt-4">
+                  <p className="text-xs text-content-faint flex items-center gap-1.5">
+                    {letter.sentAt?.slice(0, 10)}
+                    {letter.image?.url && (
+                      <Paperclip className="w-3 h-3" aria-label="Has photo" />
+                    )}
+                  </p>
+                  <div className="flex gap-1" onClick={(e) => e.stopPropagation()}>
+                    <button
+                      onClick={() => toggleFavorite.mutate(letter._id)}
+                      aria-label="Toggle favorite"
+                      className="p-1.5 rounded-full hover:bg-accent/15"
+                    >
+                      <Heart
+                        className={`w-4 h-4 ${letter.isFavorite ? "fill-accent text-accent" : ""}`}
+                      />
+                    </button>
+                    <button
+                      onClick={() => togglePin.mutate(letter._id)}
+                      aria-label="Toggle pin"
+                      className="p-1.5 rounded-full hover:bg-accent/15"
+                    >
+                      <Pin
+                        className={`w-4 h-4 ${letter.isPinned ? "fill-accent text-accent" : ""}`}
+                      />
+                    </button>
+                    <button
+                      onClick={() => setDeleteId(letter._id)}
+                      aria-label="Delete letter"
+                      className="p-1.5 rounded-full hover:bg-red-400/10 text-red-400"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
-              </div>
-            </motion.div>
-          ))}
+              </motion.div>
+            );
+          })}
         </div>
       )}
 
@@ -359,8 +381,9 @@ const Letters = () => {
                 ? format(new Date(activeLetter.sentAt), "MMMM d, yyyy")
                 : ""}
             </p>
-            <h2 className="font-display text-3xl mt-2 leading-8">{activeLetter.title}</h2>
-
+            <h2 className="font-display text-3xl mt-2 leading-8 whitespace-pre-wrap break-words">
+              {activeLetter.title}
+            </h2>
             {activeLetter.image?.url && (
               <button
                 type="button"
@@ -389,17 +412,19 @@ const Letters = () => {
               — {activeLetter.author?.name || "with love"} ♡
             </p>
 
-            {activeLetter?.isDraft && <div className="mt-6 text-right">
-              <button
-                onClick={() => {
-                  openEdit(activeLetter);
-                  setLetterOpen(false);
-                }}
-                className="font-hand text-xl opacity-60 hover:opacity-100 underline underline-offset-4 transition"
-              >
-                edit this letter
-              </button>
-            </div>}
+            {activeLetter?.isDraft && (
+              <div className="mt-6 text-right">
+                <button
+                  onClick={() => {
+                    openEdit(activeLetter);
+                    setLetterOpen(false);
+                  }}
+                  className="font-hand text-xl opacity-60 hover:opacity-100 underline underline-offset-4 transition"
+                >
+                  edit this letter
+                </button>
+              </div>
+            )}
           </div>
         )}
       </Modal>

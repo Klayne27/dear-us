@@ -218,3 +218,68 @@ body {
     opacity: 0;
   }
 }
+
+.envelope-card {
+  position: relative;
+  overflow: hidden;
+  background-color: #fdf6ec;
+  border: 1px solid rgba(58, 46, 57, 0.12);
+  border-radius: 0.75rem;
+  box-shadow: 0 2px 8px rgba(58, 46, 57, 0.08);
+}
+
+.dark .envelope-card {
+  background-color: rgb(var(--surface-2));
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.envelope-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 92px;
+  background: linear-gradient(
+    to bottom right,
+    rgb(var(--accent) / 0.16),
+    rgb(var(--accent-2) / 0.16) 50%,
+    rgb(var(--accent) / 0.16)
+  );
+  clip-path: polygon(0 0, 50% 65%, 100% 0);
+  pointer-events: none;
+}
+
+.envelope-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 92px; /* now matches ::before exactly */
+
+  /* Same triangle as ::before — this is the fix. The crease lines are only
+     ever visible where they fall inside this shared shape. */
+  clip-path: polygon(0 0, 50% 65%, 100% 0);
+
+  background-image:
+    linear-gradient(to bottom right, transparent calc(50% - 1px), rgba(58, 46, 57, 0.18) 50%, transparent calc(50% + 1px)),
+    linear-gradient(to bottom left, transparent calc(50% - 1px), rgba(58, 46, 57, 0.18) 50%, transparent calc(50% + 1px));
+  pointer-events: none;
+}
+
+/* Perforated stamp corner, top-right, like a postage stamp */
+.envelope-stamp {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 4px;
+  border: 2px dashed rgb(var(--accent) / 0.5);
+  background: rgb(var(--surface-2) / 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+}

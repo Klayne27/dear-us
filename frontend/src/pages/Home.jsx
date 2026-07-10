@@ -94,16 +94,34 @@ const Home = () => {
       ]
     : [];
 
+  const stars = useMemo(() => {
+    return [...Array(20)].map(() => ({
+      left: `${Math.random() * 100}%`,
+      top: `${Math.random() * 100}%`,
+      scale: Math.random() * 0.6 + 0.4, // Random size between 0.4x and 1x
+      duration: 2 + Math.random() * 3, // Random twinkle duration
+      delay: Math.random() * 2, // Random start delay
+    }));
+  }, []);
+
   return (
     <div className="page-container">
       <div className="relative rounded-3xl overflow-hidden bg-gradient-dreamy dark:bg-none dark:bg-surface-2/80 dark:border dark:border-line/10 p-6 mb-6 shadow-glow text-white dark:text-content">
-        {[...Array(20)].map((_, i) => (
+        {stars.map((star, i) => (
           <motion.span
             key={i}
-            className="absolute text-white/70 dark:text-star/60 text-xs"
-            style={{ left: `${(i * 23) % 100}%`, top: `${(i * 41) % 100}%` }}
+            className="absolute text-white/70 dark:text-star/60 text-xs inline-block"
+            style={{
+              left: star.left,
+              top: star.top,
+              transform: `scale(${star.scale})`,
+            }}
             animate={{ opacity: [0.1, 1, 0.1] }}
-            transition={{ repeat: Infinity, duration: 2 + (i % 5), delay: i * 0.2 }}
+            transition={{
+              repeat: Infinity,
+              duration: star.duration,
+              delay: star.delay,
+            }}
           >
             ✦
           </motion.span>
@@ -139,7 +157,7 @@ const Home = () => {
         key={quote.text}
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative rounded-3xl card-cosmic border border-accent/15 p-6 mb-4 overflow-hidden"
+        className="relative rounded-3xl card-cosmic border border-accent/15 p-6 mb-6 overflow-hidden"
       >
         <Quote className="absolute -top-0 right-5 w-7 h-7 text-accent/25 fill-accent/25" />
         <div className="relative pl-1">
@@ -152,14 +170,14 @@ const Home = () => {
         </div>
       </motion.div>
 
-      <div className="grid grid-cols-2 gap-3 mb-8">
-        <button onClick={showRandomMemory} className="btn-secondary w-full !py-3">
+      <div className="grid grid-cols-2 gap-3 mb-6">
+        <button onClick={showRandomMemory} className="btn-secondary w-full !py-3 text-xs">
           <Sparkles className="w-4 h-4" /> Random memory
         </button>
         <motion.button
           whileTap={{ scale: 0.85 }}
           onClick={sendHearts}
-          className="btn-secondary w-full !py-3"
+          className="btn-secondary w-full !py-3 text-xs"
         >
           <Heart className="w-4 h-4 fill-current" /> Send hearts
         </motion.button>
@@ -169,7 +187,7 @@ const Home = () => {
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="card-cosmic p-4 mb-8 flex gap-4 items-center"
+          className="card-cosmic p-4 mb-6 flex gap-4 items-center"
         >
           {memoryHasMedia && (
             <button
@@ -213,7 +231,7 @@ const Home = () => {
       {isLoading ? (
         <Loader label="Counting our moments..." />
       ) : (
-        <div className="grid grid-cols-2 gap-3 mb-8">
+        <div className="grid grid-cols-2 gap-3 mb-6">
           {/* <StatCard icon={CalendarHeart} label="Days together" value={stats?.daysTogether} delay={0} />
           <StatCard icon={Camera} label="Media uploaded" value={stats?.photosCount + stats?.videosCount} delay={0.05} /> */}
           <StatCard
@@ -244,7 +262,6 @@ const Home = () => {
       )}
 
       <UpcomingPlans />
-
     </div>
   );
 };
