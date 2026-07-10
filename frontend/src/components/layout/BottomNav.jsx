@@ -1,170 +1,175 @@
-import { useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { LayoutGrid, Moon, Sun, LogOut, Ellipsis } from "lucide-react";
+import { Plus } from "lucide-react";
 import { NAV_ITEMS } from "../../constants/navigation.js";
-import { useThemeStore } from "../../stores/themeStore.js";
-import { useAuthStore } from "../../stores/authStore.js";
-import { useLogout } from "../../hooks/useAuth.js";
-import { useOverlay } from "../../hooks/useOverlay.js";
 
 const primaryItems = NAV_ITEMS.slice(0, 4);
+const leftItems = primaryItems.slice(0, 2);
+const rightItems = primaryItems.slice(2, 4);
 
-const filteredNavItems = (navItems) => {
-  return NAV_ITEMS.filter((item) => item.path !== "/letters");
-};
+// Make sure your NAV_ITEMS have a 'label' property for this to work best!
+const quickActions = NAV_ITEMS.filter((item) =>
+  ["/voice-notes", "/songs", "/calendar"].includes(item.path),
+);
 
-const NavIcon = ({ label, path, icon: Icon, onClick }) => (
+const NavIcon = ({ path, icon: Icon, onClick }) => (
   <NavLink
     to={path}
     end={path === "/"}
     onClick={onClick}
-    className="flex flex-col items-center gap-1 py-1.5"
+    className="flex flex-col items-center justify-center w-full h-full py-2 group"
   >
     {({ isActive }) => (
-      <>
-        <motion.div
-          animate={{ scale: isActive ? 1.15 : 1 }}
-          className={`p-1.5 rounded-full ${isActive ? "bg-gradient-to-r from-accent to-accent-2 shadow-glow-accent" : ""}`}
-        >
-          <Icon className={`w-5 h-5 ${isActive ? "text-white" : "text-content-muted"}`} />
-        </motion.div>
-        <span
-          className={`text-[10px] font-medium ${isActive ? "text-accent" : "text-content-faint"}`}
-        >
-          {label}
-        </span>
-      </>
+      <div className="relative flex items-center justify-center p-2 transition-transform duration-200 group-hover:scale-110">
+        {/* Subtle active background pill */}
+        {isActive && (
+          <motion.div
+            layoutId="activeNavBackground"
+            className="absolute inset-0 rounded-xl bg-accent/10 dark:bg-accent/20"
+            transition={{ type: "spring", stiffness: 400, damping: 25 }}
+          />
+        )}
+        <Icon
+          className={`w-6 h-6 relative z-10 transition-colors duration-300 ${
+            isActive ? "text-accent" : "text-content-muted group-hover:text-content"
+          }`}
+        />
+      </div>
     )}
   </NavLink>
 );
 
-const MoreSheet = ({ isOpen, onClose }) => {
-  const panelRef = useRef(null);
-  useOverlay({ isOpen, onClose, panelRef });
-  const { theme, toggleTheme } = useThemeStore();
-  const user = useAuthStore((s) => s.user);
-  const logout = useLogout();
+const QuickActionButton = ({ item, index, onNavigate, total }) => {
+  // Create a subtle arc: the middle item goes slightly higher than the sides
+  const isMiddle = index === Math.floor(total / 2);
+  const yOffset = isMiddle ? -32 : -10;
 
-  return createPortal(
-    <AnimatePresence>
-      {isOpen && (
-        <motion.div
-          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onClick={onClose}
-        >
-          <motion.div
-            ref={panelRef}
-            tabIndex={-1}
-            role="dialog"
-            aria-modal="true"
-            initial={{ y: "100%" }}
-            animate={{ y: 0 }}
-            exit={{ y: "100%" }}
-            transition={{ type: "spring", stiffness: 320, damping: 32 }}
-            className="absolute bottom-0 inset-x-0 mx-auto w-full max-w-md card-cosmic !rounded-b-none !rounded-t-3xl p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] outline-none"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <span
-              aria-hidden
-              className="block mx-auto mb-4 w-10 h-1 rounded-full bg-content/15"
-            />
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 30, scale: 0.3 }}
+      animate={{ opacity: 1, y: yOffset, scale: 1 }}
+      exit={{ opacity: 0, y: 20, scale: 0.5 }}
+      transition={{
+        type: "spring",
+        stiffness: 350,
+        damping: 22,
+        delay: index * 0.04, // Staggered entrance
+      }}
+      className="pointer-events-auto flex flex-col items-center gap-2"
+    >
+      <NavLink
+        to={item.path}
+        onClick={onNavigate}
+        aria-label={item.label}
+        className="relative flex items-center justify-center w-12 h-12 transition-shadow bg-white border border-gray-100 rounded-full shadow-lg dark:bg-surface-2 dark:border-gray-700 hover:shadow-xl hover:scale-105 active:scale-95"
+      >
+        {({ isActive }) => (
+          <item.icon
+            className={
+              isActive ? "text-accent" : "text-content-muted group-hover:text-content"
+            }
+          />
+        )}
+      </NavLink>
 
-            <div className="flex items-center gap-3 mb-5">
-              <div className="w-10 h-10 rounded-full bg-gradient-dreamy flex items-center justify-center text-white text-sm font-semibold overflow-hidden shrink-0">
-                {user?.avatar ? (
-                  <img
-                    src={user.avatar}
-                    alt={user.name}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  user?.name?.[0]
-                )}
-              </div>
-              <div className="min-w-0">
-                <p className="text-sm font-medium truncate">{user?.name}</p>
-                <p className="text-xs text-content-faint">our universe, in your pocket</p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-4 gap-2 mb-5">
-              {filteredNavItems(NAV_ITEMS).map(({ label, path, icon: Icon }) => (
-                <NavLink
-                  key={path}
-                  to={path}
-                  end={path === "/"}
-                  onClick={onClose}
-                  className={({ isActive }) =>
-                    `flex flex-col items-center gap-1.5 py-3 rounded-2xl transition-colors ${
-                      isActive
-                        ? "bg-gradient-to-br from-accent to-accent-2 text-white shadow-glow-accent"
-                        : "hover:bg-accent/10 text-content-muted"
-                    }`
-                  }
-                >
-                  <Icon className="w-5 h-5" />
-                  <span className="text-[10px] font-medium text-center leading-tight">
-                    {label}
-                  </span>
-                </NavLink>
-              ))}
-            </div>
-            {/* 
-            <div className="flex gap-2 pt-4 border-t border-line/40 dark:border-white/10">
-              <button onClick={toggleTheme} className="btn-secondary flex-1 !py-2.5 text-sm">
-                {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
-                {theme === 'light' ? 'Dark mode' : 'Light mode'}
-              </button>
-              <button
-                onClick={() => logout.mutate()}
-                className="flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-red-400 border border-red-400/30 hover:bg-red-400/10 transition"
-              >
-                <LogOut className="w-4 h-4" /> Logout
-              </button>
-            </div> */}
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>,
-    document.body,
+      {/* Label for clarity */}
+      {/* <span className="px-2 py-0.5 text-[10px] font-medium tracking-wide text-white bg-black/60 dark:bg-black/80 backdrop-blur-md rounded-md shadow-sm">
+        {item.label}
+      </span> */}
+    </motion.div>
   );
 };
 
 const BottomNav = () => {
-  const [moreOpen, setMoreOpen] = useState(false);
+  const [quickOpen, setQuickOpen] = useState(false);
+  const containerRef = useRef(null);
+
+  useEffect(() => {
+    if (!quickOpen) return undefined;
+    const onDown = (e) => {
+      if (!containerRef.current?.contains(e.target)) setQuickOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [quickOpen]);
 
   return (
-    <>
-      <nav className="fixed bottom-0 inset-x-0 z-40">
-        <ul className="mx-auto w-full max-w-md glass border-t border-line/40 dark:border-white/10 px-2 py-2 pb-[env(safe-area-inset-bottom)] flex justify-between">
-          {primaryItems.map((item) => (
-            <li key={item.path} className="flex-1">
-              <NavIcon {...item} />
-            </li>
-          ))}
-          <li className="flex-1">
-            <button
-              onClick={() => setMoreOpen(true)}
-              className="w-full flex flex-col items-center gap-1 py-1.5"
-              aria-label="More pages"
-            >
-              
-              <span className="p-1.5 rounded-full">
-                <Ellipsis className="w-5 h-5 text-content-muted" />
-              </span>
-              <span className="text-[10px] font-medium text-content-faint">More</span>
-            </button>
-          </li>
-        </ul>
-      </nav>
+    <div ref={containerRef} className="fixed inset-x-0 bottom-0 z-40">
+      <AnimatePresence>
+        {quickOpen && (
+          <>
+            {/* Optional backdrop overlay to dim the background behind the pop-out buttons */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="absolute bottom-0 inset-x-0 h-[100vh] bg-background/20 backdrop-blur-[2px] pointer-events-none"
+            />
 
-      <MoreSheet isOpen={moreOpen} onClose={() => setMoreOpen(false)} />
-    </>
+            <motion.div className="absolute flex items-end justify-center gap-5 px-6 pointer-events-none inset-x-0 bottom-[5.5rem]">
+              {quickActions.map((item, i) => (
+                <QuickActionButton
+                  key={item.path}
+                  item={item}
+                  index={i}
+                  total={quickActions.length}
+                  onNavigate={() => setQuickOpen(false)}
+                />
+              ))}
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+
+      <div className="relative max-w-md mx-auto px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)]">
+        <nav className="relative filter drop-shadow-xl ">
+          <ul className="flex items-center justify-between px-6 py-2 glass-nav-cutout ">
+            {leftItems.map((item) => (
+              <li key={item.path} className="flex-1 h-12">
+                <NavIcon {...item} onClick={() => setQuickOpen(false)} />
+              </li>
+            ))}
+
+            {/* spacer so left/right items don't collide under the FAB */}
+            <li className="shrink-0 w-[76px]" aria-hidden>
+              <span className="block w-full h-full" />
+            </li>
+
+            {rightItems.map((item) => (
+              <li key={item.path} className="flex-1 h-12">
+                <NavIcon {...item} onClick={() => setQuickOpen(false)} />
+              </li>
+            ))}
+          </ul>
+
+          {/* Central FAB */}
+          <div className="absolute left-1/2 -translate-x-1/2 -top-6">
+            {" "}
+            <motion.button
+              type="button"
+              onClick={() => setQuickOpen((v) => !v)}
+              aria-label={quickOpen ? "Close quick actions" : "Open quick actions"}
+              aria-expanded={quickOpen}
+              whileTap={{ scale: 0.9 }}
+              className={`flex items-center justify-center size-14 rounded-full transition-all duration-300 ${
+                quickOpen
+                  ? "bg-surface-2 text-content-muted border border-gray-200 dark:border-gray-700"
+                  : "bg-gradient-to-br from-accent to-accent-2 text-white shadow-[0_8px_16px_rgba(var(--accent-color),0.4)]"
+              }`}
+            >
+              <motion.span
+                animate={{ rotate: quickOpen ? 45 : 0 }}
+                transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                className="flex items-center justify-center"
+              >
+                <Plus className="w-7 h-7" />
+              </motion.span>
+            </motion.button>
+          </div>
+        </nav>
+      </div>
+    </div>
   );
 };
 

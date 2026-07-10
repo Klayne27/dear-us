@@ -66,6 +66,54 @@ body {
   @apply backdrop-blur-xl bg-surface-2/50 dark:bg-white/5 border border-line/40 dark:border-white/10;
 }
 
+.glass-nav-cutout {
+  @apply bg-white dark:bg-[#1a1b1e];
+  
+  border-radius: 1.5rem; 
+  /* box-shadow: 
+    0 8px 32px 0 rgba(0, 0, 0, 0.12),
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.4), 
+    inset 0 -1px 1px 0 rgba(255, 255, 255, 0.1); */
+
+  /* The notch is now shallower (28px instead of 38px) and wider at the bottom */
+  -webkit-mask-image: 
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='40'%3E%3Cpath d='M0,0 L10,0 C30,0 40,28 65,28 C90,28 100,0 120,0 L130,0 L130,40 L0,40 Z' fill='black'/%3E%3C/svg%3E"),
+    linear-gradient(black, black),
+    linear-gradient(black, black),
+    linear-gradient(black, black);
+  mask-image: 
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='40'%3E%3Cpath d='M0,0 L10,0 C38,0 30,38 65,38 C100,38 92,0 120,0 L130,0 L130,40 L0,40 Z' fill='black'/%3E%3C/svg%3E"),
+    linear-gradient(black, black),
+    linear-gradient(black, black),
+    linear-gradient(black, black);
+
+  /* Adjusted to match the new 130px width (65px half - 5px overlap = 60px) */
+  -webkit-mask-size: 
+    130px 40px,
+    calc(50% - 60px) 100%,
+    calc(50% - 60px) 100%,
+    100% calc(100% - 39px);
+  mask-size: 
+    130px 40px,
+    calc(50% - 60px) 100%,
+    calc(50% - 60px) 100%,
+    100% calc(100% - 39px);
+
+  -webkit-mask-position: 
+    top center,
+    top left,
+    top right,
+    bottom center;
+  mask-position: 
+    top center,
+    top left,
+    top right,
+    bottom center;
+
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
 .card-soft {
   @apply glass rounded-2xl shadow-soft;
 }
