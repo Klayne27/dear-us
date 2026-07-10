@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useOverlay } from '../../hooks/useOverlay.js';
+import { imgFull, videoSrc } from '../../utils/cloudinary.js';
 
 // Full-screen media viewer. `index` is null when closed.
 // items: [{ type: 'image' | 'video', src, poster?, caption? }]
@@ -91,7 +92,7 @@ const MediaLightbox = ({ items = [], index = null, onClose, onIndexChange }) => 
               >
                 {item.type === 'video' ? (
                   <video
-                    src={item.src}
+                    src={videoSrc(item.src)}
                     poster={item.poster}
                     controls
                     playsInline
@@ -100,7 +101,7 @@ const MediaLightbox = ({ items = [], index = null, onClose, onIndexChange }) => 
                   />
                 ) : (
                   <img
-                    src={item.src}
+                    src={imgFull(item.src)}
                     alt={item.caption || ''}
                     draggable={false}
                     className="max-h-[80vh] max-w-[92vw] object-contain rounded-xl shadow-glow select-none"

@@ -16,6 +16,7 @@ import StripEditor from '../components/booth/StripEditor.jsx';
 import { TEMPLATES } from '../components/booth/templates.js';
 import { FILTERS } from '../components/booth/filters.js';
 import { useStrips, useDeleteStrip, useToggleFavoriteStrip } from '../hooks/useStrips.js';
+import { imgCard } from '../utils/cloudinary.js';
 
 const newBoothCode = () =>
   Array.from({ length: 6 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 31)]).join('');
@@ -42,7 +43,7 @@ const StripCard = ({ strip, onDelete, onToggleFavorite, onView }) => (
       className="block w-full overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-accent"
       aria-label="View strip"
     >
-      <img src={strip.imageUrl} alt="Photo strip" loading="lazy" className="w-full object-cover hover:scale-[1.02] transition-transform" />
+      <img src={imgCard(strip.imageUrl, 600)} alt="Photo strip" loading="lazy" className="w-full object-cover hover:scale-[1.02] transition-transform" />
     </button>
     <div className="mt-2.5 flex flex-col items-center justify-between gap-2">
       <div className="min-w-0">

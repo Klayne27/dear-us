@@ -18,6 +18,7 @@ import Button from '../components/common/Button.jsx';
 import MediaLightbox from '../components/common/MediaLightbox.jsx';
 import { useFormValidation, required } from '../hooks/useFormValidation.js';
 import { stripHtml } from '../utils/strings.js';
+import { imgCard } from '../utils/cloudinary.js';
 
 const emptyForm = { title: '', content: '', isDraft: false, image: null };
 
@@ -202,7 +203,7 @@ const Letters = () => {
                 aria-hidden
                 className="absolute -top-3 left-1/2 -translate-x-1/2 w-16 h-5 bg-white/60 border border-black/5 rotate-1 shadow-sm z-10"
               />
-              <img src={attachedUrl} alt="" className="max-h-48 rounded-sm border-4 border-white shadow-soft" />
+              <img src={imgCard(attachedUrl, 800)} alt="" className="max-h-48 rounded-sm border-4 border-white shadow-soft" />
               <button
                 type="button"
                 onClick={removePhoto}
@@ -372,7 +373,7 @@ const Letters = () => {
                   className="absolute -top-3 left-1/2 -translate-x-1/2 w-16 h-5 bg-white/60 border border-black/5 rotate-1 shadow-sm z-10"
                 />
                 <img
-                  src={activeLetter.image.url}
+                  src={imgCard(activeLetter.image.url, 800)}
                   alt=""
                   className="max-h-56 rounded-sm border-4 border-white shadow-soft group-hover:scale-[1.02] transition-transform"
                 />

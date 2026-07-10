@@ -1,5 +1,6 @@
 import { Heart } from 'lucide-react';
 import { useUsers } from '../../hooks/useUsers.js';
+import { imgAvatar } from '../../utils/cloudinary.js';
 
 const Orb = ({ user, radius, duration, colorClass, reverse = false }) => (
   <div
@@ -13,7 +14,7 @@ const Orb = ({ user, radius, duration, colorClass, reverse = false }) => (
       className={`w-12 h-12 rounded-full overflow-hidden ring-2 ring-white/70 shadow-glow-accent flex items-center justify-center text-white font-semibold ${colorClass}`}
     >
       {user?.avatar ? (
-        <img src={user.avatar} alt={user.name} className="w-full h-full object-cover" />
+        <img src={imgAvatar(user.avatar, 96)} alt={user.name} className="w-full h-full object-cover" />
       ) : (
         user?.name?.[0] || '💫'
       )}

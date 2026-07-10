@@ -26,7 +26,7 @@ import OrbitHero from "../components/home/OrbitHero.jsx";
 import UpcomingPlans from "../components/home/UpcomingPlans.jsx";
 import MediaLightbox from "../components/common/MediaLightbox.jsx";
 import { ShootingStar } from "../components/layout/CosmicBackground.jsx";
-import { videoPoster } from "../utils/cloudinary.js";
+import { videoPoster, imgThumb } from "../utils/cloudinary.js";
 
 const StatCard = ({ icon: Icon, label, value, delay }) => (
   <motion.div
@@ -209,7 +209,7 @@ const Home = () => {
                 src={
                   randomMemory.type === "video"
                     ? videoPoster(randomMemory.mediaUrl)
-                    : randomMemory.mediaUrl
+                    : imgThumb(randomMemory.mediaUrl, 240)
                 }
                 alt={randomMemory.title}
                 className="w-20 h-20 object-cover group-hover:scale-105 transition-transform"

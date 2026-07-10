@@ -32,6 +32,7 @@ import Button from "../components/common/Button.jsx";
 import FormField from "../components/common/FormField.jsx";
 import DatePicker from "../components/common/DatePicker.jsx";
 import { useFormValidation, required } from "../hooks/useFormValidation.js";
+import { imgAvatar } from "../utils/cloudinary.js";
 
 // Curated to stay on-theme AND keep white button text readable.
 const ACCENTS = ["#e8a1bd", "#a1c2e8", "#c9b6e4", "#d67d9b", "#84a9d9"];
@@ -53,7 +54,7 @@ const UserBubble = ({ u }) => (
   <div className="flex flex-col items-center gap-2">
     <div className="w-16 h-16 rounded-full overflow-hidden bg-gradient-dreamy flex items-center justify-center text-white text-xl font-semibold ring-2 ring-accent/40 ring-offset-2 ring-offset-surface-2">
       {u.avatar ? (
-        <img src={u.avatar} alt={u.name} className="w-full h-full object-cover" />
+        <img src={imgAvatar(u.avatar, 128)} alt={u.name} className="w-full h-full object-cover" />
       ) : (
         u.name?.[0]
       )}
@@ -159,7 +160,7 @@ const Settings = () => {
                 <div className="w-16 h-16 rounded-full overflow-hidden bg-gradient-dreamy flex items-center justify-center text-white text-xl font-semibold ring-2 ring-accent/40 ring-offset-2 ring-offset-surface-2">
                   {avatarSrc ? (
                     <img
-                      src={avatarSrc}
+                      src={imgAvatar(avatarSrc, 128)}
                       alt={name}
                       className={`w-full h-full object-cover ${avatarUploading ? "opacity-60" : ""}`}
                     />
@@ -295,7 +296,7 @@ const Settings = () => {
                   <div className="w-11 h-11 rounded-full overflow-hidden bg-gradient-dreamy flex items-center justify-center text-white font-semibold">
                     {u.avatar ? (
                       <img
-                        src={u.avatar}
+                        src={imgAvatar(u.avatar, 96)}
                         alt={u.name}
                         className="w-full h-full object-cover"
                       />

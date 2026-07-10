@@ -33,7 +33,7 @@ import MediaLightbox from "../components/common/MediaLightbox.jsx";
 import DatePicker from "../components/common/DatePicker.jsx";
 import { useFormValidation, required } from "../hooks/useFormValidation.js";
 import { useDebouncedValue } from "../hooks/useDebounce.js";
-import { videoPoster } from "../utils/cloudinary.js";
+import { videoPoster, imgThumb, imgCard } from "../utils/cloudinary.js";
 
 const emptyForm = {
   title: "",
@@ -59,7 +59,7 @@ const TYPE_FORM_OPTIONS = [
 
 const MemoryThumb = ({ memory }) => {
   if (memory.type === "photo") {
-    return <img src={memory.mediaUrl} alt="" className="w-full h-full object-cover" />;
+    return <img src={imgThumb(memory.mediaUrl, 240)} alt="" className="w-full h-full object-cover" />;
   }
   if (memory.type === "video") {
     return (
@@ -324,7 +324,7 @@ const Memories = () => {
                 >
                   {memory.type === "photo" && (
                     <img
-                      src={memory.mediaUrl}
+                      src={imgCard(memory.mediaUrl, 600)}
                       alt={memory.title}
                       loading="lazy"
                       className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"

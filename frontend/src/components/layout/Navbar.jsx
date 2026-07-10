@@ -7,6 +7,7 @@ import { useNotifications } from "../../hooks/useNotifications.js";
 import { useAuthStore } from "../../stores/authStore.js";
 import { NAV_ITEMS } from "../../constants/navigation.js";
 import NotificationsSheet from "./NotificationsSheet.jsx";
+import { imgAvatar } from "../../utils/cloudinary.js";
 
 const SECTION_ROUTES = {
   memories: "/memories",
@@ -106,7 +107,7 @@ const Navbar = () => {
           <span className="w-8 h-8 rounded-full overflow-hidden bg-gradient-dreamy ring-2 ring-accent/40 text-white text-xs font-semibold grid place-items-center">
             {user?.avatar ? (
               <img
-                src={user.avatar}
+                src={imgAvatar(user.avatar, 64)}
                 alt={user.name}
                 className="w-full h-full object-cover"
               />

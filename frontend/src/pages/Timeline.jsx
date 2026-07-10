@@ -18,6 +18,7 @@ import Button from "../components/common/Button.jsx";
 import FormField from "../components/common/FormField.jsx";
 import MediaLightbox from "../components/common/MediaLightbox.jsx";
 import DatePicker from "../components/common/DatePicker.jsx";
+import { imgThumb } from "../utils/cloudinary.js";
 import { useFormValidation, required } from "../hooks/useFormValidation.js";
 
 const emptyForm = {
@@ -162,7 +163,7 @@ const Timeline = () => {
                         className="shrink-0 rounded-xl overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-accent"
                       >
                         <img
-                          src={img.url}
+                          src={imgThumb(img.url, 240)}
                           alt=""
                           loading="lazy"
                           className="w-24 h-24 object-cover hover:scale-105 transition-transform duration-300"

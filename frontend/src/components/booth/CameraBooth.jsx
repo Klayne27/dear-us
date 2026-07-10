@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Camera, VideoOff } from 'lucide-react';
 import { FILTERS, filterCss } from './filters.js';
 import { useAuthStore } from '../../stores/authStore.js';
+import { imgAvatar } from '../../utils/cloudinary.js';
 
 export const PHOTOS_PER_SESSION = 3;
 
@@ -80,7 +81,7 @@ export const FilterBar = ({ value, onChange, disabled, previewSrc }) => (
         >
           {previewSrc ? (
             <img
-              src={previewSrc}
+              src={imgAvatar(previewSrc, 96)}
               alt=""
               draggable={false}
               className="w-full h-full object-cover"
