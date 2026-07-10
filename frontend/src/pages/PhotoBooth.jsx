@@ -35,23 +35,23 @@ const downloadStrip = async (strip) => {
 };
 
 const StripCard = ({ strip, onDelete, onToggleFavorite, onView }) => (
-  <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="card-cosmic p-3">
+  <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className=" p-3">
     <button
       type="button"
       onClick={onView}
-      className="block w-full rounded-xl overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      className="block w-full overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-accent"
       aria-label="View strip"
     >
       <img src={strip.imageUrl} alt="Photo strip" loading="lazy" className="w-full object-cover hover:scale-[1.02] transition-transform" />
     </button>
-    <div className="mt-2.5 flex items-center justify-between gap-2">
+    <div className="mt-2.5 flex flex-col items-center justify-between gap-2">
       <div className="min-w-0">
         <p className="text-xs font-medium truncate">
           {TEMPLATES[strip.template]?.label || strip.template}
           {strip.isShared && <span className="text-accent"> · shared</span>}
         </p>
-        <p className="text-[10px] text-content-faint">
-          {format(new Date(strip.createdAt), 'MMM d, yyyy')} · {FILTERS.find((f) => f.key === strip.filter)?.label || 'Original'}
+        <p className="text-[10px] text-content-faint flex items-center justify-center">
+          {format(new Date(strip.createdAt), 'MMM d, yyyy')}
         </p>
       </div>
       <div className="flex shrink-0">
