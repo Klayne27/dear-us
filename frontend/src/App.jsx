@@ -20,8 +20,6 @@ const App = () => {
     applyAccent(accentColor);
   }, [accentColor]);
 
-  // The accent saved on the profile wins at login, so it follows the user across
-  // devices. '#f4a8c1' is the legacy schema default — treat it as "never picked".
   useEffect(() => {
     if (serverAccent && serverAccent !== '#f4a8c1' && serverAccent !== accentColor) {
       setAccentColor(serverAccent);

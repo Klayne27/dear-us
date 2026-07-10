@@ -8,7 +8,7 @@ const MAX_HEARTS = 40;
 let heartId = 1;
 
 const makeHearts = () =>
-  Array.from({ length: 2 + Math.floor(Math.random() * 3) }, () => ({
+  Array.from({ length: 2 + Math.floor(Math.random() * 4) }, () => ({
     id: heartId++,
     emoji: EMOJI[Math.floor(Math.random() * EMOJI.length)],
     x: 8 + Math.random() * 84, // vw

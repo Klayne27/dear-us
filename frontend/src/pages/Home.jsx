@@ -123,33 +123,6 @@ const Home = () => {
             <h1 className="font-display text-4xl mt-2 flex items-center justify-center gap-3">
               Welcome Home <Heart className="w-8 h-8 fill-current" />
             </h1>
-            {/* <p className="mt-3 max-w-xl opacity-90">
-              Hello {user?.name},{" "}
-              {stats?.daysTogether != null
-                ? `we've been building our universe for ${stats.daysTogether} days.`
-                : "welcome to our little universe."}
-            </p> */}
-            {/* <div className="flex flex-wrap gap-3 mt-6 justify-center">
-              <button
-                onClick={() => setQuote((q) => getRandomQuote(q.text))}
-                className="btn-secondary !bg-white/20 !text-white !border-white/30 dark:!bg-white/10 dark:!text-content dark:!border-white/10"
-              >
-                <Shuffle className="w-4 h-4" /> New quote
-              </button>
-              <button
-                onClick={showRandomMemory}
-                className="btn-secondary !bg-white/20 !text-white !border-white/30 dark:!bg-white/10 dark:!text-content dark:!border-white/10"
-              >
-                <Sparkles className="w-4 h-4" /> Random memory
-              </button>
-              <motion.button
-                whileTap={{ scale: 0.85 }}
-                onClick={sendHearts}
-                className="btn-secondary !bg-white/20 !text-white !border-white/30 dark:!bg-white/10 dark:!text-content dark:!border-white/10"
-              >
-                <Heart className="w-4 h-4 fill-current" /> Send hearts
-              </motion.button>
-            </div> */}
           </motion.div>
 
           <motion.div
@@ -272,26 +245,6 @@ const Home = () => {
 
       <UpcomingPlans />
 
-      {/* <div className="grid gap-3">
-        {[
-          { to: "/timeline", label: "Relive our timeline", icon: CalendarHeart },
-          { to: "/booth", label: "Hop in the photo booth", icon: Camera },
-          { to: "/calendar", label: "Plan something together", icon: CalendarDays },
-        ].map(({ to, label, icon: Icon }) => (
-          <Link key={to} to={to}>
-            <motion.div
-              whileHover={{ y: -3 }}
-              className="card-cosmic p-5 flex items-center gap-3 group"
-            >
-              <span className="relative flex items-center justify-center">
-                <Icon className="w-5 h-5 text-accent" />
-                <span className="absolute -top-1 -right-1.5 w-1 h-1 rounded-full bg-accent-2 opacity-0 group-hover:opacity-100 animate-twinkle" />
-              </span>
-              <span className="font-medium">{label}</span>
-            </motion.div>
-          </Link>
-        ))}
-      </div> */}
     </div>
   );
 };
