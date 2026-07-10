@@ -4,6 +4,7 @@ import BottomNav from './BottomNav.jsx';
 import Navbar from './Navbar.jsx';
 import CosmicBackground from './CosmicBackground.jsx';
 import InstallPrompt from '../common/InstallPrompt.jsx';
+import HeartsOverlay from '../common/HeartsOverlay.jsx';
 import { usePush } from '../../hooks/usePush.js';
 
 // Mobile-first shell: one phone-shaped column, centered. On wide screens the
@@ -29,6 +30,7 @@ const AppLayout = () => {
         <BottomNav />
       </div>
       <InstallPrompt />
+      <HeartsOverlay />
     </div>
   );
 };

@@ -18,10 +18,7 @@ const parseValue = (v) => {
   return Number.isNaN(d.getTime()) ? null : d;
 };
 
-// Themed replacement for <input type="date">. `value` and `onChange` speak
-// 'yyyy-MM-dd' strings, same as the native input. Popup renders in a portal
-// (fixed position) so it never clips inside scrollable modals, and registers
-// with the overlay stack so Escape closes the picker, not the modal under it.
+
 const DatePicker = ({ value, onChange, placeholder = 'Pick a date', clearable = false, className = '', ...rest }) => {
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState(null);

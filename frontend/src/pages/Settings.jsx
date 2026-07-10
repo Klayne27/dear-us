@@ -1,5 +1,6 @@
-import { useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { motion } from "framer-motion";
+import toast from "react-hot-toast";
 import {
   Moon,
   Sun,
@@ -82,13 +83,39 @@ const Settings = () => {
     user?.relationshipStartDate?.slice(0, 10) || "",
   );
   const [avatarPreview, setAvatarPreview] = useState(null);
+  const [avatarFile, setAvatarFile] = useState(null); // picked but not uploaded yet
   const [avatarUploading, setAvatarUploading] = useState(false);
   const avatarInputRef = useRef(null);
 
-  const handleSaveProfile = (e) => {
+  // Revoke the last local preview URL on unmount to avoid a leak.
+  const previewRef = useRef(null);
+  previewRef.current = avatarPreview;
+  useEffect(() => () => { if (previewRef.current) URL.revokeObjectURL(previewRef.current); }, []);
+
+  const handleSaveProfile = async (e) => {
     e.preventDefault();
     if (!validate({ name })) return;
-    updateProfile.mutate({ name, relationshipStartDate: startDate || null });
+    try {
+      // Only now (on Save) does the chosen avatar upload to Cloudinary.
+      let avatarUrl;
+      if (avatarFile) {
+        setAvatarUploading(true);
+        const res = await userService.uploadAvatar(avatarFile);
+        avatarUrl = res.url;
+      }
+      await updateProfile.mutateAsync({
+        name,
+        relationshipStartDate: startDate || null,
+        ...(avatarUrl ? { avatar: avatarUrl } : {}),
+      });
+      if (avatarPreview) URL.revokeObjectURL(avatarPreview);
+      setAvatarPreview(null);
+      setAvatarFile(null);
+    } catch {
+      if (avatarFile) toast.error("Couldn't upload the photo");
+    } finally {
+      setAvatarUploading(false);
+    }
   };
 
   const handleAccent = (color) => {
@@ -104,27 +131,14 @@ const Settings = () => {
     avatarInputRef.current?.click();
   };
 
-  const handleAvatarChange = async (e) => {
+  const handleAvatarChange = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-
-    // show an instant local preview while the upload is in flight
-    const localUrl = URL.createObjectURL(file);
-    setAvatarPreview(localUrl);
-    setAvatarUploading(true);
-
-    try {
-      // NOTE: adjust this to whatever your userService's actual upload
-      // method/endpoint is called (this mirrors the FileUploader.onUploaded
-      // pattern already used elsewhere in this file: res.url).
-      const res = await userService.uploadAvatar(file);
-      updateProfile.mutate({ avatar: res.url });
-    } catch (err) {
-      setAvatarPreview(null);
-    } finally {
-      setAvatarUploading(false);
-      e.target.value = "";
-    }
+    // Local preview only — nothing is uploaded until "Save profile" is clicked.
+    if (avatarPreview) URL.revokeObjectURL(avatarPreview);
+    setAvatarPreview(URL.createObjectURL(file));
+    setAvatarFile(file);
+    e.target.value = "";
   };
 
   const pair = users?.length === 2 ? users : null;
@@ -184,8 +198,17 @@ const Settings = () => {
                 onChange={setStartDate}
               />
             </FormField>
-            <Button type="submit" disabled={updateProfile.isPending}>
-              {updateProfile.isPending ? "Saving..." : "Save profile"}
+            {avatarFile && (
+              <p className="text-xs text-content-muted">
+                New photo selected — click “Save profile” to apply it.
+              </p>
+            )}
+            <Button type="submit" disabled={updateProfile.isPending || avatarUploading}>
+              {avatarUploading
+                ? "Uploading photo..."
+                : updateProfile.isPending
+                  ? "Saving..."
+                  : "Save profile"}
             </Button>
           </form>
         </SectionCard>

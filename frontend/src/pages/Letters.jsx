@@ -1,20 +1,20 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Plus, Heart, Pin, Trash2, Mail, Search, Paperclip, CalendarClock } from 'lucide-react';
+import {
+  Plus, Heart, Pin, Trash2, Mail, Search, Paperclip, CalendarClock, ChevronLeft, Camera, X,
+} from 'lucide-react';
 import { format } from 'date-fns';
 import {
   useLetters, useCreateLetter, useUpdateLetter, useDeleteLetter, useToggleFavoriteLetter, useTogglePinLetter,
 } from '../hooks/useLetters.js';
 import { useAuthStore } from '../stores/authStore.js';
-import PageHeader from '../components/common/PageHeader.jsx';
+import { useUsers } from '../hooks/useUsers.js';
+import { uploadFile } from '../services/uploadService.js';
 import Loader from '../components/common/Loader.jsx';
 import EmptyState from '../components/common/EmptyState.jsx';
 import Modal from '../components/common/Modal.jsx';
-import BottomSheet from '../components/common/BottomSheet.jsx';
 import ConfirmDialog from '../components/common/ConfirmDialog.jsx';
 import Button from '../components/common/Button.jsx';
-import FormField from '../components/common/FormField.jsx';
-import FileUploader from '../components/common/FileUploader.jsx';
 import MediaLightbox from '../components/common/MediaLightbox.jsx';
 import { useFormValidation, required } from '../hooks/useFormValidation.js';
 import { stripHtml } from '../utils/strings.js';
@@ -39,11 +39,21 @@ const Letters = () => {
   const toggleFavorite = useToggleFavoriteLetter();
   const togglePin = useTogglePinLetter();
 
-  const [modalOpen, setModalOpen] = useState(false);
+  const { data: users } = useUsers();
+  const partner = users?.find((u) => u._id !== user?._id);
+
+  const [composing, setComposing] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [editingWasDraft, setEditingWasDraft] = useState(false);
   const [form, setForm] = useState(emptyForm);
+  const [photoFile, setPhotoFile] = useState(null); // picked, uploads on Send
+  const [photoPreview, setPhotoPreview] = useState(null);
+  const [sending, setSending] = useState(false);
+  const photoInputRef = useRef(null);
   const [deleteId, setDeleteId] = useState(null);
+
+  // revoke stale local previews (and the last one on unmount)
+  useEffect(() => () => { if (photoPreview) URL.revokeObjectURL(photoPreview); }, [photoPreview]);
   const [activeLetter, setActiveLetter] = useState(null); // persists through the close animation
   const [isLetterOpen, setLetterOpen] = useState(false);
   const [photoOpen, setPhotoOpen] = useState(false);
@@ -79,8 +89,10 @@ const Letters = () => {
     setForm(emptyForm);
     setEditingId(null);
     setEditingWasDraft(false);
+    setPhotoFile(null);
+    setPhotoPreview(null);
     clearAll();
-    setModalOpen(true);
+    setComposing(true);
   };
 
   const openEdit = (letter) => {
@@ -92,22 +104,162 @@ const Letters = () => {
     });
     setEditingId(letter._id);
     setEditingWasDraft(letter.isDraft);
+    setPhotoFile(null);
+    setPhotoPreview(null);
     clearAll();
-    setModalOpen(true);
+    setComposing(true);
+  };
+
+  const closeComposer = () => {
+    setComposing(false);
+    setPhotoPreview(null);
+    setPhotoFile(null);
   };
 
   const readLetter = (letter) => { setActiveLetter(letter); setLetterOpen(true); };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!validate(form) || blockSend) return;
-    const payload = { ...form, image: form.image || { url: '', publicId: '' } };
-    if (editingId) {
-      updateLetter.mutate({ id: editingId, ...payload }, { onSuccess: () => setModalOpen(false) });
-    } else {
-      createLetter.mutate(payload, { onSuccess: () => setModalOpen(false) });
+  const pickPhoto = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setPhotoFile(file);
+    setPhotoPreview(URL.createObjectURL(file)); // local preview — nothing uploads yet
+    e.target.value = '';
+  };
+
+  const removePhoto = () => {
+    setPhotoPreview(null);
+    setPhotoFile(null);
+    setForm((f) => ({ ...f, image: null }));
+  };
+
+  const handleSubmit = async () => {
+    if (!validate(form) || blockSend || sending) return;
+    try {
+      setSending(true);
+      // the taped photo only uploads to Cloudinary now, on Send
+      let image = form.image || { url: '', publicId: '' };
+      if (photoFile) {
+        const res = await uploadFile(photoFile, () => {});
+        image = { url: res.url, publicId: res.publicId };
+      }
+      const payload = { ...form, image };
+      if (editingId) {
+        await updateLetter.mutateAsync({ id: editingId, ...payload });
+      } else {
+        await createLetter.mutateAsync(payload);
+      }
+      closeComposer();
+    } catch {
+      /* error toasts come from the mutation hooks / upload hook */
+    } finally {
+      setSending(false);
     }
   };
+
+  // ---- composer: write on real stationery -------------------------------
+  if (composing) {
+    const attachedUrl = photoPreview || form.image?.url;
+    return (
+      <div className="page-container">
+        <div className="flex items-center justify-between mb-4">
+          <button
+            onClick={closeComposer}
+            className="flex items-center gap-0.5 text-sm font-medium text-content-muted hover:text-content transition"
+          >
+            <ChevronLeft className="w-4 h-4" /> Back
+          </button>
+          <Button onClick={handleSubmit} disabled={sending || blockSend} className="!px-6">
+            {sending ? 'Sending...' : editingId ? 'Save' : form.isDraft ? 'Save draft' : 'Send'}
+          </Button>
+        </div>
+
+        <p className="text-[10px] font-bold uppercase tracking-widest text-content-faint mb-2 px-1">
+          To {partner?.name || 'my love'}
+        </p>
+
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="paper-letter relative overflow-hidden px-5 pt-7 pb-8 min-h-[55vh]"
+        >
+          {/* accent seal strip along the top edge of the paper */}
+          <span aria-hidden className="absolute top-0 inset-x-0 h-2.5 bg-gradient-to-r from-accent to-accent-2" />
+
+          <input
+            value={form.title}
+            onChange={(e) => {
+              setForm((f) => ({ ...f, title: e.target.value }));
+              clearError('title');
+            }}
+            placeholder="A little title..."
+            className="w-full bg-transparent outline-none border-none font-display text-2xl leading-8 placeholder:text-ink/30"
+          />
+          {errors.title && <p className="font-hand text-base text-red-400 leading-8">{errors.title}</p>}
+
+          {attachedUrl && (
+            <div className="relative mx-auto mt-5 mb-1 w-fit -rotate-2">
+              <span
+                aria-hidden
+                className="absolute -top-3 left-1/2 -translate-x-1/2 w-16 h-5 bg-white/60 border border-black/5 rotate-1 shadow-sm z-10"
+              />
+              <img src={attachedUrl} alt="" className="max-h-48 rounded-sm border-4 border-white shadow-soft" />
+              <button
+                type="button"
+                onClick={removePhoto}
+                aria-label="Remove photo"
+                className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-red-400 text-white grid place-items-center shadow-soft z-10"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
+
+          <textarea
+            value={form.content}
+            onChange={(e) => {
+              setForm((f) => ({ ...f, content: e.target.value }));
+              clearError('content');
+            }}
+            placeholder={'My love,\n\nWrite from the heart...'}
+            rows={12}
+            className="w-full bg-transparent outline-none border-none resize-none font-hand text-2xl leading-8 mt-2 placeholder:text-ink/30"
+          />
+          {errors.content && <p className="font-hand text-base text-red-400 leading-8">{errors.content}</p>}
+        </motion.div>
+
+        <input ref={photoInputRef} type="file" accept="image/*" className="hidden" onChange={pickPhoto} />
+        <button
+          type="button"
+          onClick={() => photoInputRef.current?.click()}
+          className="btn-secondary w-full !py-3 !rounded-2xl mt-4"
+        >
+          <Camera className="w-4 h-4" /> {attachedUrl ? 'Change photo' : 'Attach photos'}
+        </button>
+
+        <label className="flex items-center gap-2 text-sm cursor-pointer mt-4 px-1">
+          <input
+            type="checkbox"
+            className="w-4 h-4 accent-[rgb(var(--accent))]"
+            checked={form.isDraft}
+            onChange={(e) => setForm((f) => ({ ...f, isDraft: e.target.checked }))}
+          />
+          Save as draft
+        </label>
+
+        {blockSend && (
+          <motion.p
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="flex items-start gap-2 text-xs text-content-muted bg-accent/10 border border-accent/20 rounded-xl px-3 py-2.5 mt-4"
+          >
+            <CalendarClock className="w-4 h-4 text-accent shrink-0 mt-0.5" />
+            You've already sent a letter today — one a day keeps them precious. You can
+            still save this as a draft and send it tomorrow. 💌
+          </motion.p>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="page-container">
@@ -267,100 +419,6 @@ const Letters = () => {
         onClose={() => setPhotoOpen(false)}
         onIndexChange={() => {}}
       />
-
-      <BottomSheet
-        isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
-        title={editingId ? "Edit letter" : "Write a letter"}
-      >
-        <form onSubmit={handleSubmit} noValidate className="space-y-3">
-          <FormField error={errors.title}>
-            <input
-              placeholder="Title"
-              className="input-field"
-              value={form.title}
-              onChange={(e) => {
-                setForm((f) => ({ ...f, title: e.target.value }));
-                clearError("title");
-              }}
-            />
-          </FormField>
-          <FormField error={errors.content}>
-            <textarea
-              placeholder="Dear love..."
-              rows={8}
-              className="input-field"
-              value={form.content}
-              onChange={(e) => {
-                setForm((f) => ({ ...f, content: e.target.value }));
-                clearError("content");
-              }}
-            />
-          </FormField>
-
-          <FormField label="Attach a photo (optional)">
-            <div>
-              {form.image?.url ? (
-                <div className="flex items-center gap-3">
-                  <img
-                    src={form.image.url}
-                    alt=""
-                    className="w-16 h-16 rounded-lg object-cover"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setForm((f) => ({ ...f, image: null }))}
-                    className="text-xs text-content-muted underline underline-offset-2 hover:text-content transition"
-                  >
-                    Remove photo
-                  </button>
-                </div>
-              ) : (
-                <FileUploader
-                  label="Attach a photo"
-                  accept="image/*"
-                  onUploaded={(res) =>
-                    setForm((f) => ({
-                      ...f,
-                      image: { url: res.url, publicId: res.publicId },
-                    }))
-                  }
-                />
-              )}
-            </div>
-          </FormField>
-
-          <label className="flex items-center gap-2 text-sm cursor-pointer">
-            <input
-              type="checkbox"
-              className="w-4 h-4 accent-[rgb(var(--accent))]"
-              checked={form.isDraft}
-              onChange={(e) => setForm((f) => ({ ...f, isDraft: e.target.checked }))}
-            />
-            Save as draft
-          </label>
-
-          {blockSend && (
-            <motion.p
-              initial={{ opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="flex items-start gap-2 text-xs text-content-muted bg-accent/10 border border-accent/20 rounded-xl px-3 py-2.5"
-            >
-              <CalendarClock className="w-4 h-4 text-accent shrink-0 mt-0.5" />
-              You've already sent a letter today — one a day keeps them precious. You can
-              still save this as a draft and send it tomorrow. 💌
-            </motion.p>
-          )}
-
-          <Button
-            type="submit"
-            disabled={createLetter.isPending || updateLetter.isPending || blockSend}
-            className="w-full !py-3"
-          >
-            {editingId ? "Save changes" : form.isDraft ? "Save draft" : "Seal letter"}
-          </Button>
-        </form>
-      </BottomSheet>
 
       <ConfirmDialog
         isOpen={!!deleteId}

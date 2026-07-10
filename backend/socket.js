@@ -98,6 +98,12 @@ export const initSocket = (httpServer) => {
       if (code) socket.to(`booth:${code}`).emit('booth:photo', payload);
     });
 
+    // Ephemeral "thinking of you" hearts — relayed live, never persisted.
+    socket.on('hearts:send', (payload, cb) => {
+      socket.broadcast.emit('hearts:burst', { name: payload?.name || 'Your love' });
+      cb?.({ delivered: io.sockets.sockets.size - 1 }); // lets the sender know if anyone was there
+    });
+
     socket.on('booth:leave', () => leaveBooth(socket));
     socket.on('disconnect', () => leaveBooth(socket));
   });
