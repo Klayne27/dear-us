@@ -56,9 +56,9 @@ const StripCard = ({ strip, onDelete, onToggleFavorite, onView }) => (
         </p>
       </div>
       <div className="flex shrink-0">
-        <button onClick={() => onToggleFavorite(strip._id)} aria-label="Favorite" className="p-1.5 rounded-full hover:bg-accent/15">
+        {/* <button onClick={() => onToggleFavorite(strip._id)} aria-label="Favorite" className="p-1.5 rounded-full hover:bg-accent/15">
           <Heart className={`w-4 h-4 ${strip.isFavorite ? 'fill-accent text-accent' : 'text-content-faint'}`} />
-        </button>
+        </button> */}
         <button onClick={() => downloadStrip(strip)} aria-label="Download" className="p-1.5 rounded-full hover:bg-accent/15 text-content-faint">
           <Download className="w-4 h-4" />
         </button>

@@ -1,13 +1,15 @@
-import { useEffect, useRef } from 'react';
-import { createPortal } from 'react-dom';
-import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
-import { useOverlay } from '../../hooks/useOverlay.js';
-import { imgFull, videoSrc } from '../../utils/cloudinary.js';
+import { useLocation } from "react-router-dom";
+import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
+import { AnimatePresence, motion } from "framer-motion";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { useOverlay } from "../../hooks/useOverlay.js";
+import { imgFull, videoSrc } from "../../utils/cloudinary.js";
 
 // Full-screen media viewer. `index` is null when closed.
 // items: [{ type: 'image' | 'video', src, poster?, caption? }]
 const MediaLightbox = ({ items = [], index = null, onClose, onIndexChange }) => {
+  const { pathname } = useLocation();
   const panelRef = useRef(null);
   const isOpen = index != null && items.length > 0;
   useOverlay({ isOpen, onClose, panelRef });
@@ -20,11 +22,11 @@ const MediaLightbox = ({ items = [], index = null, onClose, onIndexChange }) => 
   useEffect(() => {
     if (!isOpen) return undefined;
     const onKey = (e) => {
-      if (e.key === 'ArrowLeft') go(-1);
-      if (e.key === 'ArrowRight') go(1);
+      if (e.key === "ArrowLeft") go(-1);
+      if (e.key === "ArrowRight") go(1);
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, index, items.length]);
 
@@ -57,14 +59,20 @@ const MediaLightbox = ({ items = [], index = null, onClose, onIndexChange }) => 
                   {index + 1} / {items.length}
                 </span>
                 <button
-                  onClick={(e) => { e.stopPropagation(); go(-1); }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    go(-1);
+                  }}
                   aria-label="Previous"
                   className="absolute left-2 sm:left-4 z-10 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition"
                 >
                   <ChevronLeft className="w-6 h-6" />
                 </button>
                 <button
-                  onClick={(e) => { e.stopPropagation(); go(1); }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    go(1);
+                  }}
                   aria-label="Next"
                   className="absolute right-2 sm:right-4 z-10 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition"
                 >
@@ -81,7 +89,7 @@ const MediaLightbox = ({ items = [], index = null, onClose, onIndexChange }) => 
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.96 }}
                 transition={{ duration: 0.2 }}
-                drag={items.length > 1 ? 'x' : false}
+                drag={items.length > 1 ? "x" : false}
                 dragConstraints={{ left: 0, right: 0 }}
                 dragElastic={0.6}
                 onDragEnd={(e, info) => {
@@ -90,7 +98,7 @@ const MediaLightbox = ({ items = [], index = null, onClose, onIndexChange }) => 
                 }}
                 onClick={(e) => e.stopPropagation()}
               >
-                {item.type === 'video' ? (
+                {item.type === "video" ? (
                   <video
                     src={videoSrc(item.src)}
                     poster={item.poster}
@@ -102,13 +110,15 @@ const MediaLightbox = ({ items = [], index = null, onClose, onIndexChange }) => 
                 ) : (
                   <img
                     src={imgFull(item.src)}
-                    alt={item.caption || ''}
+                    alt={item.caption || ""}
                     draggable={false}
-                    className="max-h-[80vh] max-w-[92vw] object-contain rounded-xl shadow-glow select-none"
+                    className={`max-h-[80vh] max-w-[92vw] object-contain ${pathname.includes("/booth") ? "" : "rounded-xl"} shadow-glow select-none`}
                   />
                 )}
                 {item.caption && (
-                  <p className="mt-3 text-white/85 text-sm text-center max-w-xl px-4">{item.caption}</p>
+                  <p className="mt-3 text-white/85 text-sm text-center max-w-xl px-4">
+                    {item.caption}
+                  </p>
                 )}
               </motion.div>
             </AnimatePresence>
@@ -116,7 +126,7 @@ const MediaLightbox = ({ items = [], index = null, onClose, onIndexChange }) => 
         </motion.div>
       )}
     </AnimatePresence>,
-    document.body
+    document.body,
   );
 };
 
