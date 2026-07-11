@@ -122,9 +122,9 @@ const BottomNav = () => {
         )}
       </AnimatePresence>
 
-      <div className="relative max-w-md mx-auto px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)]">
-        <nav className="relative filter drop-shadow-xl ">
-          <ul className="flex items-center justify-between px-6 py-2 glass-nav-cutout ">
+      <div className="relative max-w-md mx-auto px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] ">
+        <nav className="relative filter drop-shadow-xl glass-nav-cutout">
+          <ul className="flex items-center justify-between px-6 py-2 ">
             {leftItems.map((item) => (
               <li key={item.path} className="flex-1 h-12">
                 <NavIcon {...item} onClick={() => setQuickOpen(false)} />
@@ -144,30 +144,30 @@ const BottomNav = () => {
           </ul>
 
           {/* Central FAB */}
-          <div className="absolute left-1/2 -translate-x-1/2 -top-6">
-            {" "}
-            <motion.button
-              type="button"
-              onClick={() => setQuickOpen((v) => !v)}
-              aria-label={quickOpen ? "Close quick actions" : "Open quick actions"}
-              aria-expanded={quickOpen}
-              whileTap={{ scale: 0.9 }}
-              className={`flex items-center justify-center size-14 rounded-full transition-all duration-300 ${
-                quickOpen
-                  ? "bg-surface-2 text-content-muted border border-gray-200 dark:border-gray-700"
-                  : "bg-gradient-to-br from-accent to-accent-2 text-white shadow-[0_8px_16px_rgba(var(--accent-color),0.4)]"
-              }`}
-            >
-              <motion.span
-                animate={{ rotate: quickOpen ? 45 : 0 }}
-                transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                className="flex items-center justify-center"
-              >
-                <Plus className="w-7 h-7" />
-              </motion.span>
-            </motion.button>
-          </div>
         </nav>
+        <div className="absolute left-1/2 -translate-x-1/2 -top-6">
+          {" "}
+          <motion.button
+            type="button"
+            onClick={() => setQuickOpen((v) => !v)}
+            aria-label={quickOpen ? "Close quick actions" : "Open quick actions"}
+            aria-expanded={quickOpen}
+            whileTap={{ scale: 0.9 }}
+            className={`flex items-center justify-center size-14 rounded-full transition-all duration-300 ${
+              quickOpen
+                ? "bg-surface-2 text-content-muted border border-gray-200 dark:border-gray-700"
+                : "bg-gradient-to-br from-accent to-accent-2 text-white shadow-[0_8px_16px_rgba(var(--accent-color),0.4)]"
+            }`}
+          >
+            <motion.span
+              animate={{ rotate: quickOpen ? 45 : 0 }}
+              transition={{ type: "spring", stiffness: 300, damping: 20 }}
+              className="flex items-center justify-center"
+            >
+              <Plus className="w-7 h-7" />
+            </motion.span>
+          </motion.button>
+        </div>
       </div>
     </div>
   );

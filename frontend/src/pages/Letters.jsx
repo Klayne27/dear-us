@@ -333,7 +333,7 @@ const Letters = () => {
                     )}
                   </p>
                   <div className="flex gap-1" onClick={(e) => e.stopPropagation()}>
-                    <button
+                    {/* <button
                       onClick={() => toggleFavorite.mutate(letter._id)}
                       aria-label="Toggle favorite"
                       className="p-1.5 rounded-full hover:bg-accent/15"
@@ -341,7 +341,7 @@ const Letters = () => {
                       <Heart
                         className={`w-4 h-4 ${letter.isFavorite ? "fill-accent text-accent" : ""}`}
                       />
-                    </button>
+                    </button> */}
                     <button
                       onClick={() => togglePin.mutate(letter._id)}
                       aria-label="Toggle pin"

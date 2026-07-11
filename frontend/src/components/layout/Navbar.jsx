@@ -45,10 +45,10 @@ const Navbar = () => {
   };
 
   return (
-    <header className="sticky top-0 z-40 glass border-b border-line/40 dark:border-white/10 px-3 py-2.5 flex items-center justify-between gap-2">
+    <header className="sticky top-0 z-40 glass border-b  px-3 py-2.5 flex items-center justify-between gap-2">
       <Link to="/" className="flex  flex-col items-left min-w-0">
         <motion.span
-          key={`title-${pathname}`}  
+          key={`title-${pathname}`}
           initial={{ opacity: 0, y: 4 }}
           animate={{ opacity: 1, y: 0 }}
           className="font-display text-lg text-gradient truncate"

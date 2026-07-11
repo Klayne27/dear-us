@@ -67,7 +67,8 @@ body {
 }
 
 .glass-nav-cutout {
-  @apply bg-white dark:bg-[#1a1b1e];
+  /* @apply bg-white dark:bg-[#1a1b1e]; */
+  @apply backdrop-blur-xl bg-surface-2/50 dark:bg-white/5;
   
   border-radius: 1.5rem; 
   /* box-shadow: 

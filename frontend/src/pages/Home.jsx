@@ -4,7 +4,6 @@ import {
   Heart,
   Shuffle,
   Camera,
-  MapPin,
   Mail,
   Mic,
   Sparkles,
@@ -247,7 +246,7 @@ const Home = () => {
             delay={0.2}
           />
           <StatCard
-            icon={MapPin}
+            icon={Camera}
             label="Strips snapped"
             value={stats?.stripsCount}
             delay={0.1}
