@@ -10,7 +10,7 @@ const ConfirmDialog = ({
   confirmLabel = 'Delete',
   variant = 'danger',
   isLoading = false,
-}) => {
+}) => {  
   const danger = variant === 'danger';
   return (
     <Modal isOpen={isOpen} onClose={onClose} maxWidth="max-w-sm">

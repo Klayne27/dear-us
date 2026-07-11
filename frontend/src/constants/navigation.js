@@ -2,11 +2,11 @@ import {
   Home,
   GitCommit,
   Image,
-  LayoutGrid,
   Mail,
   Mic,
   Music,
   CalendarDays,
+  Camera,
 } from "lucide-react";
 
 export const NAV_ITEMS = [
@@ -27,7 +27,7 @@ export const NAV_ITEMS = [
     label: "Photo Booth",
     path: "/booth",
     description: "Four shots, endless keepsakes",
-    icon: LayoutGrid,
+    icon: Camera,
   },
   {
     label: "Letters",

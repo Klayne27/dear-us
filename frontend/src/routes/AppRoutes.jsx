@@ -16,12 +16,6 @@ import Settings from '../pages/Settings.jsx';
 import NotFound from '../pages/NotFound.jsx';
 import Unauthorized from '../pages/Unauthorized.jsx';
 
-// Note: no AnimatePresence around Routes. Pages animate themselves in on
-// mount (initial/animate) and none define exit animations, so a mode="wait"
-// wrapper only added a failure mode where a re-render mid-swap (e.g. a theme
-// toggle) left the old page stuck on screen. It also remounted the whole
-// AppLayout on every navigation, restarting the background and killing the
-// sidebar's layoutId transition.
 const AppRoutes = () => {
   const navigate = useNavigate();
 

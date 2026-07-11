@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import {
-  Camera, Users, Heart, Download, Trash2, Image as ImageIcon, Sparkles,
+  Camera, Users, Heart, Download, Trash2, Film, Sparkles,
 } from 'lucide-react';
 import { format } from 'date-fns';
 import PageHeader from '../components/common/PageHeader.jsx';
@@ -116,11 +116,10 @@ const PhotoBooth = () => {
 
   return (
     <div className="page-container">
-
       <div className="grid grid-cols-2 gap-3 mb-8">
         <motion.button
           whileTap={{ scale: 0.97 }}
-          onClick={() => setView('camera')}
+          onClick={() => setView("camera")}
           className="card-cosmic p-5 flex flex-col items-center gap-2 text-center hover:-translate-y-0.5 transition-transform"
         >
           <span className="w-12 h-12 rounded-full bg-gradient-to-br from-accent to-accent-2 grid place-items-center text-white shadow-glow-accent">
@@ -144,13 +143,17 @@ const PhotoBooth = () => {
 
       <div className="flex items-center gap-2 mb-3">
         <Sparkles className="w-4 h-4 text-accent" />
-        <h3 className="font-display text-lg">My Gallery</h3>
+        <h3 className="font-display text-lg">Our Gallery</h3>
       </div>
 
       {isLoading ? (
         <Loader label="Developing our strips..." />
       ) : !strips?.length ? (
-        <EmptyState icon={ImageIcon} title="No strips yet" subtitle="Start the booth and strike a pose." />
+        <EmptyState
+          icon={Film }
+          title="No strips yet"
+          subtitle="Start the booth and strike a pose."
+        />
       ) : (
         <div className="grid grid-cols-2 gap-3">
           {strips.map((strip) => (
@@ -166,7 +169,17 @@ const PhotoBooth = () => {
       )}
 
       <MediaLightbox
-        items={viewer ? [{ type: 'image', src: viewer.imageUrl, caption: TEMPLATES[viewer.template]?.label }] : []}
+        items={
+          viewer
+            ? [
+                {
+                  type: "image",
+                  src: viewer.imageUrl,
+                  caption: TEMPLATES[viewer.template]?.label,
+                },
+              ]
+            : []
+        }
         index={viewer ? 0 : null}
         onClose={() => setViewer(null)}
         onIndexChange={() => {}}

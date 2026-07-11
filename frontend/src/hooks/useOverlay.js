@@ -21,7 +21,11 @@ export const useOverlay = ({ isOpen, onClose, panelRef }) => {
 
     const token = {};
     overlayStack.push(token);
-    document.body.style.overflow = 'hidden';
+    // Lock scroll on <html>, the page's scroll container — it keeps its scroll
+    // offset while hidden. Hiding overflow on <body> instead would clip the
+    // page to the body's 100% height, collapsing <html>'s scroll range and
+    // snapping the page to the top.
+    document.documentElement.style.overflowY = 'hidden';
     // Freeze the animated aurora while an overlay's backdrop-blur is on screen —
     // re-blurring moving content every frame is what janks on mobile.
     document.documentElement.classList.add('overlay-open');
@@ -60,7 +64,7 @@ export const useOverlay = ({ isOpen, onClose, panelRef }) => {
       const i = overlayStack.indexOf(token);
       if (i !== -1) overlayStack.splice(i, 1);
       if (overlayStack.length === 0) {
-        document.body.style.overflow = '';
+        document.documentElement.style.overflowY = '';
         document.documentElement.classList.remove('overlay-open');
       }
       restoreFocusTo?.focus?.();
