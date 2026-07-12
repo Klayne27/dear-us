@@ -65,7 +65,7 @@ const InstallPrompt = () => {
             <div className="flex items-center gap-3">
               <img src="/pwa-192x192.png" alt="" className="w-12 h-12 rounded-xl border-2 border-line shrink-0" />
               <div className="min-w-0 pr-6">
-                <p className="font-display text-base">Add Our Universe to your home screen</p>
+                <p className="font-display text-base">Add Ourverse to your home screen</p>
                 <p className="text-xs text-content-muted">Open it like an app and get love notes as notifications 💗</p>
               </div>
             </div>

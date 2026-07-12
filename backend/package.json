@@ -1,7 +1,7 @@
 {
   "name": "our-universe-chayne",
   "version": "1.0.0",
-  "description": "Our Universe - private relationship website",
+  "description": "Ourverse - private relationship website",
   "type": "module",
   "main": "server.js",
   "scripts": {

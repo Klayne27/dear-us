@@ -1,7 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 
 // ---------------------------------------------------------------------------
-// Our Universe — design tokens (neobrutalist pastel)
+// Ourverse — design tokens (neobrutalist pastel)
 //
 // The visual language: flat pastel fills, thick ink outlines, hard offset
 // shadows (no blur), chunky rounded shapes, playful black-pill badges.

@@ -26,13 +26,13 @@ const NavIcon = ({ path, icon: Icon, onClick }) => (
         {isActive && (
           <motion.div
             layoutId="activeNavBackground"
-            className="absolute inset-0 rounded-xl bg-accent-2/60 border border-line/70"
+            className="absolute inset-0 rounded-xl bg-accent/15 dark:bg-accent/20 shadow-glow-accent"
             transition={{ type: "spring", stiffness: 400, damping: 25 }}
           />
         )}
         <Icon
           className={`w-6 h-6 relative z-10 transition-colors duration-300 ${
-            isActive ? "text-content" : "text-content-muted group-hover:text-content"
+            isActive ? "text-accent" : "text-content-muted group-hover:text-content"
           }`}
         />
       </div>

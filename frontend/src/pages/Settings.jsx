@@ -285,7 +285,7 @@ const Settings = () => {
                 </p>
               ) : canInstall ? (
                 <button onClick={promptInstall} className="btn-secondary !py-2 text-sm">
-                  <Download className="w-4 h-4" /> Install Our Universe
+                  <Download className="w-4 h-4" /> Install Ourverse
                 </button>
               ) : (
                 <p className="text-xs text-content-muted">

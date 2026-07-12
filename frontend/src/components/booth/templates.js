@@ -214,7 +214,7 @@ export const TEMPLATES = {
     accent: '#c9b6e4',
     font: 'Quicksand',
     brandFont: 'Playfair Display',
-    brand: 'our universe',
+    brand: 'ourverse',
     dateFormat: 'MMM d, yyyy',
     photoBorder: 6,
     radius: 12,

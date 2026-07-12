@@ -1,4 +1,4 @@
-# 💗 Our Universe
+# 💗 Ourverse
 
 A private, elegant, and magical web application for two people in a relationship to
 collect their memories, letters, songs, dreams, and everything in between.

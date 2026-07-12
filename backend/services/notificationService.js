@@ -37,7 +37,7 @@ export const notifyPartner = async (actorId, type, title = '') => {
     await sendPushToUsers(
       others.map((u) => u._id),
       {
-        title: 'Our Universe',
+        title: 'Ourverse',
         body: `${actor?.name || 'Your partner'} ${meta.verb}${title ? `: ${title}` : ''}`,
         url: meta.url,
         tag: type,

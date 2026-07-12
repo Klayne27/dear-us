@@ -17,8 +17,8 @@ const SECTION_ROUTES = {
 };
 
 const pageTitle = (pathname) => {
-  if (pathname === "/") return "Our Universe";
-  return NAV_ITEMS.find((i) => i.path === pathname)?.label || "Our Universe";
+  if (pathname === "/") return "Ourverse";
+  return NAV_ITEMS.find((i) => i.path === pathname)?.label || "Ourverse";
 };
 
 const pageDescription = (pathname) => {

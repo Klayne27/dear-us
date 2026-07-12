@@ -16,7 +16,7 @@ self.addEventListener('push', (event) => {
     payload = { body: event.data ? event.data.text() : '' };
   }
 
-  const title = payload.title || 'Our Universe';
+  const title = payload.title || 'Ourverse';
   const options = {
     body: payload.body || '',
     icon: payload.icon || '/pwa-192x192.png',

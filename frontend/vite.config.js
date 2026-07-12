@@ -18,8 +18,8 @@ export default defineConfig({
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
       },
       manifest: {
-        name: 'Our Universe',
-        short_name: 'Our Universe',
+        name: 'Ourverse',
+        short_name: 'Ourverse',
         description: 'A private galaxy for just the two of us',
         theme_color: '#d8c7ef',
         background_color: '#d8c7ef',

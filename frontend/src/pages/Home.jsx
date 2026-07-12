@@ -128,7 +128,7 @@ const Home = () => {
         <ShootingStar delay="2s" top="10%" right="14%" />
         <ShootingStar delay="9s" top="45%" right="40%" />
 
-        <div className="relative z-10 flex flex-col items-center gap-8">
+        <div className="relative z-10 flex flex-col items-center gap-4">
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -138,7 +138,7 @@ const Home = () => {
               {format(new Date(), "EEEE, MMMM d, yyyy")}
             </p>
             <h1 className="font-display text-4xl mt-2 flex items-center justify-center gap-3">
-              Welcome Home <Heart className="w-8 h-8 fill-current" />
+              Our Stories <Heart className="w-8 h-8 fill-current" />
             </h1>
           </motion.div>
 

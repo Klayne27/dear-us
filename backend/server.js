@@ -52,7 +52,7 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use('/api', apiLimiter);
 
 app.get('/api/health', (req, res) => {
-  res.status(200).json({ success: true, message: 'Our Universe API is alive 💗' });
+  res.status(200).json({ success: true, message: 'Ourverse API is alive 💗' });
 });
 
 app.use('/api/auth', authRoutes);
@@ -93,7 +93,7 @@ initSocket(server);
 
 connectDB().then(() => {
   server.listen(PORT, () => {
-    console.log(`💗 Our Universe server running on port ${PORT} [${process.env.NODE_ENV || 'development'}]`);
+    console.log(`💗 Ourverse server running on port ${PORT} [${process.env.NODE_ENV || 'development'}]`);
     startKeepAlive();
   });
 });

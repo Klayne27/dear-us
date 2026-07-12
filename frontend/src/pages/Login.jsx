@@ -54,7 +54,7 @@ const Login = () => {
           >
             <Heart className="w-12 h-12 text-accent fill-accent" />
           </motion.div>
-          <h1 className="font-display text-3xl mt-3 text-gradient">Our Universe</h1>
+          <h1 className="font-display text-3xl mt-3 text-gradient">Ourverse</h1>
           <p className="text-content-muted text-sm mt-1">A private galaxy for just the two of us</p>
         </div>
 
@@ -105,7 +105,7 @@ const Login = () => {
             disabled={login.isPending}
             className="btn-primary w-full !py-3 mt-2"
           >
-            {login.isPending ? 'Opening the gate...' : 'Enter Our Universe'}
+            {login.isPending ? 'Opening the gate...' : 'Enter Ourverse'}
           </motion.button>
         </form>
       </motion.div>

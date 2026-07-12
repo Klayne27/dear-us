@@ -48,13 +48,13 @@ const TYPE_FILTER_OPTIONS = [
   { value: "", label: "All types" },
   { value: "photo", label: "Photos", icon: ImageIcon },
   { value: "video", label: "Videos", icon: Video },
-  { value: "voice", label: "Voice", icon: Mic },
+  // { value: "voice", label: "Voice", icon: Mic },
 ];
 
 const TYPE_FORM_OPTIONS = [
   { value: "photo", label: "Photo", icon: ImageIcon },
   { value: "video", label: "Video", icon: Video },
-  { value: "voice", label: "Voice recording", icon: Mic },
+  // { value: "voice", label: "Voice recording", icon: Mic },
 ];
 
 const MemoryThumb = ({ memory }) => {
@@ -246,12 +246,12 @@ const Memories = () => {
             onChange={(type) => setFilters((f) => ({ ...f, type }))}
             options={TYPE_FILTER_OPTIONS}
           />
-          <button
+          {/* <button
             onClick={() => setFilters((f) => ({ ...f, favorite: !f.favorite }))}
             className={`btn-secondary ${filters.favorite ? "!bg-accent !text-ink" : ""}`}
           >
             <Heart className="w-4 h-4" /> Favorites
-          </button>
+          </button> */}
         </div>
       )}
 
@@ -378,7 +378,7 @@ const Memories = () => {
                   )}
                 </div>
                 <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition">
-                  <button
+                  {/* <button
                     onClick={(e) => {
                       e.stopPropagation();
                       toggleFavorite.mutate(memory._id);
@@ -389,14 +389,14 @@ const Memories = () => {
                     <Heart
                       className={`w-4 h-4 ${memory.isFavorite ? "fill-accent text-accent" : ""}`}
                     />
-                  </button>
+                  </button> */}
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
                       setDeleteId(memory._id);
                     }}
                     aria-label="Delete memory"
-                    className="p-1.5 rounded-full bg-surface-2 border-2 border-line text-danger transition-all duration-200 ease-out-soft hover:bg-danger/10 hover:scale-110 active:scale-90"
+                    className="p-1.5 rounded-full bg-surface-2 border-2 border-line text-danger transition-all duration-200 ease-out-soft hover:bg-danger/30 hover:scale-110 active:scale-90"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>

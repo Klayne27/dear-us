@@ -1,9 +1,9 @@
 ---
 name: verify
-description: How to run and drive Our Universe (Vite React frontend + Express backend) to verify frontend changes end-to-end in a real browser.
+description: How to run and drive Ourverse (Vite React frontend + Express backend) to verify frontend changes end-to-end in a real browser.
 ---
 
-# Verifying Our Universe changes
+# Verifying Ourverse changes
 
 ## Servers
 - Backend: `cd backend && node server.js` — port 5000, connects to a **real MongoDB Atlas DB** (not a test DB).
