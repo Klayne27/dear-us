@@ -13,10 +13,12 @@ import {
   GripVertical,
   Check,
   Music,
+  Pencil,
 } from "lucide-react";
 import {
   useMemories,
   useCreateMemory,
+  useUpdateMemory,
   useDeleteMemory,
   useToggleFavoriteMemory,
   useReorderMemories,
@@ -121,11 +123,13 @@ const Memories = ({ embedded = false }) => {
   );
   const memoriesQuery = useMemories(queryFilters);
   const createMemory = useCreateMemory();
+  const updateMemory = useUpdateMemory();
   const deleteMemory = useDeleteMemory();
   const toggleFavorite = useToggleFavoriteMemory();
   const reorderMemories = useReorderMemories();
 
   const [modalOpen, setModalOpen] = useState(false);
+  const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(emptyForm);
   const [deleteId, setDeleteId] = useState(null);
   const [lightboxIndex, setLightboxIndex] = useState(null);
@@ -210,6 +214,28 @@ const Memories = ({ embedded = false }) => {
   const commitOrder = () =>
     reorderMemories.mutate(orderRef.current.map((m, i) => ({ id: m._id, order: i })));
 
+  const openCreate = () => {
+    setForm(emptyForm);
+    setEditingId(null);
+    clearAll();
+    setModalOpen(true);
+  };
+
+  const openEdit = (memory) => {
+    setForm({
+      title: memory.title || "",
+      description: memory.description || "",
+      type: memory.type,
+      mediaUrl: memory.mediaUrl || "",
+      mediaPublicId: memory.mediaPublicId || "",
+      tags: (memory.tags || []).join(", "),
+      date: memory.date?.slice(0, 10) || "",
+    });
+    setEditingId(memory._id);
+    clearAll();
+    setModalOpen(true);
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!validate(form)) return;
@@ -220,19 +246,23 @@ const Memories = ({ embedded = false }) => {
         .map((t) => t.trim())
         .filter(Boolean),
     };
-    createMemory.mutate(payload, {
-      onSuccess: () => {
-        setModalOpen(false);
-        setForm(emptyForm);
-        clearAll();
-      },
-    });
+    const done = () => {
+      setModalOpen(false);
+      setForm(emptyForm);
+      setEditingId(null);
+      clearAll();
+    };
+    if (editingId) {
+      updateMemory.mutate({ id: editingId, ...payload }, { onSuccess: done });
+    } else {
+      createMemory.mutate(payload, { onSuccess: done });
+    }
   };
 
   return (
     <div className={embedded ? "" : "page-container"}>
       <div className="flex items-center gap-2 mb-6">
-        <Button onClick={() => setModalOpen(true)}>
+        <Button onClick={openCreate}>
           <Plus className="w-4 h-4" /> Add memory
         </Button>
         {!reordering && visualItems.length > 0 && (
@@ -428,6 +458,16 @@ const Memories = ({ embedded = false }) => {
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
+                      openEdit(memory);
+                    }}
+                    aria-label="Edit memory"
+                    className="p-1.5 rounded-full bg-surface-2 border-2 border-line transition-all duration-200 ease-out-soft hover:scale-110 active:scale-90"
+                  >
+                    <Pencil className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
                       setDeleteId(memory._id);
                     }}
                     aria-label="Delete memory"
@@ -494,7 +534,11 @@ const Memories = ({ embedded = false }) => {
         songs={playableSongs}
       />
 
-      <BottomSheet isOpen={modalOpen} onClose={() => setModalOpen(false)} title="New memory">
+      <BottomSheet
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title={editingId ? "Edit memory" : "New memory"}
+      >
         <form onSubmit={handleSubmit} noValidate className="space-y-3">
           <FormField label="Type">
             <Select
@@ -505,6 +549,22 @@ const Memories = ({ embedded = false }) => {
               options={TYPE_FORM_OPTIONS}
             />
           </FormField>
+          {editingId && form.mediaUrl && (
+            <div className="flex items-center gap-3 rounded-2xl border-2 border-line/50 bg-surface-2/60 p-2.5">
+              <div className="w-14 h-14 rounded-lg overflow-hidden border-2 border-line/50 bg-content/5 grid place-items-center shrink-0">
+                {form.type === "photo" ? (
+                  <img src={imgThumb(form.mediaUrl, 120)} alt="" className="w-full h-full object-cover" />
+                ) : form.type === "video" ? (
+                  <img src={videoPoster(form.mediaUrl)} alt="" className="w-full h-full object-cover" />
+                ) : (
+                  <Mic className="w-5 h-5 text-content" />
+                )}
+              </div>
+              <p className="text-xs text-content-muted">
+                Current media stays — upload below only if you want to replace it.
+              </p>
+            </div>
+          )}
           <FormField error={errors.mediaUrl}>
             <div>
               <FileUploader
@@ -564,10 +624,14 @@ const Memories = ({ embedded = false }) => {
           </FormField>
           <Button
             type="submit"
-            disabled={createMemory.isPending}
+            disabled={createMemory.isPending || updateMemory.isPending}
             className="w-full !py-3"
           >
-            {createMemory.isPending ? "Saving..." : "Save memory"}
+            {createMemory.isPending || updateMemory.isPending
+              ? "Saving..."
+              : editingId
+                ? "Save changes"
+                : "Save memory"}
           </Button>
         </form>
       </BottomSheet>

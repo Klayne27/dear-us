@@ -32,6 +32,7 @@ const envelopeVariants = {
 
 const Letters = () => {
   const [search, setSearch] = useState('');
+  const [box, setBox] = useState('all'); // all | received | sent
   const user = useAuthStore((s) => s.user);
   const { data: letters, isLoading } = useLetters();
   const createLetter = useCreateLetter();
@@ -63,11 +64,18 @@ const Letters = () => {
     content: [required('The letter needs some words')],
   });
 
-  // Search matches the title AND the letter body (tags stripped so markup never matches)
+  // Search matches the title AND the letter body (tags stripped so markup
+  // never matches); the box tabs then narrow to received/sent.
   const filtered = useMemo(() => {
     const q = search.toLowerCase();
-    return (letters || []).filter((l) => `${l.title} ${stripHtml(l.content)}`.toLowerCase().includes(q));
-  }, [letters, search]);
+    return (letters || []).filter((l) => {
+      if (!`${l.title} ${stripHtml(l.content)}`.toLowerCase().includes(q)) return false;
+      const isMine = (l.author?._id || l.author) === user?._id;
+      if (box === 'sent') return isMine;
+      if (box === 'received') return !isMine;
+      return true;
+    });
+  }, [letters, search, box, user?._id]);
 
   // Mirrors the server's one-letter-a-day rule so we can warn before submit.
   const sentToday = useMemo(() => {
@@ -267,6 +275,30 @@ const Letters = () => {
         <Plus className="w-4 h-4" /> Write a letter
       </Button>
 
+      <div className="seg mb-4">
+        {[
+          { key: 'all', label: 'All' },
+          { key: 'received', label: 'Received' },
+          { key: 'sent', label: 'Sent' },
+        ].map(({ key, label }) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setBox(key)}
+            className={`seg-btn ${box === key ? 'seg-btn-active' : ''}`}
+          >
+            {box === key && (
+              <motion.span
+                layoutId="letters-box-thumb"
+                className="seg-thumb"
+                transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+              />
+            )}
+            <span className="relative z-10">{label}</span>
+          </button>
+        ))}
+      </div>
+
       <div className="relative mb-6">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-content-faint" />
         <input
@@ -280,7 +312,17 @@ const Letters = () => {
       {isLoading ? (
         <Loader />
       ) : filtered.length === 0 ? (
-        <EmptyState icon={Mail} title="No letters yet" subtitle="Write the first one." />
+        <EmptyState
+          icon={Mail}
+          title={
+            box === 'sent'
+              ? 'No letters sent yet'
+              : box === 'received'
+                ? 'No letters received yet'
+                : 'No letters yet'
+          }
+          subtitle={box === 'received' ? 'Maybe drop a hint 💌' : 'Write the first one.'}
+        />
       ) : (
         <div className="grid gap-4">
           {filtered.map((letter, i) => {

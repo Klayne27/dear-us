@@ -279,7 +279,7 @@ const StripEditor = ({ photos: initialPhotos, columns = 1, isShared = false, onB
     const dataUrl = await exportDataUrl();
     const a = document.createElement('a');
     a.href = dataUrl;
-    a.download = `our-universe-strip-${format(new Date(), 'yyyyMMdd-HHmm')}.png`;
+    a.download = `ourverse-strip-${format(new Date(), 'yyyyMMdd-HHmm')}.png`;
     a.click();
   };
 

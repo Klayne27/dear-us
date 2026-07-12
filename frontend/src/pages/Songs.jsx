@@ -10,6 +10,7 @@ import {
   Pause,
   SkipBack,
   SkipForward,
+  Shuffle,
   GripVertical,
   ExternalLink,
   Youtube,
@@ -144,6 +145,7 @@ const Songs = ({ embedded = false }) => {
   const [deleteId, setDeleteId] = useState(null);
   const [currentId, setCurrentId] = useState(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [shuffle, setShuffle] = useState(false);
 
   // add-song form
   const [link, setLink] = useState("");
@@ -178,7 +180,15 @@ const Songs = ({ embedded = false }) => {
 
   const jump = (delta) => {
     if (playable.length === 0) return;
-    const next = playable[(currentIndex + delta + playable.length) % playable.length];
+    let next;
+    if (shuffle && playable.length > 1) {
+      // shuffle: any song but the one already playing
+      let idx = Math.floor(Math.random() * playable.length);
+      while (idx === currentIndex) idx = Math.floor(Math.random() * playable.length);
+      next = playable[idx];
+    } else {
+      next = playable[(currentIndex + delta + playable.length) % playable.length];
+    }
     setCurrentId(next._id);
     setIsPlaying(true);
   };
@@ -261,6 +271,20 @@ const Songs = ({ embedded = false }) => {
               </div>
               <div className="p-4 flex items-center gap-2">
                 <p className="flex-1 min-w-0 font-medium truncate">{current.title}</p>
+                <button
+                  onClick={() => setShuffle((v) => !v)}
+                  disabled={playable.length < 2}
+                  aria-label={shuffle ? "Turn shuffle off" : "Turn shuffle on"}
+                  aria-pressed={shuffle}
+                  title={shuffle ? "Shuffle on" : "Shuffle off"}
+                  className={`p-2 rounded-full transition-all duration-150 ease-out-soft active:scale-90 disabled:opacity-40 disabled:pointer-events-none ${
+                    shuffle
+                      ? "bg-accent-2 text-ink border-2 border-line"
+                      : "text-content-muted hover:bg-content/10 hover:text-content"
+                  }`}
+                >
+                  <Shuffle className="w-4 h-4" />
+                </button>
                 <button
                   onClick={() => jump(-1)}
                   disabled={playable.length < 2}

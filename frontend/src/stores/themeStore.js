@@ -18,7 +18,7 @@ export const useThemeStore = create(
       },
     }),
     {
-      name: 'our-universe-theme',
+      name: 'ourverse-theme',
     }
   )
 );

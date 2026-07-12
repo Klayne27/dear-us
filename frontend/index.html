@@ -22,7 +22,7 @@
     <script>
       // Apply persisted dark theme before React mounts to avoid a white flash.
       try {
-        var s = JSON.parse(localStorage.getItem('our-universe-theme'));
+        var s = JSON.parse(localStorage.getItem('ourverse-theme'));
         if (s && s.state && s.state.theme === 'dark') document.documentElement.classList.add('dark');
       } catch (e) {}
     </script>

@@ -12,7 +12,7 @@ export const useAuthStore = create(
       logout: () => set({ token: null, user: null, isAuthenticated: false }),
     }),
     {
-      name: 'our-universe-auth',
+      name: 'ourverse-auth',
       partialize: (state) => ({ token: state.token, user: state.user, isAuthenticated: state.isAuthenticated }),
     }
   )

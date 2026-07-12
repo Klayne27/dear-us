@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Plus, Trash2, Pencil, MapPin, Calendar } from "lucide-react";
+import { Plus, Trash2, Pencil, MapPin, Calendar, X } from "lucide-react";
 import { format } from "date-fns";
 import {
   useTimeline,
@@ -230,16 +230,50 @@ const Timeline = () => {
               }))
             }
           />
-          <FileUploader
-            label="Add a photo (optional)"
-            accept="image/*"
-            onUploaded={(res) =>
-              setForm((f) => ({
-                ...f,
-                images: [...(f.images || []), { url: res.url, publicId: res.publicId }],
-              }))
-            }
-          />
+          {form.images?.length > 0 && (
+            <div className="flex gap-2">
+              {form.images.map((img, idx) => (
+                <div
+                  key={img.url || idx}
+                  className="relative w-20 h-20 rounded-xl overflow-hidden border-2 border-line"
+                >
+                  <img src={imgThumb(img.url, 200)} alt="" className="w-full h-full object-cover" />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setForm((f) => ({
+                        ...f,
+                        images: f.images.filter((_, i) => i !== idx),
+                      }))
+                    }
+                    aria-label={`Remove photo ${idx + 1}`}
+                    className="absolute top-1 right-1 w-5 h-5 rounded-full bg-danger text-ink border-2 border-line grid place-items-center transition-transform duration-150 hover:scale-110 active:scale-90"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+          {(form.images?.length || 0) < 2 ? (
+            <FileUploader
+              key={form.images?.length || 0}
+              label={
+                form.images?.length === 1 ? "Add one more photo (optional)" : "Add a photo (up to 2)"
+              }
+              accept="image/*"
+              onUploaded={(res) =>
+                setForm((f) => ({
+                  ...f,
+                  images: [...(f.images || []), { url: res.url, publicId: res.publicId }].slice(0, 2),
+                }))
+              }
+            />
+          ) : (
+            <p className="text-[11px] text-content-faint px-1">
+              2 photos attached — remove one to swap it.
+            </p>
+          )}
           <Button
             type="submit"
             disabled={createEvent.isPending || updateEvent.isPending}

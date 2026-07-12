@@ -8,6 +8,9 @@ import {
   ChevronLeft,
   ChevronRight,
   Calendar as CalendarIcon,
+  Clock,
+  MapPin,
+  StickyNote,
 } from "lucide-react";
 import {
   format,
@@ -25,6 +28,7 @@ import {
 import { useEvents, useCreateEvent, useDeleteEvent } from "../hooks/useEvents.js";
 import { useAuthStore } from "../stores/authStore.js";
 import PageHeader from "../components/common/PageHeader.jsx";
+import Modal from "../components/common/Modal.jsx";
 import Loader from "../components/common/Loader.jsx";
 import EmptyState from "../components/common/EmptyState.jsx";
 import ConfirmDialog from "../components/common/ConfirmDialog.jsx";
@@ -41,7 +45,7 @@ const SectionLabel = ({ children }) => (
   </p>
 );
 
-const EventCard = ({ event, onDelete, currentUserId }) => {
+const EventCard = ({ event, onDelete, onOpen, currentUserId }) => {
   const Icon = EVENT_ICONS[event.icon] || CalendarIcon;
   const date = new Date(event.date);
   const subtitle = [format(date, "EEE"), prettyTime(event.time), event.location]
@@ -54,7 +58,17 @@ const EventCard = ({ event, onDelete, currentUserId }) => {
       layout
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="card-cosmic p-3.5 flex items-center gap-3 transition-shadow duration-200 hover:shadow-lift"
+      role="button"
+      tabIndex={0}
+      onClick={() => onOpen?.(event)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onOpen?.(event);
+        }
+      }}
+      aria-label={`View details of ${event.title}`}
+      className="card-cosmic p-3.5 flex items-center gap-3 cursor-pointer transition-all duration-200 ease-out-soft hover:shadow-lift hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
     >
       <div className="text-center w-10 shrink-0">
         <p className="text-[11px] font-bold uppercase text-accent leading-none">
@@ -81,7 +95,10 @@ const EventCard = ({ event, onDelete, currentUserId }) => {
       </div>
       {canDelete && (
         <button
-          onClick={() => onDelete(event._id)}
+          onClick={(e) => {
+            e.stopPropagation();
+            onDelete(event._id);
+          }}
           aria-label={`Delete ${event.title}`}
           className="icon-btn-danger shrink-0"
         >
@@ -92,7 +109,7 @@ const EventCard = ({ event, onDelete, currentUserId }) => {
   );
 };
 
-const ListView = ({ events, onDelete, currentUserId }) => {
+const ListView = ({ events, onDelete, onOpen, currentUserId }) => {
   const today = startOfDay(new Date());
   const upcoming = events.filter((e) => new Date(e.date) >= today);
   const past = events.filter((e) => new Date(e.date) < today).reverse();
@@ -118,6 +135,7 @@ const ListView = ({ events, onDelete, currentUserId }) => {
                 key={e._id}
                 event={e}
                 onDelete={onDelete}
+                onOpen={onOpen}
                 currentUserId={currentUserId}
               />
             ))}
@@ -137,6 +155,7 @@ const ListView = ({ events, onDelete, currentUserId }) => {
                 key={e._id}
                 event={e}
                 onDelete={onDelete}
+                onOpen={onOpen}
                 currentUserId={currentUserId}
               />
             ))}
@@ -149,7 +168,7 @@ const ListView = ({ events, onDelete, currentUserId }) => {
 
 const WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"];
 
-const CalendarView = ({ events, onDelete, currentUserId, selected, onSelect }) => {
+const CalendarView = ({ events, onDelete, onOpen, currentUserId, selected, onSelect }) => {
   const [month, setMonth] = useState(() => startOfMonth(selected || new Date()));
 
   const days = useMemo(
@@ -251,6 +270,7 @@ const CalendarView = ({ events, onDelete, currentUserId, selected, onSelect }) =
                 key={e._id}
                 event={e}
                 onDelete={onDelete}
+                onOpen={onOpen}
                 currentUserId={currentUserId}
               />
             ))}
@@ -438,6 +458,7 @@ const Calendar = () => {
   const [tab, setTab] = useState("list");
   const [formOpen, setFormOpen] = useState(false);
   const [deleteId, setDeleteId] = useState(null);
+  const [detailEvent, setDetailEvent] = useState(null);
   const [selectedDate, setSelectedDate] = useState(() => new Date());
 
   const list = events || [];
@@ -472,11 +493,17 @@ const Calendar = () => {
       {isLoading ? (
         <Loader label="Fetching our plans..." />
       ) : tab === "list" ? (
-        <ListView events={list} onDelete={setDeleteId} currentUserId={currentUserId} />
+        <ListView
+          events={list}
+          onDelete={setDeleteId}
+          onOpen={setDetailEvent}
+          currentUserId={currentUserId}
+        />
       ) : (
         <CalendarView
           events={list}
           onDelete={setDeleteId}
+          onOpen={setDetailEvent}
           currentUserId={currentUserId}
           selected={selectedDate}
           onSelect={setSelectedDate}
@@ -500,6 +527,70 @@ const Calendar = () => {
         confirmLabel="Remove"
         description="This plan will be removed from the calendar."
       />
+
+      {/* Full event details */}
+      <Modal isOpen={!!detailEvent} onClose={() => setDetailEvent(null)} maxWidth="max-w-sm">
+        {detailEvent && (
+          <div className="pb-2">
+            <div className="flex items-center gap-3 mb-4">
+              {(() => {
+                const Icon = EVENT_ICONS[detailEvent.icon] || CalendarIcon;
+                return (
+                  <span
+                    className={`w-12 h-12 rounded-xl grid place-items-center shrink-0 ${iconTint(detailEvent.icon)}`}
+                  >
+                    <Icon className="w-6 h-6" />
+                  </span>
+                );
+              })()}
+              <div className="min-w-0">
+                <h2 className="font-display font-bold text-xl leading-snug break-words">
+                  {detailEvent.title}
+                </h2>
+                <p className="text-xs text-content-faint">
+                  added by{" "}
+                  {(detailEvent.createdBy?._id || detailEvent.createdBy) === currentUserId
+                    ? "you"
+                    : detailEvent.createdBy?.name || "your partner"}
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-2.5">
+              <p className="flex items-center gap-2.5 text-sm">
+                <span className="w-8 h-8 rounded-lg bg-pastel-blue border-2 border-line/70 grid place-items-center shrink-0">
+                  <CalendarIcon className="w-4 h-4 text-ink" />
+                </span>
+                {format(new Date(detailEvent.date), "EEEE, MMMM d, yyyy")}
+              </p>
+              {detailEvent.time && (
+                <p className="flex items-center gap-2.5 text-sm">
+                  <span className="w-8 h-8 rounded-lg bg-mint border-2 border-line/70 grid place-items-center shrink-0">
+                    <Clock className="w-4 h-4 text-ink" />
+                  </span>
+                  {prettyTime(detailEvent.time)}
+                </p>
+              )}
+              {detailEvent.location && (
+                <p className="flex items-center gap-2.5 text-sm break-words">
+                  <span className="w-8 h-8 rounded-lg bg-pastel-pink border-2 border-line/70 grid place-items-center shrink-0">
+                    <MapPin className="w-4 h-4 text-ink" />
+                  </span>
+                  {detailEvent.location}
+                </p>
+              )}
+              {detailEvent.note && (
+                <div className="flex items-start gap-2.5 text-sm">
+                  <span className="w-8 h-8 rounded-lg bg-accent-2/70 border-2 border-line/70 grid place-items-center shrink-0">
+                    <StickyNote className="w-4 h-4 text-ink" />
+                  </span>
+                  <p className="whitespace-pre-wrap break-words pt-1">{detailEvent.note}</p>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 };
