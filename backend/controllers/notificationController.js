@@ -1,6 +1,6 @@
-import asyncHandler from '../utils/asyncHandler.js';
 import { success } from '../utils/apiResponse.js';
 import Notification from '../models/Notification.js';
+import asyncHandler from '../utils/asyncHandler.js';
 
 export const getNotifications = asyncHandler(async (req, res) => {
   const items = await Notification.find({ recipient: req.user._id })

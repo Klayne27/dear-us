@@ -8,7 +8,7 @@ description: How to run and drive Our Universe (Vite React frontend + Express ba
 ## Servers
 - Backend: `cd backend && node server.js` — port 5000, connects to a **real MongoDB Atlas DB** (not a test DB).
 - Frontend: `cd frontend && npx vite` — port 5173, HMR.
-- Both are often **already running** from the user's dev session (EADDRINUSE = use the running ones; Vite HMR means uncommitted changes are already live).
+<!-- - Both are often **already running** from the user's dev session (EADDRINUSE = use the running ones; Vite HMR means uncommitted changes are already live). -->
 
 ## Driving the app headlessly
 No Playwright in the repo. Works well: `npm install puppeteer-core` in the scratchpad and launch system Edge:

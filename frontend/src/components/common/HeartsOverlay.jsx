@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useSocket } from '../../context/SocketContext.jsx';
 
 const EMOJI = ['💗', '💖', '💕', '💘', '💞'];
+
 const MAX_HEARTS = 40;
 let heartId = 1;
 
@@ -40,6 +41,7 @@ const HeartsOverlay = () => {
       socket?.off('hearts:burst', spawn);
     };
   }, [socket]);
+
 
   const remove = (id) => setHearts((prev) => prev.filter((h) => h.id !== id));
 

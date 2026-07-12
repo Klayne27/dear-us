@@ -12,7 +12,7 @@ export const login = asyncHandler(async (req, res) => {
   if (!username || !password) {
     throw new AppError('Username and password are required', 400);
   }
-
+  
   const user = await User.findOne({ username: username.toLowerCase().trim() });
   if (!user) {
     throw new AppError('Invalid username or password', 401);
