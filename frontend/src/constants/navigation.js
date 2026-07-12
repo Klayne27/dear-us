@@ -36,10 +36,10 @@ export const NAV_ITEMS = [
     icon: Mail,
   },
   {
-    label: "Voice Notes",
-    path: "/voice-notes",
-    description: "Little sounds of us",
-    icon: Mic,
+    label: "Calendar",
+    path: "/calendar",
+    description: "Plans, together",
+    icon: CalendarDays,
   },
   {
     label: "Bucketlist",
@@ -48,9 +48,9 @@ export const NAV_ITEMS = [
     icon: ListChecks,
   },
   {
-    label: "Calendar",
-    path: "/calendar",
-    description: "Plans, together",
-    icon: CalendarDays,
+    label: "Voice Notes",
+    path: "/voice-notes",
+    description: "Little sounds of us",
+    icon: Mic,
   },
 ];

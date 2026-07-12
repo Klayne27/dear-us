@@ -345,7 +345,7 @@ body {
   overflow: hidden;
   background-color: #fdf6ec;
   border: 2px solid rgb(var(--line));
-  border-radius: 1rem;
+  border-radius: 1.125rem; /* matches theme "xl" scale */
   box-shadow: 3px 3px 0 0 rgb(var(--shadow-ink));
   transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.15s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -359,40 +359,7 @@ body {
   background-color: rgb(var(--surface-2));
 }
 
-.envelope-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 92px;
-  background: linear-gradient(
-    to bottom right,
-    rgb(var(--accent) / 0.18),
-    rgb(var(--accent-2) / 0.18) 50%,
-    rgb(var(--accent) / 0.18)
-  );
-  clip-path: polygon(0 0, 50% 65%, 100% 0);
-  pointer-events: none;
-}
-
-.envelope-card::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 92px; /* now matches ::before exactly */
-
-  /* Same triangle as ::before — this is the fix. The crease lines are only
-     ever visible where they fall inside this shared shape. */
-  clip-path: polygon(0 0, 50% 65%, 100% 0);
-
-  background-image:
-    linear-gradient(to bottom right, transparent calc(50% - 1px), rgba(26, 21, 31, 0.25) 50%, transparent calc(50% + 1px)),
-    linear-gradient(to bottom left, transparent calc(50% - 1px), rgba(26, 21, 31, 0.25) 50%, transparent calc(50% + 1px));
-  pointer-events: none;
-}
+/* Flap is now an <svg> inside the card (see JSX) — no ::before/::after needed */
 
 /* Perforated stamp corner, top-right, like a postage stamp */
 .envelope-stamp {
@@ -401,9 +368,9 @@ body {
   right: 12px;
   width: 34px;
   height: 34px;
-  border-radius: 4px;
+  border-radius: 0.375rem; /* theme "sm" token */
   border: 2px dashed rgb(var(--line) / 0.6);
-  background: rgb(var(--surface-2) / 0.9);
+  background: rgb(var(--butter, 247 207 84) / 0.35);
   display: flex;
   align-items: center;
   justify-content: center;

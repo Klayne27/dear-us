@@ -333,7 +333,7 @@ const Letters = () => {
               : letter.author?.name || partner?.name || "them";
 
             return (
-              <motion.div
+             <motion.div
                 key={letter._id}
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -342,6 +342,21 @@ const Letters = () => {
                 onClick={() => readLetter(letter)}
                 className="envelope-card p-5 pt-16 cursor-pointer relative"
               >
+                {/* Envelope flap — pastel fill, rounded tip, theme-aware via CSS vars */}
+                <svg
+                  aria-hidden
+                  viewBox="0 0 100 46"
+                  preserveAspectRatio="none"
+                  className="absolute top-0 left-0 w-full h-[92px] pointer-events-none"
+                >
+                  <path
+                    d="M0,0 L100,0 L58,30 Q50,34 42,30 Z"
+                    fill="rgb(var(--accent) / 0.40)"
+                    stroke="rgb(var(--line) )"
+                    strokeWidth="1.2"
+                    strokeLinejoin="round"
+                  />
+                </svg>
                 {!letter.isDraft && (
                   <div
                     aria-hidden
@@ -358,7 +373,7 @@ const Letters = () => {
                 )}
 
                 {/* Sender — sits like a return-address line above the title */}
-                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-ink/60 mb-1">
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-accent/70 mb-1">
                   From {senderName}
                 </p>
 
