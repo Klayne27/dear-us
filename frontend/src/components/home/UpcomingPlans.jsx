@@ -27,8 +27,11 @@ const UpcomingPlans = () => {
   return (
     <div className="mb-8">
       <div className="flex items-center justify-between mb-2 px-1">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-content-faint">Future plans</p>
-        <Link to="/calendar" className="flex items-center gap-1 text-xs font-semibold text-accent">
+        <p className="section-label">Future plans</p>
+        <Link
+          to="/calendar"
+          className="flex items-center gap-1 text-xs font-bold text-content underline underline-offset-2 transition-all duration-200 ease-out-soft hover:gap-1.5"
+        >
           See all <ArrowRight className="w-3 h-3" />
         </Link>
       </div>
@@ -59,10 +62,10 @@ const UpcomingPlans = () => {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.05 }}
                   whileHover={{ y: -2 }}
-                  className="card-cosmic p-3 flex items-center gap-3 mb-2"
+                  className="card-cosmic p-3 flex items-center gap-3 mb-2 transition-shadow duration-200 hover:shadow-lift"
                 >
                   <div className="text-center w-10 shrink-0">
-                    <p className="text-[10px] font-bold uppercase text-accent leading-none">
+                    <p className="text-[11px] font-bold uppercase text-accent leading-none">
                       {format(date, 'MMM')}
                     </p>
                     <p className="font-display text-2xl leading-tight">{format(date, 'd')}</p>
@@ -74,7 +77,7 @@ const UpcomingPlans = () => {
                     <p className="font-medium truncate">{event.title}</p>
                     {subtitle && <p className="text-xs text-content-faint truncate">{subtitle}</p>}
                   </div>
-                  <span className="shrink-0 text-[10px] font-semibold px-2 py-1 rounded-full bg-accent/10 text-accent">
+                  <span className="badge shrink-0">
                     {countdown(date)}
                   </span>
                 </motion.div>

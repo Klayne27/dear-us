@@ -100,7 +100,7 @@ const FreeNode = ({ item, isSelected, onSelect, onChange, registerRef }) => {
 };
 
 const SectionTitle = ({ children }) => (
-  <p className="text-[10px] font-bold uppercase tracking-widest text-content-faint mb-2">{children}</p>
+  <p className="section-label mb-2">{children}</p>
 );
 
 const templateStickers = (templateKey, H) =>
@@ -323,21 +323,21 @@ const StripEditor = ({ photos: initialPhotos, columns = 1, isShared = false, onB
     <div className="space-y-4">
       {/* top bar */}
       <div className="flex items-center justify-between">
-        <button onClick={onBack} className="p-2 rounded-full hover:bg-accent/15" aria-label="Back">
+        <button onClick={onBack} className="icon-btn" aria-label="Back">
           <ArrowLeft className="w-5 h-5" />
         </button>
         <div className="flex gap-1">
-          <button onClick={undo} disabled={!history.length} aria-label="Undo" className="p-2 rounded-full hover:bg-accent/15 disabled:opacity-40">
+          <button onClick={undo} disabled={!history.length} aria-label="Undo" className="icon-btn">
             <Undo2 className="w-4 h-4" />
           </button>
-          <button onClick={redo} disabled={!future.length} aria-label="Redo" className="p-2 rounded-full hover:bg-accent/15 disabled:opacity-40">
+          <button onClick={redo} disabled={!future.length} aria-label="Redo" className="icon-btn">
             <Redo2 className="w-4 h-4" />
           </button>
-          <button onClick={reset} aria-label="Reset" className="p-2 rounded-full hover:bg-accent/15">
+          <button onClick={reset} aria-label="Reset" className="icon-btn">
             <RotateCcw className="w-4 h-4" />
           </button>
           {selectedId && (
-            <button onClick={removeSelected} aria-label="Delete selected" className="p-2 rounded-full hover:bg-red-400/10 text-red-400">
+            <button onClick={removeSelected} aria-label="Delete selected" className="icon-btn-danger">
               <Trash2 className="w-4 h-4" />
             </button>
           )}
@@ -346,7 +346,7 @@ const StripEditor = ({ photos: initialPhotos, columns = 1, isShared = false, onB
 
       {/* canvas */}
       <div ref={containerRef} className="flex justify-center w-32 mx-auto container">
-        <div className="rounded-xl overflow-hidden shadow-soft" style={{ width: W * scale, height: H * scale }}>
+        <div className="rounded-xl overflow-hidden border-2 border-line shadow-soft" style={{ width: W * scale, height: H * scale }}>
           <Stage
             ref={stageRef}
             width={W * scale}
@@ -446,8 +446,8 @@ const StripEditor = ({ photos: initialPhotos, columns = 1, isShared = false, onB
                 enabledAnchors={['top-left', 'top-right', 'bottom-left', 'bottom-right']}
                 anchorSize={8}
                 anchorCornerRadius={4}
-                borderStroke="#e8a1bd"
-                anchorStroke="#e8a1bd"
+                borderStroke="#ec5a8d"
+                anchorStroke="#ec5a8d"
                 anchorFill="#ffffff"
               />
             </Layer>
@@ -500,10 +500,10 @@ const StripEditor = ({ photos: initialPhotos, columns = 1, isShared = false, onB
             <button
               key={key}
               onClick={() => pickTemplate(key)}
-              className={`shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition ${
+              className={`shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border-2 transition-all duration-200 ease-out-soft active:scale-95 ${
                 template === key
-                  ? 'border-accent text-accent bg-accent/10'
-                  : 'border-line/60 dark:border-white/10 text-content-muted hover:bg-accent/10'
+                  ? 'border-line bg-accent-2/60 text-content shadow-soft'
+                  : 'border-line/40 text-content-muted hover:border-line/70 hover:bg-accent-2/30'
               }`}
             >
               <span className="w-3 h-3 rounded-full border border-black/10" style={{ background: TEMPLATES[key].bg }} />
@@ -522,8 +522,8 @@ const StripEditor = ({ photos: initialPhotos, columns = 1, isShared = false, onB
               key={i}
               onClick={() => setActivePhoto(i)}
               aria-label={`Select photo ${i + 1}`}
-              className={`w-14 aspect-[4/3] rounded-lg overflow-hidden border-2 transition ${
-                i === activePhoto ? 'border-accent shadow-glow-accent' : 'border-transparent opacity-60 hover:opacity-90'
+              className={`w-14 aspect-[4/3] rounded-lg overflow-hidden border-2 transition-all duration-200 ease-out-soft ${
+                i === activePhoto ? 'border-line shadow-soft' : 'border-transparent opacity-60 hover:opacity-90'
               }`}
             >
               <img src={p.filtered || p.raw} alt="" draggable={false} className="w-full h-full object-cover" />

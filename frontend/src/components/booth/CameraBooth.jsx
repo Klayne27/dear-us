@@ -72,11 +72,11 @@ export const FilterBar = ({ value, onChange, disabled, previewSrc }) => (
         type="button"
         disabled={disabled}
         onClick={() => onChange(f.key)}
-        className={`shrink-0 flex flex-col items-center gap-1 transition ${disabled ? 'opacity-50' : ''}`}
+        className={`group shrink-0 flex flex-col items-center gap-1 transition ${disabled ? 'opacity-50' : ''}`}
       >
         <span
-          className={`w-12 h-12 rounded-full overflow-hidden border-2 transition ${
-            value === f.key ? 'border-accent shadow-glow-accent scale-105' : 'border-line/60 dark:border-white/10'
+          className={`w-12 h-12 rounded-full overflow-hidden border-2 transition-all duration-200 ease-out-soft ${
+            value === f.key ? 'border-line shadow-soft scale-105' : 'border-line/40 group-hover:border-line/70'
           }`}
         >
           {previewSrc ? (
@@ -111,7 +111,7 @@ export const ShotProgress = ({ shots, total = PHOTOS_PER_SESSION, filter }) => (
       {Array.from({ length: total }, (_, i) => (
         <div
           key={i}
-          className="flex-1 aspect-[4/3] rounded-lg overflow-hidden bg-accent/10 border border-line/40 dark:border-white/10"
+          className="flex-1 aspect-[4/3] rounded-lg overflow-hidden bg-surface-2/60 border-2 border-line/60"
         >
           {shots[i] && (
             <img src={shots[i]} alt="" className="w-full h-full object-cover" style={{ filter: filterCss(filter) }} />
@@ -160,7 +160,7 @@ const CameraBooth = ({ onComplete, onCancel }) => {
   if (camError) {
     return (
       <div className="card-cosmic p-8 flex flex-col items-center gap-3 text-center">
-        <VideoOff className="w-10 h-10 text-red-400" />
+        <VideoOff className="w-10 h-10 text-danger" />
         <p className="font-medium">Camera unavailable</p>
         <p className="text-sm text-content-muted">
           Allow camera access in your browser settings, then try again. (Camera needs HTTPS or localhost.)

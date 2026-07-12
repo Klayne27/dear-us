@@ -58,12 +58,12 @@ const InstallPrompt = () => {
             <button
               onClick={() => close(true)}
               aria-label="Dismiss"
-              className="absolute top-3 right-3 p-1.5 rounded-full hover:bg-accent/15"
+              className="icon-btn absolute top-3 right-3 p-1.5"
             >
               <X className="w-4 h-4" />
             </button>
             <div className="flex items-center gap-3">
-              <img src="/pwa-192x192.png" alt="" className="w-12 h-12 rounded-xl shrink-0" />
+              <img src="/pwa-192x192.png" alt="" className="w-12 h-12 rounded-xl border-2 border-line shrink-0" />
               <div className="min-w-0 pr-6">
                 <p className="font-display text-base">Add Our Universe to your home screen</p>
                 <p className="text-xs text-content-muted">Open it like an app and get love notes as notifications 💗</p>

@@ -13,7 +13,7 @@ const FormField = ({ label, error, children, className = '' }) => (
     >
       {cloneElement(children, {
         'aria-invalid': !!error,
-        className: cn(children.props.className, error && '!border-red-300 focus:!ring-red-300/50'),
+        className: cn(children.props.className, error && '!border-danger/60 focus:!ring-danger/25'),
       })}
     </motion.div>
     <AnimatePresence>
@@ -22,7 +22,7 @@ const FormField = ({ label, error, children, className = '' }) => (
           initial={{ opacity: 0, height: 0, marginTop: 0 }}
           animate={{ opacity: 1, height: 'auto', marginTop: 4 }}
           exit={{ opacity: 0, height: 0, marginTop: 0 }}
-          className="text-xs text-red-400 overflow-hidden"
+          className="text-xs text-danger overflow-hidden"
         >
           {error}
         </motion.p>

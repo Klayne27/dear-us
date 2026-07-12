@@ -84,7 +84,7 @@ const DatePicker = ({ value, onChange, placeholder = 'Pick a date', clearable = 
               e.stopPropagation();
               onChange('');
             }}
-            className="p-1 -m-1 rounded-full hover:bg-accent/15 text-content-faint"
+            className="icon-btn p-1 -m-1 text-content-faint"
           >
             <X className="w-3.5 h-3.5" />
           </span>
@@ -104,7 +104,7 @@ const DatePicker = ({ value, onChange, placeholder = 'Pick a date', clearable = 
               exit={{ opacity: 0, scale: 0.95, y: -6 }}
               transition={{ duration: 0.15, ease: 'easeOut' }}
               style={{ position: 'fixed', top: pos.top, left: pos.left, width: pos.width }}
-              className="card-cosmic z-[70] p-3 outline-none"
+              className="card-cosmic shadow-lift z-[70] p-3 outline-none"
             >
               <div className="flex items-center justify-between mb-2">
                 <p className="font-display text-base pl-1">{format(month, 'MMMM yyyy')}</p>
@@ -113,7 +113,7 @@ const DatePicker = ({ value, onChange, placeholder = 'Pick a date', clearable = 
                     type="button"
                     onClick={() => setMonth((m) => addMonths(m, -1))}
                     aria-label="Previous month"
-                    className="p-1.5 rounded-full hover:bg-accent/15"
+                    className="icon-btn p-1.5"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
@@ -121,7 +121,7 @@ const DatePicker = ({ value, onChange, placeholder = 'Pick a date', clearable = 
                     type="button"
                     onClick={() => setMonth((m) => addMonths(m, 1))}
                     aria-label="Next month"
-                    className="p-1.5 rounded-full hover:bg-accent/15"
+                    className="icon-btn p-1.5"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </button>
@@ -143,14 +143,14 @@ const DatePicker = ({ value, onChange, placeholder = 'Pick a date', clearable = 
                       key={day.toISOString()}
                       type="button"
                       onClick={() => pick(day)}
-                      className={`h-9 rounded-xl text-sm transition-colors ${
+                      className={`h-9 rounded-lg text-sm transition-all duration-150 active:scale-90 ${
                         isSelected
-                          ? 'bg-gradient-to-br from-accent to-accent-2 text-white font-semibold shadow-glow-accent'
+                          ? 'bg-accent text-ink font-bold border-2 border-line'
                           : isToday(day)
-                            ? 'text-accent font-semibold hover:bg-accent/10'
+                            ? 'text-content font-bold border-2 border-dashed border-line/60 hover:bg-accent/15'
                             : inMonth
-                              ? 'hover:bg-accent/10'
-                              : 'text-content-faint/50 hover:bg-accent/5'
+                              ? 'hover:bg-accent/15'
+                              : 'text-content-faint/50 hover:bg-accent/10'
                       }`}
                     >
                       {format(day, 'd')}

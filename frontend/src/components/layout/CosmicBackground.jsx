@@ -28,19 +28,25 @@ export const ShootingStar = ({ delay = '3s', top = '12%', right = '8%' }) => (
   />
 );
 
+// Flat pastel shapes drifting slowly — no blur, neobrutalist sticker vibes.
 const BLOBS = [
-  'bg-pastel-pink/60 w-[38rem] h-[38rem] -top-40 -left-32',
-  'bg-pastel-blue/60 w-[34rem] h-[34rem] top-1/3 -right-40',
-  'bg-lavender/60 w-[30rem] h-[30rem] -bottom-32 left-1/4',
-  'bg-accent/30 w-[26rem] h-[26rem] top-2/3 right-1/3',
+  'bg-pastel-pink/50 w-72 h-72 -top-16 -left-20',
+  'bg-pastel-blue/50 w-60 h-60 top-1/3 -right-24',
+  'bg-mint/60 w-52 h-52 -bottom-16 left-1/4',
+  'bg-accent-2/40 w-40 h-40 top-2/3 right-1/3',
 ];
 
 const CosmicBackground = () => (
   <div aria-hidden className="cosmic-bg fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+    {/* grid paper, like a notebook page */}
+    <div
+      className="absolute inset-0 bg-grid-paper opacity-70 dark:opacity-25"
+      style={{ backgroundSize: '44px 44px' }}
+    />
     {BLOBS.map((cls, i) => (
       <div
         key={i}
-        className={`absolute rounded-full blur-3xl opacity-40 dark:opacity-20 animate-drift motion-reduce:animate-none ${cls}`}
+        className={`absolute rounded-full border-2 border-line/10 opacity-60 dark:opacity-10 animate-drift motion-reduce:animate-none ${cls}`}
         style={{ animationDelay: `${i * -6}s` }}
       />
     ))}
@@ -70,7 +76,7 @@ const CosmicBackground = () => (
       {SPARKLES.map((s, i) => (
         <span
           key={i}
-          className="absolute text-accent/40 text-xs animate-twinkle motion-reduce:animate-none"
+          className="absolute text-ink/25 text-xs animate-twinkle motion-reduce:animate-none"
           style={{ left: s.left, top: s.top, animationDelay: s.delay }}
         >
           ✦

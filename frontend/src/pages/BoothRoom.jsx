@@ -231,7 +231,7 @@ const BoothRoom = () => {
       <div className="page-container">
         <PageHeader title="Shared Booth" subtitle={`Room ${code}`} />
         <div className="card-cosmic p-8 flex flex-col items-center gap-3 text-center">
-          <Users className="w-10 h-10 text-red-400" />
+          <Users className="w-10 h-10 text-danger" />
           <p className="font-medium">{errorMsg || "Couldn't join this booth"}</p>
           <button className="btn-secondary mt-2" onClick={() => navigate('/booth')}>Back to booth</button>
         </div>
@@ -256,7 +256,7 @@ const BoothRoom = () => {
   return (
     <div className="page-container">
       <div className="flex items-center gap-2 mb-4">
-        <button onClick={() => navigate('/booth')} aria-label="Leave booth" className="p-2 rounded-full hover:bg-accent/15">
+        <button onClick={() => navigate('/booth')} aria-label="Leave booth" className="icon-btn">
           <ArrowLeft className="w-5 h-5" />
         </button>
         <div>
@@ -269,7 +269,7 @@ const BoothRoom = () => {
 
       {camError ? (
         <div className="card-cosmic p-8 flex flex-col items-center gap-3 text-center">
-          <VideoOff className="w-10 h-10 text-red-400" />
+          <VideoOff className="w-10 h-10 text-danger" />
           <p className="text-sm text-content-muted">Camera access is required for the booth.</p>
         </div>
       ) : (

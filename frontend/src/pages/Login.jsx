@@ -27,12 +27,12 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-dreamy dark:bg-none dark:bg-surface px-4 relative overflow-hidden">
+    <div className="min-h-screen flex items-center justify-center bg-surface px-4 relative overflow-hidden">
       <CosmicBackground />
       {[...Array(12)].map((_, i) => (
         <motion.div
           key={i}
-          className="absolute text-white/40 dark:text-star/50"
+          className="absolute text-ink/25 dark:text-star/50"
           style={{ left: `${(i * 37) % 100}%`, top: `${(i * 53) % 100}%` }}
           animate={{ opacity: [0.2, 0.9, 0.2], scale: [0.8, 1.2, 0.8] }}
           transition={{ repeat: Infinity, duration: 3 + (i % 4), delay: i * 0.3 }}

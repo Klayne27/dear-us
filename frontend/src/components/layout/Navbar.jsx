@@ -45,7 +45,7 @@ const Navbar = () => {
   };
 
   return (
-    <header className="sticky top-0 z-40 glass border-b  px-3 py-2.5 flex items-center justify-between gap-2">
+    <header className="sticky top-0 z-40 glass border-b-2 border-line px-3 py-2.5 flex items-center justify-between gap-2">
       <Link to="/" className="flex  flex-col items-left min-w-0">
         <motion.span
           key={`title-${pathname}`}
@@ -74,17 +74,13 @@ const Navbar = () => {
           {isSearchOpen ? <X className="w-5 h-5" /> : <Search className="w-5 h-5" />}
         </button> */}
 
-        <Link
-          to="/letters"
-          aria-label="Letters"
-          className="p-2 rounded-full hover:bg-accent/15"
-        >
+        <Link to="/letters" aria-label="Letters" className="icon-btn">
           <Mail className="w-5 h-5" />
         </Link>
 
         <button
           onClick={() => setNotifOpen(true)}
-          className="relative p-2 rounded-full hover:bg-accent/15"
+          className="icon-btn relative"
           aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
         >
           <Bell className="w-5 h-5" />
@@ -92,7 +88,8 @@ const Navbar = () => {
             <motion.span
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
-              className="absolute top-0.5 right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-gradient-to-r from-accent to-accent-2 text-white text-[9px] font-bold grid place-items-center"
+              transition={{ type: "spring", stiffness: 400, damping: 20 }}
+              className="absolute top-0.5 right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-accent text-ink text-[9px] font-bold grid place-items-center border border-line"
             >
               {unread > 9 ? "9+" : unread}
             </motion.span>
@@ -102,9 +99,9 @@ const Navbar = () => {
         <button
           onClick={() => navigate("/settings")}
           aria-label="Settings and profile"
-          className="ml-1 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="ml-1 rounded-full outline-none transition-transform duration-200 ease-out-soft hover:scale-105 active:scale-95 focus-visible:ring-2 focus-visible:ring-accent"
         >
-          <span className="w-8 h-8 rounded-full overflow-hidden bg-gradient-dreamy ring-2 ring-accent/40 text-white text-xs font-semibold grid place-items-center">
+          <span className="w-8 h-8 rounded-full overflow-hidden bg-gradient-dreamy border-2 border-line text-ink text-xs font-bold grid place-items-center">
             {user?.avatar ? (
               <img
                 src={imgAvatar(user.avatar, 64)}

@@ -25,10 +25,11 @@ export const EVENT_ICONS = {
   sparkles: Sparkles,
 };
 
+// Flat pastel tiles with ink icons — neobrutalist sticker look.
 const TINTS = [
-  'bg-accent/15 text-accent',
-  'bg-pastel-blue-dark/20 text-pastel-blue-dark',
-  'bg-lavender-dark/25 text-lavender-dark',
+  'bg-pastel-pink text-ink border-2 border-line/70 dark:text-ink',
+  'bg-pastel-blue text-ink border-2 border-line/70 dark:text-ink',
+  'bg-mint text-ink border-2 border-line/70 dark:text-ink',
 ];
 
 export const iconTint = (key) =>

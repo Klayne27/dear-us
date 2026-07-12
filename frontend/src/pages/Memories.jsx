@@ -213,7 +213,7 @@ const Memories = () => {
         {items.length > 1 && (
           <button
             onClick={toggleReorder}
-            className={`btn-secondary ml-auto ${reordering ? "!bg-accent !text-white !border-transparent" : ""}`}
+            className={`btn-secondary ml-auto ${reordering ? "!bg-accent !text-ink" : ""}`}
           >
             {reordering ? (
               <>
@@ -248,7 +248,7 @@ const Memories = () => {
           />
           <button
             onClick={() => setFilters((f) => ({ ...f, favorite: !f.favorite }))}
-            className={`btn-secondary ${filters.favorite ? "!bg-accent !text-white !border-transparent" : ""}`}
+            className={`btn-secondary ${filters.favorite ? "!bg-accent !text-ink" : ""}`}
           >
             <Heart className="w-4 h-4" /> Favorites
           </button>
@@ -295,7 +295,7 @@ const Memories = () => {
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: (i % 12) * 0.03 }}
                 whileHover={{ y: -4 }}
-                className="card-soft overflow-hidden group relative"
+                className="card-soft overflow-hidden group relative transition-shadow duration-200 hover:shadow-lift"
               >
                 <div
                   role={clickable ? "button" : undefined}
@@ -346,8 +346,8 @@ const Memories = () => {
                     </div>
                   )}
                   {memory.type === "voice" && (
-                    <div className="w-full h-full flex flex-col items-center justify-center gap-3 p-4 bg-gradient-to-br from-accent/15 to-accent-2/15">
-                      <Mic className="w-8 h-8 text-accent" />
+                    <div className="w-full h-full flex flex-col items-center justify-center gap-3 p-4 bg-pastel-blue/50">
+                      <Mic className="w-8 h-8 text-content" />
                       <audio
                         controls
                         preload="none"
@@ -370,10 +370,7 @@ const Memories = () => {
                   {memory.tags?.length > 0 && (
                     <div className="flex flex-wrap gap-1 mt-1.5">
                       {memory.tags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="text-[10px] px-1.5 py-0.5 rounded-full bg-accent/10 text-accent"
-                        >
+                        <span key={tag} className="badge">
                           #{tag}
                         </span>
                       ))}
@@ -387,7 +384,7 @@ const Memories = () => {
                       toggleFavorite.mutate(memory._id);
                     }}
                     aria-label="Toggle favorite"
-                    className="p-1.5 rounded-full bg-surface-2/80 backdrop-blur"
+                    className="p-1.5 rounded-full bg-surface-2 border-2 border-line transition-all duration-200 ease-out-soft hover:scale-110 active:scale-90"
                   >
                     <Heart
                       className={`w-4 h-4 ${memory.isFavorite ? "fill-accent text-accent" : ""}`}
@@ -399,7 +396,7 @@ const Memories = () => {
                       setDeleteId(memory._id);
                     }}
                     aria-label="Delete memory"
-                    className="p-1.5 rounded-full bg-surface-2/80 backdrop-blur text-red-400"
+                    className="p-1.5 rounded-full bg-surface-2 border-2 border-line text-danger transition-all duration-200 ease-out-soft hover:bg-danger/10 hover:scale-110 active:scale-90"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>

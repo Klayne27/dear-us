@@ -7,7 +7,7 @@ const NotFound = () => (
     <motion.div animate={{ rotate: [0, -10, 10, 0] }} transition={{ repeat: Infinity, duration: 3 }}>
       <HeartCrack className="w-16 h-16 text-accent" />
     </motion.div>
-    <h1 className="font-display text-4xl">404</h1>
+    <h1 className="font-display text-5xl text-gradient">404</h1>
     <p className="text-content-muted">This page drifted off into another universe.</p>
     <Link to="/" className="btn-primary mt-2">Take me home</Link>
   </div>

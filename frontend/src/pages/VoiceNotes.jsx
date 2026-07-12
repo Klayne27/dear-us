@@ -54,14 +54,14 @@ const VoiceNoteCard = ({ note, onDelete }) => {
         <button
           onClick={togglePlay}
           aria-label={isPlaying ? 'Pause' : 'Play'}
-          className="w-11 h-11 rounded-full bg-gradient-to-br from-accent to-accent-2 flex items-center justify-center shrink-0 text-white shadow-glow-accent"
+          className="w-11 h-11 rounded-full bg-accent border-2 border-line flex items-center justify-center shrink-0 text-ink shadow-soft transition-all duration-200 ease-out-soft hover:shadow-lift hover:scale-105 active:scale-95"
         >
           {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
         </button>
         <div className="flex-1 min-w-0">
           <div className="flex items-baseline justify-between gap-2">
             <p className="font-medium truncate">{note.title}</p>
-            {duration && <span className="text-[10px] text-content-faint tabular-nums shrink-0">{duration}</span>}
+            {duration && <span className="text-[11px] text-content-faint tabular-nums shrink-0">{duration}</span>}
           </div>
           <input
             type="range"
@@ -73,12 +73,12 @@ const VoiceNoteCard = ({ note, onDelete }) => {
             className="w-full accent-[rgb(var(--accent))] h-1 mt-1"
           />
         </div>
-        <button onClick={() => onDelete(note._id)} aria-label="Delete voice note" className="p-2 rounded-full hover:bg-red-400/10 text-red-400 shrink-0">
+        <button onClick={() => onDelete(note._id)} aria-label="Delete voice note" className="icon-btn-danger shrink-0">
           <Trash2 className="w-4 h-4" />
         </button>
       </div>
       {note.description && <p className="text-xs text-content-faint mt-2">{note.description}</p>}
-      <p className="text-[10px] text-content-faint mt-1">
+      <p className="text-[11px] text-content-faint mt-1">
         {note.date?.slice(0, 10)}
         {note.createdBy?.name ? ` · added by ${note.createdBy.name}` : ''}
       </p>
@@ -152,7 +152,7 @@ const VoiceNotes = () => {
       >
         <form onSubmit={handleSubmit} noValidate className="space-y-3">
           {/* Record / Upload segmented tabs */}
-          <div className="relative flex rounded-full bg-surface/70 dark:bg-white/5 border border-line/40 dark:border-white/10 p-1">
+          <div className="seg">
             {[
               { key: "record", label: "Record", icon: Mic },
               { key: "upload", label: "Upload file", icon: UploadCloud },
@@ -161,14 +161,12 @@ const VoiceNotes = () => {
                 key={key}
                 type="button"
                 onClick={() => setTab(key)}
-                className={`relative flex-1 flex items-center justify-center px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                  tab === key ? "text-white" : "text-content-muted"
-                }`}
+                className={`seg-btn ${tab === key ? "seg-btn-active" : ""}`}
               >
                 {tab === key && (
                   <motion.span
                     layoutId="voice-tab-thumb"
-                    className="absolute inset-0 rounded-full bg-gradient-to-r from-accent to-accent-2"
+                    className="seg-thumb"
                     transition={{ type: "spring", stiffness: 400, damping: 32 }}
                   />
                 )}
@@ -182,8 +180,8 @@ const VoiceNotes = () => {
           <FormField error={errors.audioUrl}>
             <div>
               {form.audioUrl ? (
-                <div className="rounded-2xl border-2 border-dashed border-green-400/50 p-4 flex flex-col items-center gap-2">
-                  <span className="flex items-center gap-2 text-sm text-green-500 font-medium">
+                <div className="rounded-2xl border-2 border-dashed border-success/50 bg-success/5 p-4 flex flex-col items-center gap-2">
+                  <span className="flex items-center gap-2 text-sm text-success font-medium">
                     <CheckCircle2 className="w-4 h-4" /> Audio ready
                     {form.duration ? (
                       <span className="text-content-faint">

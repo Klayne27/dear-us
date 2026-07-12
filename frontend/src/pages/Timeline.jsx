@@ -104,7 +104,7 @@ const Timeline = () => {
           {/* constellation spine */}
           <span
             aria-hidden
-            className="absolute left-[9px] top-2 bottom-2 w-px bg-gradient-to-b from-accent/70 via-accent-2/40 to-transparent"
+            className="absolute left-[9px] top-2 bottom-2 w-0.5 bg-line/30"
           />
           {events?.map((event, i) => (
             <motion.div
@@ -116,10 +116,10 @@ const Timeline = () => {
             >
               {/* star node */}
               <span className="absolute -left-8 top-2 flex items-center justify-center w-5 h-5">
-                <span className="absolute w-5 h-5 rounded-full bg-accent/20 animate-twinkle" />
-                <span className="w-2.5 h-2.5 rounded-full bg-gradient-to-br from-accent to-accent-2 shadow-glow-accent" />
+                <span className="absolute w-5 h-5 rounded-full bg-accent/25 animate-twinkle" />
+                <span className="w-3 h-3 rounded-full bg-accent border-2 border-line" />
               </span>
-              <div className="card-cosmic p-5">
+              <div className="card-cosmic p-5 transition-shadow duration-200 hover:shadow-lift">
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <p className="text-xs text-content-faint">
@@ -131,14 +131,14 @@ const Timeline = () => {
                     <button
                       onClick={() => openEdit(event)}
                       aria-label="Edit milestone"
-                      className="p-2 rounded-full hover:bg-accent/15"
+                      className="icon-btn"
                     >
                       <Pencil className="w-4 h-4" />
                     </button>
                     <button
                       onClick={() => setDeleteId(event._id)}
                       aria-label="Delete milestone"
-                      className="p-2 rounded-full hover:bg-red-400/10 text-red-400"
+                      className="icon-btn-danger"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>

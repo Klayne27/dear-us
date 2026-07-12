@@ -26,13 +26,13 @@ const NavIcon = ({ path, icon: Icon, onClick }) => (
         {isActive && (
           <motion.div
             layoutId="activeNavBackground"
-            className="absolute inset-0 rounded-xl bg-accent/10 dark:bg-accent/20"
+            className="absolute inset-0 rounded-xl bg-accent-2/60 border border-line/70"
             transition={{ type: "spring", stiffness: 400, damping: 25 }}
           />
         )}
         <Icon
           className={`w-6 h-6 relative z-10 transition-colors duration-300 ${
-            isActive ? "text-accent" : "text-content-muted group-hover:text-content"
+            isActive ? "text-content" : "text-content-muted group-hover:text-content"
           }`}
         />
       </div>
@@ -62,7 +62,7 @@ const QuickActionButton = ({ item, index, onNavigate, total }) => {
         to={item.path}
         onClick={onNavigate}
         aria-label={item.label}
-        className="relative flex items-center justify-center w-12 h-12 transition-shadow bg-white border border-gray-100 rounded-full shadow-lg dark:bg-surface-2 dark:border-gray-700 hover:shadow-xl hover:scale-105 active:scale-95"
+        className="relative flex items-center justify-center w-12 h-12 bg-surface-2 border-2 border-line rounded-full shadow-soft transition-all duration-200 ease-out-soft hover:shadow-lift hover:scale-105 active:scale-95"
       >
         {({ isActive }) => (
           <item.icon
@@ -104,7 +104,7 @@ const BottomNav = () => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="absolute bottom-0 inset-x-0 h-[100vh] bg-background/20 backdrop-blur-[2px] pointer-events-none"
+              className="absolute bottom-0 inset-x-0 h-[100vh] bg-surface/30 backdrop-blur-[2px] pointer-events-none"
             />
 
             <motion.div className="absolute flex items-end justify-center gap-5 px-6 pointer-events-none inset-x-0 bottom-[5.5rem]">
@@ -123,7 +123,7 @@ const BottomNav = () => {
       </AnimatePresence>
 
       <div className="relative max-w-md mx-auto px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] ">
-        <nav className="relative filter drop-shadow-xl glass-nav-cutout">
+        <nav className="relative filter drop-shadow-[3px_3px_0_rgb(var(--shadow-ink))] glass-nav-cutout">
           <ul className="flex items-center justify-between px-6 py-2 ">
             {leftItems.map((item) => (
               <li key={item.path} className="flex-1 h-12">
@@ -153,10 +153,10 @@ const BottomNav = () => {
             aria-label={quickOpen ? "Close quick actions" : "Open quick actions"}
             aria-expanded={quickOpen}
             whileTap={{ scale: 0.9 }}
-            className={`flex items-center justify-center size-14 rounded-full transition-all duration-300 ${
+            className={`flex items-center justify-center size-14 rounded-full border-2 border-line transition-all duration-300 ease-out-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface ${
               quickOpen
-                ? "bg-surface-2 text-content-muted border border-gray-200 dark:border-gray-700"
-                : "bg-gradient-to-br from-accent to-accent-2 text-white shadow-[0_8px_16px_rgba(var(--accent-color),0.4)]"
+                ? "bg-surface-2 text-content-muted shadow-soft"
+                : "bg-accent text-ink "
             }`}
           >
             <motion.span

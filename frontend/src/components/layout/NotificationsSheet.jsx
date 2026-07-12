@@ -8,14 +8,18 @@ import { useNotifications, useMarkAllNotificationsRead } from '../../hooks/useNo
 import { useOverlay } from '../../hooks/useOverlay.js';
 import Loader from '../common/Loader.jsx';
 
+const TINT_PINK = 'bg-pastel-pink text-ink border-2 border-line/70 dark:text-ink';
+const TINT_BLUE = 'bg-pastel-blue text-ink border-2 border-line/70 dark:text-ink';
+const TINT_MINT = 'bg-mint text-ink border-2 border-line/70 dark:text-ink';
+
 const TYPE_META = {
-  timeline: { icon: GitCommit, verb: 'added a milestone to the timeline', path: '/timeline', tint: 'bg-pastel-blue-dark/20 text-pastel-blue-dark' },
-  memory: { icon: Image, verb: 'added a memory', path: '/memories', tint: 'bg-accent/15 text-accent' },
-  polaroid: { icon: LayoutGrid, verb: 'pinned a polaroid', path: '/booth', tint: 'bg-lavender-dark/25 text-lavender-dark' },
-  strip: { icon: LayoutGrid, verb: 'saved a photo-booth strip', path: '/booth', tint: 'bg-lavender-dark/25 text-lavender-dark' },
-  letter: { icon: Mail, verb: 'sent you a letter', path: '/letters', tint: 'bg-accent/15 text-accent' },
-  voiceNote: { icon: Mic, verb: 'left a voice note', path: '/voice-notes', tint: 'bg-pastel-blue-dark/20 text-pastel-blue-dark' },
-  event: { icon: CalendarDays, verb: 'added a plan to the calendar', path: '/calendar', tint: 'bg-lavender-dark/25 text-lavender-dark' },
+  timeline: { icon: GitCommit, verb: 'added a milestone to the timeline', path: '/timeline', tint: TINT_BLUE },
+  memory: { icon: Image, verb: 'added a memory', path: '/memories', tint: TINT_PINK },
+  polaroid: { icon: LayoutGrid, verb: 'pinned a polaroid', path: '/booth', tint: TINT_MINT },
+  strip: { icon: LayoutGrid, verb: 'saved a photo-booth strip', path: '/booth', tint: TINT_MINT },
+  letter: { icon: Mail, verb: 'sent you a letter', path: '/letters', tint: TINT_PINK },
+  voiceNote: { icon: Mic, verb: 'left a voice note', path: '/voice-notes', tint: TINT_BLUE },
+  event: { icon: CalendarDays, verb: 'added a plan to the calendar', path: '/calendar', tint: TINT_MINT },
 };
 
 // Mounted fresh each time the sheet opens: remembers which items were unread
@@ -60,7 +64,7 @@ const SheetContent = ({ onClose }) => {
             key={n._id}
             type="button"
             onClick={() => open(n)}
-            className={`w-full flex items-start gap-3 p-3 rounded-2xl text-left transition-colors hover:bg-accent/10 ${
+            className={`w-full flex items-start gap-3 p-3 rounded-2xl text-left transition-all duration-200 ease-out-soft hover:bg-accent/10 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70 ${
               isNew ? 'bg-accent/10' : ''
             }`}
           >
@@ -72,7 +76,7 @@ const SheetContent = ({ onClose }) => {
                 <span className="font-semibold">{n.actor?.name || 'Someone'}</span> {meta.verb}
               </span>
               {n.title && <span className="block text-xs text-content-muted truncate">"{n.title}"</span>}
-              <span className="block text-[10px] text-content-faint mt-0.5">
+              <span className="block text-[11px] text-content-faint mt-0.5">
                 {formatDistanceToNow(new Date(n.createdAt), { addSuffix: true })}
               </span>
             </span>

@@ -46,7 +46,7 @@ const SongRow = ({ song, isActive, isPlaying, onPlay, onDelete, onDragEnd }) => 
       onDragEnd={onDragEnd}
       whileDrag={{ scale: 1.03, zIndex: 10, boxShadow: "0 12px 30px rgba(0,0,0,0.18)" }}
       className={`card-cosmic p-2.5 pr-3 flex items-center gap-3 select-none ${
-        isActive ? "ring-2 ring-accent/60" : ""
+        isActive ? "!border-accent" : ""
       }`}
     >
       <span
@@ -115,7 +115,7 @@ const SongRow = ({ song, isActive, isPlaying, onPlay, onDelete, onDragEnd }) => 
           target="_blank"
           rel="noreferrer"
           aria-label="Open on Spotify"
-          className="p-1.5 rounded-full hover:bg-accent/15 text-content-faint shrink-0"
+          className="icon-btn p-1.5 text-content-faint shrink-0"
         >
           <ExternalLink className="w-4 h-4" />
         </a>
@@ -124,7 +124,7 @@ const SongRow = ({ song, isActive, isPlaying, onPlay, onDelete, onDragEnd }) => 
       <button
         onClick={() => onDelete(song._id)}
         aria-label={`Remove ${song.title}`}
-        className="p-1.5 rounded-full hover:bg-red-400/10 text-content-faint hover:text-red-400 shrink-0"
+        className="icon-btn-danger p-1.5 shrink-0"
       >
         <Trash2 className="w-4 h-4" />
       </button>
@@ -264,7 +264,7 @@ const Songs = () => {
                   onClick={() => jump(-1)}
                   disabled={playable.length < 2}
                   aria-label="Previous song"
-                  className="p-2 rounded-full hover:bg-accent/15 disabled:opacity-40 disabled:pointer-events-none"
+                  className="icon-btn"
                 >
                   <SkipBack className="w-5 h-5" />
                 </button>
@@ -272,19 +272,19 @@ const Songs = () => {
                   whileTap={{ scale: 0.9 }}
                   onClick={() => setIsPlaying((v) => !v)}
                   aria-label={isPlaying ? "Pause" : "Play"}
-                  className="w-12 h-12 rounded-full bg-gradient-to-br from-accent to-accent-2 text-white grid place-items-center shadow-glow-accent shrink-0"
+                  className="w-12 h-12 rounded-full bg-accent text-ink border-2 border-line grid place-items-center shadow-soft shrink-0 transition-shadow duration-200 hover:shadow-lift"
                 >
                   {isPlaying ? (
                     <Pause className="w-5 h-5" />
                   ) : (
-                    <Play className="w-5 h-5 fill-white ml-0.5" />
+                    <Play className="w-5 h-5 fill-ink ml-0.5" />
                   )}
                 </motion.button>
                 <button
                   onClick={() => jump(1)}
                   disabled={playable.length < 2}
                   aria-label="Next song"
-                  className="p-2 rounded-full hover:bg-accent/15 disabled:opacity-40 disabled:pointer-events-none"
+                  className="icon-btn"
                 >
                   <SkipForward className="w-5 h-5" />
                 </button>

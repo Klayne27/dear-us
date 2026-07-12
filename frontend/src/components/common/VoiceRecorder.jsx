@@ -179,10 +179,10 @@ const VoiceRecorder = ({ onUploaded }) => {
   const isLive = status === 'recording' || status === 'paused';
 
   return (
-    <div className="rounded-2xl border-2 border-dashed border-accent/50 p-5 flex flex-col items-center gap-4">
+    <div className="rounded-2xl border-2 border-dashed border-line/60 bg-surface-2/60 p-5 flex flex-col items-center gap-4">
       {status === 'error' && (
         <div className="flex flex-col items-center gap-2 text-center">
-          <MicOff className="w-8 h-8 text-red-400" />
+          <MicOff className="w-8 h-8 text-danger" />
           <p className="text-sm text-content-muted">{errorMsg}</p>
           <button type="button" className="btn-secondary !px-4 !py-1.5 text-sm" onClick={() => setStatus('idle')}>
             Try again
@@ -197,8 +197,8 @@ const VoiceRecorder = ({ onUploaded }) => {
           onClick={startRecording}
           className="flex flex-col items-center gap-2 group"
         >
-          <span className="w-16 h-16 rounded-full bg-gradient-to-br from-accent to-accent-2 flex items-center justify-center shadow-glow-accent group-hover:scale-105 transition-transform">
-            <Mic className="w-7 h-7 text-white" />
+          <span className="w-16 h-16 rounded-full bg-accent border-2 border-line flex items-center justify-center shadow-soft animate-pulse-glow group-hover:scale-105 transition-transform duration-200 ease-out-soft">
+            <Mic className="w-7 h-7 text-ink" />
           </span>
           <span className="text-sm text-content-muted">Tap to record</span>
         </motion.button>
@@ -210,7 +210,7 @@ const VoiceRecorder = ({ onUploaded }) => {
             {levels.map((h, i) => (
               <span
                 key={i}
-                className="w-1.5 rounded-full bg-gradient-to-t from-accent to-accent-2 transition-[height] duration-150"
+                className="w-1.5 rounded-full bg-accent transition-[height] duration-150"
                 style={{ height: `${status === 'paused' ? 4 : h}px` }}
               />
             ))}
@@ -225,7 +225,7 @@ const VoiceRecorder = ({ onUploaded }) => {
                 type="button"
                 onClick={status === 'paused' ? resumeRecording : pauseRecording}
                 aria-label={status === 'paused' ? 'Resume recording' : 'Pause recording'}
-                className="p-3 rounded-full bg-accent/15 text-accent hover:bg-accent/25 transition"
+                className="p-3 rounded-full bg-accent/15 text-accent hover:bg-accent/25 active:scale-90 transition-all duration-200 ease-out-soft"
               >
                 {status === 'paused' ? <Play className="w-5 h-5" /> : <Pause className="w-5 h-5" />}
               </button>
@@ -234,7 +234,7 @@ const VoiceRecorder = ({ onUploaded }) => {
               type="button"
               onClick={stopRecording}
               aria-label="Stop recording"
-              className="p-4 rounded-full bg-red-400 text-white shadow-soft hover:bg-red-500 transition"
+              className="p-4 rounded-full bg-danger text-ink border-2 border-line shadow-soft hover:shadow-lift active:scale-90 transition-all duration-200 ease-out-soft"
             >
               <Square className="w-5 h-5" />
             </button>

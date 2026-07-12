@@ -10,12 +10,13 @@ const EmptyState = ({ icon: Icon, title, subtitle, action }) => (
       <motion.div
         animate={{ y: [0, -8, 0] }}
         transition={{ repeat: Infinity, duration: 3, ease: 'easeInOut' }}
-        className="w-16 h-16 rounded-full bg-gradient-dreamy flex items-center justify-center shadow-soft"
+        className="relative w-16 h-16 rounded-full bg-accent border-2 border-line shadow-soft flex items-center justify-center"
       >
-        <Icon className="w-8 h-8 text-white" />
+        <Icon className="w-8 h-8 text-ink" />
+        <span aria-hidden className="absolute -top-1 -right-1 text-content text-sm animate-twinkle">✦</span>
       </motion.div>
     )}
-    <h3 className="font-display text-xl">{title}</h3>
+    <h3 className="font-display text-xl mt-1">{title}</h3>
     {subtitle && <p className="text-sm text-content-muted max-w-sm">{subtitle}</p>}
     {action}
   </motion.div>

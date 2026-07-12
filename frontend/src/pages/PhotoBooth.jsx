@@ -43,7 +43,7 @@ const StripCard = ({ strip, onDelete, onToggleFavorite, onView }) => (
       className="block w-full overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-accent"
       aria-label="View strip"
     >
-      <img src={imgCard(strip.imageUrl, 600)} alt="Photo strip" loading="lazy" className="w-full object-cover hover:scale-[1.02] transition-transform" />
+      <img src={imgCard(strip.imageUrl, 600)} alt="Photo strip" loading="lazy" className="w-full object-cover hover:scale-[1.02] transition-transform duration-300 ease-out-soft" />
     </button>
     <div className="mt-2.5 flex flex-col items-center justify-between gap-2">
       <div className="min-w-0">
@@ -59,10 +59,10 @@ const StripCard = ({ strip, onDelete, onToggleFavorite, onView }) => (
         {/* <button onClick={() => onToggleFavorite(strip._id)} aria-label="Favorite" className="p-1.5 rounded-full hover:bg-accent/15">
           <Heart className={`w-4 h-4 ${strip.isFavorite ? 'fill-accent text-accent' : 'text-content-faint'}`} />
         </button> */}
-        <button onClick={() => downloadStrip(strip)} aria-label="Download" className="p-1.5 rounded-full hover:bg-accent/15 text-content-faint">
+        <button onClick={() => downloadStrip(strip)} aria-label="Download" className="icon-btn p-1.5 text-content-faint">
           <Download className="w-4 h-4" />
         </button>
-        <button onClick={() => onDelete(strip._id)} aria-label="Delete" className="p-1.5 rounded-full hover:bg-red-400/10 text-content-faint hover:text-red-400">
+        <button onClick={() => onDelete(strip._id)} aria-label="Delete" className="icon-btn-danger p-1.5">
           <Trash2 className="w-4 h-4" />
         </button>
       </div>
@@ -120,9 +120,9 @@ const PhotoBooth = () => {
         <motion.button
           whileTap={{ scale: 0.97 }}
           onClick={() => setView("camera")}
-          className="card-cosmic p-5 flex flex-col items-center gap-2 text-center hover:-translate-y-0.5 transition-transform"
+          className="card-cosmic p-5 flex flex-col items-center gap-2 text-center transition-all duration-200 ease-out-soft hover:-translate-y-1 hover:shadow-lift"
         >
-          <span className="w-12 h-12 rounded-full bg-gradient-to-br from-accent to-accent-2 grid place-items-center text-white shadow-glow-accent">
+          <span className="w-12 h-12 rounded-full bg-accent border-2 border-line grid place-items-center text-ink">
             <Camera className="w-6 h-6" />
           </span>
           <span className="font-display">Start Booth</span>
@@ -131,9 +131,9 @@ const PhotoBooth = () => {
         <motion.button
           whileTap={{ scale: 0.97 }}
           onClick={createSharedBooth}
-          className="card-cosmic p-5 flex flex-col items-center gap-2 text-center hover:-translate-y-0.5 transition-transform"
+          className="card-cosmic p-5 flex flex-col items-center gap-2 text-center transition-all duration-200 ease-out-soft hover:-translate-y-1 hover:shadow-lift"
         >
-          <span className="w-12 h-12 rounded-full bg-gradient-to-br from-pastel-blue-dark to-accent-2 grid place-items-center text-white shadow-glow-accent">
+          <span className="w-12 h-12 rounded-full bg-pastel-blue border-2 border-line grid place-items-center text-ink">
             <Users className="w-6 h-6" />
           </span>
           <span className="font-display">Shared Booth</span>

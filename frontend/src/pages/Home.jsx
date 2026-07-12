@@ -31,12 +31,12 @@ const StatCard = ({ icon: Icon, label, value, delay }) => (
   <motion.div
     initial={{ opacity: 0, y: 20 }}
     animate={{ opacity: 1, y: 0 }}
-    transition={{ delay }}
+    transition={{ delay, type: "spring", stiffness: 260, damping: 26 }}
     whileHover={{ y: -4 }}
-    className="card-cosmic p-5 flex items-center gap-4"
+    className="card-cosmic p-5 flex items-center gap-4 transition-shadow duration-200 hover:shadow-lift"
   >
-    <div className="w-11 h-11 rounded-full bg-gradient-to-br from-accent to-accent-2 flex items-center justify-center shrink-0 shadow-glow-accent">
-      <Icon className="w-5 h-5 text-white" />
+    <div className="w-11 h-11 rounded-full bg-accent border-2 border-line flex items-center justify-center shrink-0">
+      <Icon className="w-5 h-5 text-ink" />
     </div>
     <div>
       <p className="text-2xl font-display">{value ?? "—"}</p>
@@ -105,11 +105,11 @@ const Home = () => {
 
   return (
     <div className="page-container">
-      <div className="relative rounded-3xl overflow-hidden bg-gradient-dreamy dark:bg-none dark:bg-surface-2/80 dark:border dark:border-line/10 p-6 mb-6 shadow-glow text-white dark:text-content">
+      <div className="relative rounded-3xl overflow-hidden bg-gradient-dreamy dark:bg-none dark:bg-surface-2 border-2 border-line shadow-glow p-6 mb-6 text-ink dark:text-content">
         {stars.map((star, i) => (
           <motion.span
             key={i}
-            className="absolute text-white/70 dark:text-star/60 text-xs inline-block"
+            className="absolute text-ink/30 dark:text-star/60 text-xs inline-block"
             style={{
               left: star.left,
               top: star.top,
@@ -156,11 +156,11 @@ const Home = () => {
         key={quote.text}
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative rounded-3xl card-cosmic border border-accent/15 p-6 mb-6 overflow-hidden"
+        className="relative rounded-3xl card-cosmic p-6 mb-6 overflow-hidden"
       >
         <Quote className="absolute -top-0 right-5 w-7 h-7 text-accent/25 fill-accent/25" />
         <div className="relative pl-1">
-          <p className="text-[11px] font-semibold tracking-wider uppercase text-accent mb-2">
+          <p className="text-[11px] font-bold tracking-[0.14em] uppercase text-accent mb-2">
             Today, for the two of you
           </p>
           <p className="font-display italic text-lg text-content leading-snug">

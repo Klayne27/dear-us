@@ -36,7 +36,7 @@ import { useOverlay } from "../hooks/useOverlay.js";
 import { EVENT_ICONS, iconTint, prettyTime } from "../components/calendar/eventMeta.js";
 
 const SectionLabel = ({ children }) => (
-  <p className="text-[10px] font-bold uppercase tracking-widest text-content-faint mb-2 px-1">
+  <p className="section-label mb-2 px-1">
     {children}
   </p>
 );
@@ -54,10 +54,10 @@ const EventCard = ({ event, onDelete, currentUserId }) => {
       layout
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="card-cosmic p-3.5 flex items-center gap-3"
+      className="card-cosmic p-3.5 flex items-center gap-3 transition-shadow duration-200 hover:shadow-lift"
     >
       <div className="text-center w-10 shrink-0">
-        <p className="text-[10px] font-bold uppercase text-accent leading-none">
+        <p className="text-[11px] font-bold uppercase text-accent leading-none">
           {format(date, "MMM")}
         </p>
         <p className="font-display text-2xl leading-tight">{format(date, "d")}</p>
@@ -83,7 +83,7 @@ const EventCard = ({ event, onDelete, currentUserId }) => {
         <button
           onClick={() => onDelete(event._id)}
           aria-label={`Delete ${event.title}`}
-          className="p-2 rounded-full hover:bg-red-400/10 text-content-faint hover:text-red-400 shrink-0"
+          className="icon-btn-danger shrink-0"
         >
           <Trash2 className="w-4 h-4" />
         </button>
@@ -181,14 +181,14 @@ const CalendarView = ({ events, onDelete, currentUserId, selected, onSelect }) =
             <button
               onClick={() => setMonth((m) => addMonths(m, -1))}
               aria-label="Previous month"
-              className="p-1.5 rounded-full hover:bg-accent/15"
+              className="icon-btn p-1.5"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
             <button
               onClick={() => setMonth((m) => addMonths(m, 1))}
               aria-label="Next month"
-              className="p-1.5 rounded-full hover:bg-accent/15"
+              className="icon-btn p-1.5"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -199,7 +199,7 @@ const CalendarView = ({ events, onDelete, currentUserId, selected, onSelect }) =
           {WEEKDAYS.map((d, i) => (
             <span
               key={i}
-              className="text-center text-[10px] font-bold text-content-faint py-1"
+              className="text-center text-[11px] font-bold text-content-faint py-1"
             >
               {d}
             </span>
@@ -218,21 +218,21 @@ const CalendarView = ({ events, onDelete, currentUserId, selected, onSelect }) =
                   onSelect(day);
                   if (!inMonth) setMonth(startOfMonth(day));
                 }}
-                className={`relative h-10 rounded-xl text-sm transition-colors ${
+                className={`relative h-10 rounded-lg text-sm transition-all duration-150 active:scale-90 ${
                   isSelected
-                    ? "bg-gradient-to-br from-accent to-accent-2 text-white font-semibold shadow-glow-accent"
+                    ? "bg-accent text-ink font-bold border-2 border-line"
                     : isToday(day)
-                      ? "text-accent font-semibold hover:bg-accent/10"
+                      ? "text-content font-bold border-2 border-dashed border-line/60 hover:bg-accent/15"
                       : inMonth
-                        ? "hover:bg-accent/10"
-                        : "text-content-faint/50 hover:bg-accent/5"
+                        ? "hover:bg-accent/15"
+                        : "text-content-faint/50 hover:bg-accent/10"
                 }`}
               >
                 {format(day, "d")}
                 {hasEvents && (
                   <span
-                    className={`absolute bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full ${
-                      isSelected ? "bg-white" : "bg-accent"
+                    className={`absolute bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full ${
+                      isSelected ? "bg-ink" : "bg-accent border border-line/50"
                     }`}
                   />
                 )}
@@ -337,11 +337,7 @@ const EventFormSheet = ({ isOpen, onClose, initialDate }) => {
             />
             <div className="flex items-center justify-between mb-4">
               <h2 className="font-display text-xl">New event</h2>
-              <button
-                onClick={onClose}
-                aria-label="Close"
-                className="p-2 rounded-full hover:bg-accent/15"
-              >
+              <button onClick={onClose} aria-label="Close" className="icon-btn">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -374,10 +370,10 @@ const EventFormSheet = ({ isOpen, onClose, initialDate }) => {
                     onClick={() => setForm((f) => ({ ...f, icon: key }))}
                     aria-label={`Icon: ${key}`}
                     aria-pressed={form.icon === key}
-                    className={`w-10 h-10 rounded-xl grid place-items-center transition ${iconTint(key)} ${
+                    className={`w-10 h-10 rounded-xl grid place-items-center transition-all duration-200 ease-out-soft active:scale-90 ${iconTint(key)} ${
                       form.icon === key
-                        ? "ring-2 ring-accent scale-105"
-                        : "opacity-80 hover:opacity-100"
+                        ? "ring-2 ring-accent scale-105 shadow-glow-accent"
+                        : "opacity-80 hover:opacity-100 hover:scale-105"
                     }`}
                   >
                     <Icon className="w-5 h-5" />
@@ -450,7 +446,7 @@ const Calendar = () => {
     <div className="page-container">
       {/* <PageHeader title="Calendar" subtitle="Plans, together" /> */}
 
-      <div className="relative flex rounded-full bg-surface/70 dark:bg-white/5 border border-line/40 dark:border-white/10 p-1 mb-6">
+      <div className="seg mb-6">
         {[
           { key: "list", label: "List" },
           { key: "calendar", label: "Calendar" },
@@ -459,14 +455,12 @@ const Calendar = () => {
             key={key}
             type="button"
             onClick={() => setTab(key)}
-            className={`relative flex-1 px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-              tab === key ? "text-white" : "text-content-muted"
-            }`}
+            className={`seg-btn ${tab === key ? "seg-btn-active" : ""}`}
           >
             {tab === key && (
               <motion.span
                 layoutId="calendar-tab-thumb"
-                className="absolute inset-0 rounded-full bg-gradient-to-r from-accent to-accent-2 shadow-soft"
+                className="seg-thumb"
                 transition={{ type: "spring", stiffness: 400, damping: 32 }}
               />
             )}

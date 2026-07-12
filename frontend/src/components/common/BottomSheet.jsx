@@ -44,7 +44,7 @@ const BottomSheet = ({ isOpen, onClose, title, children, ariaLabel }) => {
               ) : (
                 <span />
               )}
-              <button onClick={onClose} aria-label="Close" className="p-2 rounded-full hover:bg-accent/15">
+              <button onClick={onClose} aria-label="Close" className="icon-btn">
                 <X className="w-5 h-5" />
               </button>
             </div>

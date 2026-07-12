@@ -107,7 +107,7 @@ const Select = ({ value, onChange, options = [], placeholder = 'Select...', clas
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: -6 }}
             transition={{ duration: 0.15, ease: 'easeOut' }}
-            className="card-cosmic absolute z-30 mt-2 w-full origin-top max-h-56 overflow-y-auto p-1.5"
+            className="card-cosmic shadow-lift absolute z-30 mt-2 w-full origin-top max-h-56 overflow-y-auto p-1.5"
           >
             {options.map((option, i) => (
               <li
@@ -117,8 +117,8 @@ const Select = ({ value, onChange, options = [], placeholder = 'Select...', clas
                 onMouseEnter={() => setHighlighted(i)}
                 onClick={() => pick(option)}
                 className={cn(
-                  'flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-sm cursor-pointer transition-colors',
-                  i === highlighted && 'bg-accent/15',
+                  'flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-sm cursor-pointer transition-colors duration-150',
+                  i === highlighted && 'bg-accent/15 text-accent',
                   option.value === value && 'font-semibold'
                 )}
               >

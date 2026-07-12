@@ -48,9 +48,11 @@ const FileUploader = ({ accept = 'image/*,video/*,audio/*', onUploaded, label = 
           type="button"
           whileTap={{ scale: 0.97 }}
           onClick={pick}
-          className="w-full flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-accent/50 py-8 hover:bg-accent/10 transition"
+          className="w-full flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-line/60 bg-surface-2/60 py-8
+            transition-all duration-200 ease-out-soft hover:border-line hover:bg-accent-2/30
+            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
-          <UploadCloud className="w-8 h-8 text-accent" />
+          <UploadCloud className="w-8 h-8 text-content" />
           <span className="text-sm">{label}</span>
         </motion.button>
       </div>
@@ -58,14 +60,14 @@ const FileUploader = ({ accept = 'image/*,video/*,audio/*', onUploaded, label = 
   }
 
   return (
-    <div className="rounded-2xl border-2 border-dashed border-accent/50 p-3">
+    <div className="rounded-2xl border-2 border-dashed border-line/60 bg-surface-2/60 p-3">
       <input ref={inputRef} type="file" accept={accept} className="hidden" onChange={handleChange} />
       <div className="flex items-center gap-3">
         <div className="w-16 h-16 rounded-xl overflow-hidden bg-accent/10 grid place-items-center shrink-0">
           {isImage && previewUrl ? (
             <img src={previewUrl} alt="" className="w-full h-full object-cover" />
           ) : (
-            <CheckCircle2 className={`w-7 h-7 ${uploaded ? 'text-green-500' : 'text-accent'}`} />
+            <CheckCircle2 className={`w-7 h-7 ${uploaded ? 'text-success' : 'text-accent'}`} />
           )}
         </div>
         <div className="min-w-0 flex-1">
@@ -80,7 +82,7 @@ const FileUploader = ({ accept = 'image/*,video/*,audio/*', onUploaded, label = 
         <button
           type="button"
           onClick={pick}
-          className="text-xs text-content-muted underline underline-offset-2 mt-2"
+          className="text-xs text-content-muted underline underline-offset-2 mt-2 hover:text-content transition-colors"
         >
           Change
         </button>

@@ -34,10 +34,6 @@ import DatePicker from "../components/common/DatePicker.jsx";
 import { useFormValidation, required } from "../hooks/useFormValidation.js";
 import { imgAvatar } from "../utils/cloudinary.js";
 
-// Curated to stay on-theme AND keep white button text readable.
-const ACCENTS = ["#e8a1bd", "#a1c2e8", "#c9b6e4", "#d67d9b", "#84a9d9"];
-const DEFAULT_ACCENT = "#e8a1bd";
-
 const SectionCard = ({ icon: Icon, title, children }) => (
   <div className="card-cosmic p-6">
     <h3 className="font-display text-lg mb-5 flex items-center gap-2.5">
@@ -52,7 +48,7 @@ const SectionCard = ({ icon: Icon, title, children }) => (
 
 const UserBubble = ({ u }) => (
   <div className="flex flex-col items-center gap-2">
-    <div className="w-16 h-16 rounded-full overflow-hidden bg-gradient-dreamy flex items-center justify-center text-white text-xl font-semibold ring-2 ring-accent/40 ring-offset-2 ring-offset-surface-2">
+    <div className="w-16 h-16 rounded-full overflow-hidden bg-gradient-dreamy flex items-center justify-center text-ink text-xl font-bold border-2 border-line shadow-soft">
       {u.avatar ? (
         <img src={imgAvatar(u.avatar, 128)} alt={u.name} className="w-full h-full object-cover" />
       ) : (
@@ -68,8 +64,7 @@ const UserBubble = ({ u }) => (
 
 const Settings = () => {
   const user = useAuthStore((s) => s.user);
-  const updateUser = useAuthStore((s) => s.updateUser);
-  const { theme, setTheme, accentColor, setAccentColor } = useThemeStore();
+  const { theme, setTheme } = useThemeStore();
   const { data: users } = useUsers();
   const updateProfile = useUpdateProfile();
   const logout = useLogout();
@@ -119,15 +114,6 @@ const Settings = () => {
     }
   };
 
-  const handleAccent = (color) => {
-    setAccentColor(color);
-    // persist quietly to the profile so the accent follows the user across devices
-    userService
-      .updateMe({ accentColor: color })
-      .then((updated) => updateUser?.(updated))
-      .catch(() => {});
-  };
-
   const handleAvatarClick = () => {
     avatarInputRef.current?.click();
   };
@@ -157,7 +143,7 @@ const Settings = () => {
                 aria-label="Change profile picture"
                 className="relative shrink-0 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface-2"
               >
-                <div className="w-16 h-16 rounded-full overflow-hidden bg-gradient-dreamy flex items-center justify-center text-white text-xl font-semibold ring-2 ring-accent/40 ring-offset-2 ring-offset-surface-2">
+                <div className="w-16 h-16 rounded-full overflow-hidden bg-gradient-dreamy flex items-center justify-center text-ink text-xl font-bold border-2 border-line shadow-soft">
                   {avatarSrc ? (
                     <img
                       src={imgAvatar(avatarSrc, 128)}
@@ -168,8 +154,8 @@ const Settings = () => {
                     name?.[0]
                   )}
                 </div>
-                <span className="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-gradient-to-r from-accent to-accent-2 shadow-soft ring-2 ring-surface-2 flex items-center justify-center">
-                  <Camera className="w-3 h-3 text-white" />
+                <span className="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-accent border-2 border-line flex items-center justify-center">
+                  <Camera className="w-3 h-3 text-ink" />
                 </span>
                 <input
                   ref={avatarInputRef}
@@ -215,10 +201,10 @@ const Settings = () => {
         </SectionCard>
 
         <SectionCard icon={Palette} title="Appearance">
-          <div className="space-y-6">
+          <div>
             <div>
               <p className="text-sm mb-2 text-content-muted">Theme</p>
-              <div className="relative flex rounded-full bg-surface/70 dark:bg-white/5 border border-line/40 dark:border-white/10 p-1 max-w-xs">
+              <div className="seg max-w-xs">
                 {[
                   { key: "light", label: "Daydream", icon: Sun },
                   { key: "dark", label: "Night sky", icon: Moon },
@@ -227,14 +213,12 @@ const Settings = () => {
                     key={key}
                     type="button"
                     onClick={() => setTheme(key)}
-                    className={`relative flex-1 flex items-center justify-center px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                      theme === key ? "text-white" : "text-content-muted"
-                    }`}
+                    className={`seg-btn ${theme === key ? "seg-btn-active" : ""}`}
                   >
                     {theme === key && (
                       <motion.span
                         layoutId="theme-thumb"
-                        className="absolute inset-0 rounded-full bg-gradient-to-r from-accent to-accent-2 shadow-soft"
+                        className="seg-thumb"
                         transition={{ type: "spring", stiffness: 400, damping: 32 }}
                       />
                     )}
@@ -246,35 +230,6 @@ const Settings = () => {
               </div>
             </div>
 
-            <div>
-              <p className="text-sm mb-2 text-content-muted">Accent color</p>
-              <div className="flex items-center gap-3 flex-wrap">
-                {ACCENTS.map((color) => (
-                  <motion.button
-                    key={color}
-                    type="button"
-                    whileTap={{ scale: 0.9 }}
-                    onClick={() => handleAccent(color)}
-                    style={{ backgroundColor: color }}
-                    aria-label={`Accent ${color}`}
-                    className={`w-9 h-9 rounded-full shadow-soft transition ${
-                      accentColor === color
-                        ? "ring-2 ring-offset-2 ring-content/50 ring-offset-surface-2 scale-110"
-                        : ""
-                    }`}
-                  />
-                ))}
-                {accentColor !== DEFAULT_ACCENT && (
-                  <button
-                    type="button"
-                    onClick={() => handleAccent(DEFAULT_ACCENT)}
-                    className="text-xs text-content-muted underline underline-offset-2 hover:text-content transition"
-                  >
-                    Reset
-                  </button>
-                )}
-              </div>
-            </div>
           </div>
         </SectionCard>
 
@@ -283,7 +238,7 @@ const Settings = () => {
             <div className="flex items-center justify-center py-2">
               <UserBubble u={pair[0]} />
               <div className="relative flex-1 max-w-[10rem] mx-4 self-start mt-8">
-                <div className="h-px bg-gradient-to-r from-accent via-accent-2 to-accent" />
+                <div className="h-0.5 rounded-full bg-line/40" />
                 <Heart className="absolute left-16 -top-[9px] -translate-x-1/2 -translate-y-1/2 size-8 text-accent fill-accent animate-float" />
                 {/* <Sparkles className="absolute left-1/4 -top-3 w-3 h-3 text-accent-2 animate-twinkle" /> */}
               </div>
@@ -293,7 +248,7 @@ const Settings = () => {
             <div className="grid gap-4">
               {users?.map((u) => (
                 <div key={u._id} className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-full overflow-hidden bg-gradient-dreamy flex items-center justify-center text-white font-semibold">
+                  <div className="w-11 h-11 rounded-full overflow-hidden bg-gradient-dreamy flex items-center justify-center text-ink font-bold border-2 border-line">
                     {u.avatar ? (
                       <img
                         src={imgAvatar(u.avatar, 96)}
@@ -321,7 +276,7 @@ const Settings = () => {
               <p className="text-sm font-medium mb-1">Install app</p>
               {installed ? (
                 <p className="text-xs text-content-muted flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-green-500" /> Installed on this device
+                  <CheckCircle2 className="w-4 h-4 text-success" /> Installed on this device
                 </p>
               ) : iosNeedsInstall ? (
                 <p className="text-xs text-content-muted flex flex-wrap items-center gap-1">
@@ -371,7 +326,7 @@ const Settings = () => {
                 )}
               </div>
               {push.permission === 'denied' && (
-                <p className="text-[11px] text-red-400 mt-2">
+                <p className="text-[11px] text-danger mt-2">
                   Notifications are blocked — re-enable them in your browser/site settings.
                 </p>
               )}
@@ -389,7 +344,9 @@ const Settings = () => {
 
         <button
           onClick={() => logout.mutate()}
-          className="w-full flex items-center justify-center gap-2 rounded-full py-3 text-sm font-semibold text-red-400 border border-red-400/30 hover:bg-red-400/10 transition"
+          className="w-full flex items-center justify-center gap-2 rounded-full py-3 text-sm font-semibold text-danger border border-danger/30
+            transition-all duration-200 ease-out-soft hover:bg-danger/10 hover:border-danger/50 active:scale-[0.98]
+            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger/70"
         >
           <LogOut className="w-4 h-4" /> Sign out
         </button>

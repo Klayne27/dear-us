@@ -3,13 +3,9 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { useOverlay } from '../../hooks/useOverlay.js';
+import { popIn } from '../../animations/variants.js';
 
-const defaultVariants = {
-  initial: { opacity: 0, scale: 0.92, y: 20 },
-  animate: { opacity: 1, scale: 1, y: 0 },
-  exit: { opacity: 0, scale: 0.92, y: 20 },
-  transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] },
-};
+const defaultVariants = popIn;
 
 const Modal = ({ isOpen, onClose, title, children, maxWidth = 'max-w-md', variants, panelClassName }) => {
   const panelRef = useRef(null);
@@ -45,11 +41,7 @@ const Modal = ({ isOpen, onClose, title, children, maxWidth = 'max-w-md', varian
                   <span className="text-accent text-xs" aria-hidden>✦</span>
                 </h2>
               )}
-              <button
-                onClick={onClose}
-                aria-label="Close modal"
-                className="p-2 rounded-full hover:bg-accent/15 transition"
-              >
+              <button onClick={onClose} aria-label="Close modal" className="icon-btn">
                 <X className="w-5 h-5" />
               </button>
             </div>

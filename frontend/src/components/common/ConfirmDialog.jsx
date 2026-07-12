@@ -17,7 +17,7 @@ const ConfirmDialog = ({
       <div className="text-center pb-2">
         <div
           className={`mx-auto mb-4 w-14 h-14 rounded-full flex items-center justify-center ${
-            danger ? 'bg-red-400/15 text-red-400' : 'bg-accent/15 text-accent'
+            danger ? 'bg-danger/10 text-danger' : 'bg-accent/15 text-accent'
           }`}
         >
           {danger ? <Trash2 className="w-6 h-6" /> : <Sparkles className="w-6 h-6" />}
@@ -29,7 +29,7 @@ const ConfirmDialog = ({
             Cancel
           </button>
           <button
-            className={danger ? 'btn-primary !from-red-400 !to-red-500' : 'btn-primary'}
+            className={danger ? 'btn-danger' : 'btn-primary'}
             disabled={isLoading}
             onClick={() => {
               onConfirm();

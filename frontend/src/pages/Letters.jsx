@@ -174,7 +174,7 @@ const Letters = () => {
           </Button>
         </div>
 
-        <p className="text-[10px] font-bold uppercase tracking-widest text-content-faint mb-2 px-1">
+        <p className="section-label mb-2 px-1">
           To {partner?.name || 'my love'}
         </p>
 
@@ -184,7 +184,7 @@ const Letters = () => {
           className="paper-letter relative overflow-hidden px-5 pt-7 pb-8 min-h-[55vh]"
         >
           {/* accent seal strip along the top edge of the paper */}
-          <span aria-hidden className="absolute top-0 inset-x-0 h-2.5 bg-gradient-to-r from-accent to-accent-2" />
+          <span aria-hidden className="absolute top-0 inset-x-0 h-2.5 bg-accent border-b-2 border-line/60" />
 
           <input
             value={form.title}
@@ -195,7 +195,7 @@ const Letters = () => {
             placeholder="A little title..."
             className="w-full bg-transparent outline-none border-none font-display text-2xl leading-8 placeholder:text-ink/30"
           />
-          {errors.title && <p className="font-hand text-base text-red-400 leading-8">{errors.title}</p>}
+          {errors.title && <p className="font-hand text-base text-danger leading-8">{errors.title}</p>}
 
           {attachedUrl && (
             <div className="relative mx-auto mt-5 mb-1 w-fit -rotate-2">
@@ -208,7 +208,7 @@ const Letters = () => {
                 type="button"
                 onClick={removePhoto}
                 aria-label="Remove photo"
-                className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-red-400 text-white grid place-items-center shadow-soft z-10"
+                className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-danger text-ink border-2 border-line grid place-items-center z-10 transition-transform duration-200 hover:scale-110 active:scale-90"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -225,7 +225,7 @@ const Letters = () => {
             rows={12}
             className="w-full bg-transparent outline-none border-none resize-none font-hand text-2xl leading-8 mt-2 placeholder:text-ink/30"
           />
-          {errors.content && <p className="font-hand text-base text-red-400 leading-8">{errors.content}</p>}
+          {errors.content && <p className="font-hand text-base text-danger leading-8">{errors.content}</p>}
         </motion.div>
 
         <input ref={photoInputRef} type="file" accept="image/*" className="hidden" onChange={pickPhoto} />
@@ -310,13 +310,13 @@ const Letters = () => {
                 )}
 
                 {letter.isDraft && (
-                  <span className="absolute top-3 left-3 text-[10px] px-2 py-0.5 rounded-full bg-lavender text-ink/70">
+                  <span className="badge absolute top-3 left-3 bg-lavender text-ink border border-line">
                     Draft
                   </span>
                 )}
 
                 {/* Sender — sits like a return-address line above the title */}
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-accent/70 mb-1">
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-ink/60 mb-1">
                   From {senderName}
                 </p>
 
@@ -345,7 +345,7 @@ const Letters = () => {
                     <button
                       onClick={() => togglePin.mutate(letter._id)}
                       aria-label="Toggle pin"
-                      className="p-1.5 rounded-full hover:bg-accent/15"
+                      className="icon-btn p-1.5"
                     >
                       <Pin
                         className={`w-4 h-4 ${letter.isPinned ? "fill-accent text-accent" : ""}`}
@@ -354,7 +354,7 @@ const Letters = () => {
                     <button
                       onClick={() => setDeleteId(letter._id)}
                       aria-label="Delete letter"
-                      className="p-1.5 rounded-full hover:bg-red-400/10 text-red-400"
+                      className="icon-btn-danger p-1.5"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>

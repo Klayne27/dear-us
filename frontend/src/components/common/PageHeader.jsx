@@ -7,8 +7,8 @@ const PageHeader = ({ title, subtitle, action }) => (
     className="flex flex-wrap items-center justify-between gap-4 mb-8"
   >
     <div>
-      <h1 className="font-display text-3xl">{title}</h1>
-      {subtitle && <p className="text-content-muted mt-1">{subtitle}</p>}
+      <h1 className="font-display text-3xl tracking-tight">{title}</h1>
+      {subtitle && <p className="text-content-muted mt-1.5">{subtitle}</p>}
     </div>
     {action}
   </motion.div>
