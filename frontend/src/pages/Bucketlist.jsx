@@ -224,9 +224,9 @@ const Bucketlist = () => {
             value={form.note}
             onChange={(e) => setForm((f) => ({ ...f, note: e.target.value }))}
           />
-          <p className="text-[11px] text-content-faint px-1">
+          {/* <p className="text-[11px] text-content-faint px-1">
             Your heart is added automatically — it only takes your partner's to seal it.
-          </p>
+          </p> */}
           <Button type="submit" disabled={createIdea.isPending} className="w-full !py-3">
             {createIdea.isPending ? "Pitching..." : "Pitch it"}
           </Button>
