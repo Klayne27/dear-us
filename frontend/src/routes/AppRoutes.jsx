@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import AppLayout from '../components/layout/AppLayout.jsx';
 import ProtectedRoute from '../components/common/ProtectedRoute.jsx';
+import ScrollToTop from '../components/common/ScrollToTop.jsx';
 import Login from '../pages/Login.jsx';
 import Home from '../pages/Home.jsx';
 import Timeline from '../pages/Timeline.jsx';
@@ -31,6 +32,8 @@ const AppRoutes = () => {
   }, [navigate]);
 
   return (
+  <>
+  <ScrollToTop />
   <Routes>
     <Route path="/login" element={<Login />} />
     <Route path="/unauthorized" element={<Unauthorized />} />
@@ -55,6 +58,7 @@ const AppRoutes = () => {
 
     <Route path="*" element={<NotFound />} />
   </Routes>
+  </>
   );
 };
 

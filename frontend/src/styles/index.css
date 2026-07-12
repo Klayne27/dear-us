@@ -14,7 +14,8 @@
    Dark mode swaps to a deep violet night with light outlines.
 --------------------------------------------------------------------------- */
 :root {
-  --surface: 216 199 239;  /* flat lilac — page background */
+  --surface: 216 199 239; /* flat lilac — page background  */
+  /* --surface: 249 219 229;   */
   --surface-2: 255 253 250; /* warm white — cards, modals, popovers */
   --content: 26 21 31; /* ink — primary text */
   --line: 26 21 31; /* outlines are ink, always visible */
@@ -241,11 +242,13 @@ body {
    with leading icons) win over the base px-4 — otherwise the icon overlaps the
    placeholder text. */
 @layer components {
+  /* No transform on focus: a focus translate creates a stacking context that
+     paints the opaque input above its absolutely-positioned leading icon. */
   .input-field {
     @apply w-full rounded-xl border-2 border-line bg-surface-2 font-medium
       px-4 py-2.5 outline-none transition-all duration-150 ease-out-soft
       placeholder:text-content/40 placeholder:font-normal
-      focus:shadow-soft focus:-translate-y-px;
+      focus:shadow-soft;
   }
 }
 

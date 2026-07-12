@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
+import { useInView } from 'react-intersection-observer';
 import { GitCommit, Image, LayoutGrid, Mail, Mic, BellOff, CalendarDays, Lightbulb, ListChecks } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
-import { useNotifications, useMarkAllNotificationsRead } from '../../hooks/useNotifications.js';
+import { useNotificationItems, useMarkAllNotificationsRead } from '../../hooks/useNotifications.js';
 import { useOverlay } from '../../hooks/useOverlay.js';
 import Loader from '../common/Loader.jsx';
 
@@ -28,16 +29,29 @@ const TYPE_META = {
 // at that moment (so "new" styling survives the mark-all-read), then marks
 // everything read.
 const SheetContent = ({ onClose }) => {
-  const { data, isLoading } = useNotifications();
+  const { items, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } =
+    useNotificationItems();
   const markAll = useMarkAllNotificationsRead();
   const navigate = useNavigate();
-  const items = data || [];
-  const [newIds] = useState(() => new Set(items.filter((n) => !n.isRead).map((n) => n._id)));
+
+  // Grows as pages stream in, so "new" styling sticks to everything that was
+  // unread while the sheet is open (mark-all flips isRead in the cache).
+  const newIdsRef = useRef(new Set());
+  items.forEach((n) => {
+    if (!n.isRead) newIdsRef.current.add(n._id);
+  });
+  const newIds = newIdsRef.current;
 
   useEffect(() => {
     if (items.some((n) => !n.isRead)) markAll.mutate();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Infinite scroll: pull the next page of 30 when the sentinel enters view.
+  const { ref: sentinelRef, inView } = useInView({ rootMargin: '120px' });
+  useEffect(() => {
+    if (inView && hasNextPage && !isFetchingNextPage) fetchNextPage();
+  }, [inView, hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   const open = (n) => {
     onClose();
@@ -86,6 +100,12 @@ const SheetContent = ({ onClose }) => {
           </button>
         );
       })}
+
+      {/* sentinel for react-intersection-observer */}
+      <div ref={sentinelRef} aria-hidden className="h-px" />
+      {isFetchingNextPage && (
+        <p className="py-2 text-center text-xs text-content-faint">Loading more…</p>
+      )}
     </div>
   );
 };

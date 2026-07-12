@@ -3,11 +3,25 @@ import Notification from '../models/Notification.js';
 import asyncHandler from '../utils/asyncHandler.js';
 
 export const getNotifications = asyncHandler(async (req, res) => {
-  const items = await Notification.find({ recipient: req.user._id })
-    .sort('-createdAt')
-    .limit(50)
-    .populate('actor', 'name avatar');
-  success(res, 200, { items }, 'Notifications fetched');
+  const { page = 1, limit = 30 } = req.query;
+  const skip = (Number(page) - 1) * Number(limit);
+  const filter = { recipient: req.user._id };
+
+  const [items, total] = await Promise.all([
+    Notification.find(filter)
+      .sort('-createdAt')
+      .skip(skip)
+      .limit(Number(limit))
+      .populate('actor', 'name avatar'),
+    Notification.countDocuments(filter),
+  ]);
+
+  success(res, 200, {
+    items,
+    total,
+    page: Number(page),
+    hasMore: skip + items.length < total,
+  }, 'Notifications fetched');
 });
 
 export const markAllRead = asyncHandler(async (req, res) => {

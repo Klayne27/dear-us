@@ -22,6 +22,8 @@ const TYPE_QUERY_KEYS = {
   letter: ['letters'],
   voiceNote: ['voiceNotes'],
   event: ['events'],
+  idea: ['ideas'],
+  bucketlist: ['ideas'],
 };
 
 const TYPE_VERBS = {
@@ -32,6 +34,8 @@ const TYPE_VERBS = {
   letter: 'sent you a letter',
   voiceNote: 'left a voice note',
   event: 'added a plan to the calendar',
+  idea: 'pitched a new idea',
+  bucketlist: 'sealed an idea into your bucketlist',
 };
 
 export const SocketProvider = ({ children }) => {
@@ -48,8 +52,16 @@ export const SocketProvider = ({ children }) => {
     const s = io(SOCKET_URL, { auth: { token } });
 
     s.on('notification:new', (notification) => {
-      // Badge + sheet update instantly: prepend into the notifications cache.
-      qc.setQueryData(['notifications'], (old) => [notification, ...(old || [])]);
+      // Badge + sheet update instantly: prepend into the first page of the
+      // infinite notifications cache.
+      qc.setQueryData(['notifications'], (old) => {
+        if (!old?.pages?.length) return old;
+        const [first, ...rest] = old.pages;
+        return {
+          ...old,
+          pages: [{ ...first, items: [notification, ...(first.items || [])] }, ...rest],
+        };
+      });
 
       // Pull in the new content itself (and the home stats).
       const key = TYPE_QUERY_KEYS[notification.type];

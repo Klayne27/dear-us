@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, Reorder, useDragControls } from "framer-motion";
 import { useQueryClient } from "@tanstack/react-query";
 import ReactPlayer from "react-player/youtube";
@@ -178,14 +178,33 @@ const Songs = ({ embedded = false }) => {
   const current = playable.find((s) => s._id === currentId) || playable[0] || null;
   const currentIndex = current ? playable.findIndex((s) => s._id === current._id) : -1;
 
+  // Shuffle plays every song exactly once: ids land in this set as they play,
+  // and once the whole playlist has been heard the player pauses. Toggling
+  // shuffle starts a fresh round.
+  const playedRef = useRef(new Set());
+
+  const toggleShuffle = () => {
+    setShuffle((v) => {
+      const next = !v;
+      playedRef.current = next && current ? new Set([current._id]) : new Set();
+      return next;
+    });
+  };
+
   const jump = (delta) => {
     if (playable.length === 0) return;
     let next;
-    if (shuffle && playable.length > 1) {
-      // shuffle: any song but the one already playing
-      let idx = Math.floor(Math.random() * playable.length);
-      while (idx === currentIndex) idx = Math.floor(Math.random() * playable.length);
-      next = playable[idx];
+    if (shuffle) {
+      const unplayed = playable.filter(
+        (s) => !playedRef.current.has(s._id) && s._id !== current?._id
+      );
+      if (unplayed.length === 0) {
+        // every song has had its turn — end of the shuffle round
+        setIsPlaying(false);
+        return;
+      }
+      next = unplayed[Math.floor(Math.random() * unplayed.length)];
+      playedRef.current.add(next._id);
     } else {
       next = playable[(currentIndex + delta + playable.length) % playable.length];
     }
@@ -202,6 +221,7 @@ const Songs = ({ embedded = false }) => {
     if (song._id === current?._id) {
       setIsPlaying((v) => !v);
     } else {
+      if (shuffle) playedRef.current.add(song._id);
       setCurrentId(song._id);
       setIsPlaying(true);
     }
@@ -272,7 +292,7 @@ const Songs = ({ embedded = false }) => {
               <div className="p-4 flex items-center gap-2">
                 <p className="flex-1 min-w-0 font-medium truncate">{current.title}</p>
                 <button
-                  onClick={() => setShuffle((v) => !v)}
+                  onClick={toggleShuffle}
                   disabled={playable.length < 2}
                   aria-label={shuffle ? "Turn shuffle off" : "Turn shuffle on"}
                   aria-pressed={shuffle}

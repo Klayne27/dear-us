@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Search, X, Heart, Mail, Bell } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useSearch } from "../../hooks/useSearch.js";
-import { useNotifications } from "../../hooks/useNotifications.js";
+import { useNotificationItems } from "../../hooks/useNotifications.js";
 import { useAuthStore } from "../../stores/authStore.js";
 import { NAV_ITEMS } from "../../constants/navigation.js";
 import NotificationsSheet from "./NotificationsSheet.jsx";
@@ -31,7 +31,7 @@ const Navbar = () => {
   const [isSearchOpen, setSearchOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const { data } = useSearch(query);
-  const { data: notifications } = useNotifications();
+  const { items: notifications } = useNotificationItems();
   const user = useAuthStore((s) => s.user);
   const { pathname } = useLocation();
   const navigate = useNavigate();

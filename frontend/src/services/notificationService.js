@@ -1,4 +1,4 @@
 import api from './api.js';
 
-export const fetchNotifications = () => api.get('/notifications').then((r) => r.data.data.items);
+export const fetchNotifications = (params) => api.get('/notifications', { params }).then((r) => r.data.data);
 export const markAllRead = () => api.patch('/notifications/read-all').then((r) => r.data);
