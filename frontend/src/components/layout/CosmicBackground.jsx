@@ -43,13 +43,13 @@ const CosmicBackground = () => (
       className="absolute inset-0 bg-grid-paper opacity-70 dark:opacity-25"
       style={{ backgroundSize: '44px 44px' }}
     />
-    {/* {BLOBS.map((cls, i) => (
+    {BLOBS.map((cls, i) => (
       <div
         key={i}
         className={`absolute rounded-full border-2 border-line/10 opacity-60 dark:opacity-10 animate-drift motion-reduce:animate-none ${cls}`}
         style={{ animationDelay: `${i * -6}s` }}
       />
-    ))} */}
+    ))}
 
     {/* Night sky — dark mode only */}
     <div className="hidden dark:block">

@@ -6,12 +6,14 @@ import { sendPushToUsers } from './webpush.js';
 // Per-type copy + the in-app page a notification links to.
 const TYPE_META = {
   timeline: { verb: 'added a milestone', url: '/timeline' },
-  memory: { verb: 'added a memory', url: '/memories' },
+  memory: { verb: 'added a memory', url: '/us' },
   polaroid: { verb: 'pinned a polaroid', url: '/booth' },
   letter: { verb: 'sent you a letter', url: '/letters' },
   voiceNote: { verb: 'left a voice note', url: '/voice-notes' },
   event: { verb: 'added a plan to the calendar', url: '/calendar' },
   strip: { verb: 'saved a photo-booth strip', url: '/booth' },
+  idea: { verb: 'pitched a new idea', url: '/bucketlist' },
+  bucketlist: { verb: 'sealed an idea into your bucketlist', url: '/bucketlist' },
 };
 
 // Notify everyone except the actor (a two-person site, so: the partner).

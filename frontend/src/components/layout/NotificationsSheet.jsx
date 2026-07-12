@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { GitCommit, Image, LayoutGrid, Mail, Mic, BellOff, CalendarDays } from 'lucide-react';
+import { GitCommit, Image, LayoutGrid, Mail, Mic, BellOff, CalendarDays, Lightbulb, ListChecks } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { useNotifications, useMarkAllNotificationsRead } from '../../hooks/useNotifications.js';
 import { useOverlay } from '../../hooks/useOverlay.js';
@@ -14,7 +14,9 @@ const TINT_MINT = 'bg-mint text-ink border-2 border-line/70 dark:text-ink';
 
 const TYPE_META = {
   timeline: { icon: GitCommit, verb: 'added a milestone to the timeline', path: '/timeline', tint: TINT_BLUE },
-  memory: { icon: Image, verb: 'added a memory', path: '/memories', tint: TINT_PINK },
+  memory: { icon: Image, verb: 'added a memory', path: '/us', tint: TINT_PINK },
+  idea: { icon: Lightbulb, verb: 'pitched a new idea', path: '/bucketlist', tint: TINT_MINT },
+  bucketlist: { icon: ListChecks, verb: 'sealed an idea into your bucketlist', path: '/bucketlist', tint: TINT_PINK },
   polaroid: { icon: LayoutGrid, verb: 'pinned a polaroid', path: '/booth', tint: TINT_MINT },
   strip: { icon: LayoutGrid, verb: 'saved a photo-booth strip', path: '/booth', tint: TINT_MINT },
   letter: { icon: Mail, verb: 'sent you a letter', path: '/letters', tint: TINT_PINK },

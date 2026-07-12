@@ -10,7 +10,7 @@ const rightItems = primaryItems.slice(2, 4);
 
 // Make sure your NAV_ITEMS have a 'label' property for this to work best!
 const quickActions = NAV_ITEMS.filter((item) =>
-  ["/voice-notes", "/songs", "/calendar"].includes(item.path),
+  ["/voice-notes", "/bucketlist", "/calendar"].includes(item.path),
 );
 
 const NavIcon = ({ path, icon: Icon, onClick }) => (

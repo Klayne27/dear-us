@@ -10,10 +10,10 @@ import NotificationsSheet from "./NotificationsSheet.jsx";
 import { imgAvatar } from "../../utils/cloudinary.js";
 
 const SECTION_ROUTES = {
-  memories: "/memories",
+  memories: "/us",
   timeline: "/timeline",
   letters: "/letters",
-  songs: "/songs",
+  songs: "/us",
 };
 
 const pageTitle = (pathname) => {

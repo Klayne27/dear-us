@@ -12,6 +12,7 @@ import {
   ArrowUpDown,
   GripVertical,
   Check,
+  Music,
 } from "lucide-react";
 import {
   useMemories,
@@ -31,9 +32,13 @@ import Select from "../components/common/Select.jsx";
 import FormField from "../components/common/FormField.jsx";
 import MediaLightbox from "../components/common/MediaLightbox.jsx";
 import DatePicker from "../components/common/DatePicker.jsx";
+import Modal from "../components/common/Modal.jsx";
+import MemorySlideshow from "../components/memories/MemorySlideshow.jsx";
 import { useFormValidation, required } from "../hooks/useFormValidation.js";
 import { useDebouncedValue } from "../hooks/useDebounce.js";
-import { videoPoster, imgThumb, imgCard } from "../utils/cloudinary.js";
+import { useSongs } from "../hooks/useSongs.js";
+import { getYouTubeId } from "../utils/youtube.js";
+import { videoPoster, imgThumb, imgCard, imgFull } from "../utils/cloudinary.js";
 
 const emptyForm = {
   title: "",
@@ -106,7 +111,8 @@ const MemoryReorderRow = ({ memory, onDragEnd }) => {
   );
 };
 
-const Memories = () => {
+// `embedded` drops the page padding so the Us page can host this under its tabs.
+const Memories = ({ embedded = false }) => {
   const [filters, setFilters] = useState({ type: "", favorite: false, search: "" });
   const debouncedSearch = useDebouncedValue(filters.search, 300);
   const queryFilters = useMemo(
@@ -124,6 +130,7 @@ const Memories = () => {
   const [deleteId, setDeleteId] = useState(null);
   const [lightboxIndex, setLightboxIndex] = useState(null);
   const [reordering, setReordering] = useState(false);
+  const [slideshow, setSlideshow] = useState(null); // null | 'prompt' | 'plain' | 'music'
   const [order, setOrder] = useState([]);
   const orderRef = useRef([]);
   orderRef.current = order;
@@ -154,6 +161,24 @@ const Memories = () => {
     () => new Map(visualItems.map((m, i) => [m._id, i])),
     [visualItems],
   );
+
+  // Slideshow: photos full-size, videos as their poster frame; scored (if the
+  // user opts in) by a random playable song from the couple's playlist.
+  const { data: songs } = useSongs();
+  const playableSongs = useMemo(
+    () => (songs || []).filter((s) => getYouTubeId(s.youtubeLink)),
+    [songs],
+  );
+  const slides = useMemo(
+    () =>
+      visualItems.map((m) => ({
+        src: m.type === "video" ? videoPoster(m.mediaUrl) : imgFull(m.mediaUrl),
+        caption: m.title,
+      })),
+    [visualItems],
+  );
+  const openSlideshow = () =>
+    setSlideshow(playableSongs.length > 0 ? "prompt" : "plain");
 
   // In reorder mode, pull in every page so the sort covers the whole list.
   useEffect(() => {
@@ -205,11 +230,21 @@ const Memories = () => {
   };
 
   return (
-    <div className="page-container">
+    <div className={embedded ? "" : "page-container"}>
       <div className="flex items-center gap-2 mb-6">
         <Button onClick={() => setModalOpen(true)}>
           <Plus className="w-4 h-4" /> Add memory
         </Button>
+        {!reordering && visualItems.length > 0 && (
+          <button
+            onClick={openSlideshow}
+            aria-label="Play slideshow"
+            title="Slideshow"
+            className="btn-secondary !px-3"
+          >
+            <Play className="w-4 h-4" />
+          </button>
+        )}
         {items.length > 1 && (
           <button
             onClick={toggleReorder}
@@ -424,6 +459,39 @@ const Memories = () => {
         index={lightboxIndex}
         onClose={() => setLightboxIndex(null)}
         onIndexChange={setLightboxIndex}
+      />
+
+      {/* Soundtrack prompt before the slideshow starts */}
+      <Modal
+        isOpen={slideshow === "prompt"}
+        onClose={() => setSlideshow(null)}
+        maxWidth="max-w-sm"
+      >
+        <div className="text-center pb-2">
+          <div className="mx-auto mb-4 w-14 h-14 rounded-full bg-accent-2 border-2 border-line flex items-center justify-center">
+            <Music className="w-6 h-6 text-ink" />
+          </div>
+          <h2 className="font-display font-bold text-xl mb-2">Add a soundtrack?</h2>
+          <p className="text-sm text-content-muted mb-6">
+            Play a random song from your playlist while the memories roll.
+          </p>
+          <div className="flex gap-3 justify-center">
+            <button className="btn-secondary" onClick={() => setSlideshow("plain")}>
+              Just photos
+            </button>
+            <button className="btn-primary" onClick={() => setSlideshow("music")}>
+              <Music className="w-4 h-4" /> With music
+            </button>
+          </div>
+        </div>
+      </Modal>
+
+      <MemorySlideshow
+        isOpen={slideshow === "plain" || slideshow === "music"}
+        onClose={() => setSlideshow(null)}
+        items={slides}
+        withMusic={slideshow === "music"}
+        songs={playableSongs}
       />
 
       <BottomSheet isOpen={modalOpen} onClose={() => setModalOpen(false)} title="New memory">

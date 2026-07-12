@@ -1,10 +1,10 @@
 import {
   Home,
   GitCommit,
-  Image,
+  Heart,
   Mail,
   Mic,
-  Music,
+  ListChecks,
   CalendarDays,
   Camera,
 } from "lucide-react";
@@ -18,10 +18,10 @@ export const NAV_ITEMS = [
     icon: GitCommit,
   },
   {
-    label: "Memories",
-    path: "/memories",
-    description: "Us",
-    icon: Image,
+    label: "Us",
+    path: "/us",
+    description: "Memories & our soundtrack",
+    icon: Heart,
   },
   {
     label: "Photo Booth",
@@ -42,10 +42,10 @@ export const NAV_ITEMS = [
     icon: Mic,
   },
   {
-    label: "Our Playlist",
-    path: "/songs",
-    description: "Our love's soundtrack",
-    icon: Music,
+    label: "Bucketlist",
+    path: "/bucketlist",
+    description: "Dreams we both said yes to",
+    icon: ListChecks,
   },
   {
     label: "Calendar",

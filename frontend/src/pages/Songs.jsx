@@ -132,7 +132,8 @@ const SongRow = ({ song, isActive, isPlaying, onPlay, onDelete, onDragEnd }) => 
   );
 };
 
-const Songs = () => {
+// `embedded` drops the page padding so the Us page can host this under its tabs.
+const Songs = ({ embedded = false }) => {
   const { data: songs, isLoading } = useSongs();
   const createSong = useCreateSong();
   const deleteSong = useDeleteSong();
@@ -229,7 +230,7 @@ const Songs = () => {
   };
 
   return (
-    <div className="page-container">
+    <div className={embedded ? "" : "page-container"}>
       {isLoading ? (
         <Loader label="Tuning our playlist..." />
       ) : list.length === 0 ? (
