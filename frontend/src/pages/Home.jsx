@@ -23,6 +23,7 @@ import { useMemories } from "../hooks/useMemories.js";
 import Loader from "../components/common/Loader.jsx";
 import OrbitHero from "../components/home/OrbitHero.jsx";
 import UpcomingPlans from "../components/home/UpcomingPlans.jsx";
+import IdeaSparks from "../components/home/IdeaSparks.jsx";
 import MediaLightbox from "../components/common/MediaLightbox.jsx";
 import { ShootingStar } from "../components/layout/CosmicBackground.jsx";
 import { videoPoster, imgThumb } from "../utils/cloudinary.js";
@@ -261,6 +262,7 @@ const Home = () => {
       )}
 
       <UpcomingPlans />
+      <IdeaSparks />
     </div>
   );
 };

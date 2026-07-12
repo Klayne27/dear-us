@@ -24,6 +24,7 @@ import userRoutes from './routes/userRoutes.js';
 import notificationRoutes from './routes/notificationRoutes.js';
 import pushRoutes from './routes/pushRoutes.js';
 import { initWebPush } from './services/webpush.js';
+import { startEventReminders } from './services/eventReminders.js';
 
 dotenv.config();
 initWebPush();
@@ -97,6 +98,7 @@ connectDB().then(() => {
   server.listen(PORT, () => {
     console.log(`💗 Ourverse server running on port ${PORT} [${process.env.NODE_ENV || 'development'}]`);
     startKeepAlive();
+    startEventReminders();
   });
 });
 

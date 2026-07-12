@@ -10,6 +10,8 @@ const eventSchema = new mongoose.Schema(
     location: { type: String, default: '' },
     note: { type: String, default: '' },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    // set once the "coming up tomorrow" push has gone out (see eventReminders)
+    reminderSent: { type: Boolean, default: false },
   },
   { timestamps: true }
 );

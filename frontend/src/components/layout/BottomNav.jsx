@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { NavLink } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Plus } from "lucide-react";
@@ -83,28 +83,23 @@ const QuickActionButton = ({ item, index, onNavigate, total }) => {
 
 const BottomNav = () => {
   const [quickOpen, setQuickOpen] = useState(false);
-  const containerRef = useRef(null);
-
-  useEffect(() => {
-    if (!quickOpen) return undefined;
-    const onDown = (e) => {
-      if (!containerRef.current?.contains(e.target)) setQuickOpen(false);
-    };
-    document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
-  }, [quickOpen]);
 
   return (
-    <div ref={containerRef} className="fixed inset-x-0 bottom-0 z-40">
+    <div className="fixed inset-x-0 bottom-0 z-40">
       <AnimatePresence>
         {quickOpen && (
           <>
-            {/* Optional backdrop overlay to dim the background behind the pop-out buttons */}
+            {/* Backdrop dims the page AND swallows the click: tapping it only
+                closes the quick actions — nothing underneath receives the tap. */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="absolute bottom-0 inset-x-0 h-[100vh] bg-surface/30 backdrop-blur-[2px] pointer-events-none"
+              onClick={(e) => {
+                e.stopPropagation();
+                setQuickOpen(false);
+              }}
+              className="absolute bottom-0 inset-x-0 h-[100vh] bg-surface/30 backdrop-blur-[2px]"
             />
 
             <motion.div className="absolute flex items-end justify-center gap-5 px-6 pointer-events-none inset-x-0 bottom-[5.5rem]">
