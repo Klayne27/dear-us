@@ -229,7 +229,6 @@ const Settings = () => {
                 ))}
               </div>
             </div>
-
           </div>
         </SectionCard>
 
@@ -276,7 +275,8 @@ const Settings = () => {
               <p className="text-sm font-medium mb-1">Install app</p>
               {installed ? (
                 <p className="text-xs text-content-muted flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-success" /> Installed on this device
+                  <CheckCircle2 className="w-4 h-4 text-success" /> Installed on this
+                  device
                 </p>
               ) : iosNeedsInstall ? (
                 <p className="text-xs text-content-muted flex flex-wrap items-center gap-1">
@@ -325,7 +325,7 @@ const Settings = () => {
                   <span className="text-xs text-content-faint shrink-0">Unsupported</span>
                 )}
               </div>
-              {push.permission === 'denied' && (
+              {push.permission === "denied" && (
                 <p className="text-[11px] text-danger mt-2">
                   Notifications are blocked. Re-enable them in your browser/site settings.
                 </p>
@@ -344,8 +344,12 @@ const Settings = () => {
 
         <button
           onClick={() => logout.mutate()}
-          className="w-full flex items-center justify-center gap-2 rounded-full py-3 text-sm font-semibold text-danger border border-danger/30
-            transition-all duration-200 ease-out-soft hover:bg-danger/10 hover:border-danger/50 active:scale-[0.98]
+          className="w-full flex items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold text-danger
+            bg-danger/10 border-2 border-danger
+            shadow-[3px_3px_0_0_rgb(var(--shadow-ink))]
+            transition-all duration-150 ease-out-soft
+            hover:-translate-y-0.5 hover:shadow-[5px_5px_0_0_rgb(var(--shadow-ink))]
+            active:translate-y-0 active:translate-x-0 active:shadow-[1px_1px_0_0_rgb(var(--shadow-ink))]
             focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger/70"
         >
           <LogOut className="w-4 h-4" /> Sign out

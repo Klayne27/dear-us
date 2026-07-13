@@ -46,7 +46,7 @@ const StripCard = ({ strip, onDelete, onToggleFavorite, onView }) => (
       <img src={imgCard(strip.imageUrl, 600)} alt="Photo strip" loading="lazy" className="w-full object-cover hover:scale-[1.02] transition-transform duration-300 ease-out-soft" />
     </button>
     <div className="mt-2.5 flex flex-col items-center justify-between gap-2">
-      <div className="min-w-0">
+      {/* <div className="min-w-0">
         <p className="text-xs font-medium truncate">
           {TEMPLATES[strip.template]?.label || strip.template}
           {strip.isShared && <span className="text-accent"> · shared</span>}
@@ -54,7 +54,7 @@ const StripCard = ({ strip, onDelete, onToggleFavorite, onView }) => (
         <p className="text-[10px] text-content-faint flex items-center justify-center">
           {format(new Date(strip.createdAt), 'MMM d, yyyy')}
         </p>
-      </div>
+      </div> */}
       <div className="flex shrink-0">
         {/* <button onClick={() => onToggleFavorite(strip._id)} aria-label="Favorite" className="p-1.5 rounded-full hover:bg-accent/15">
           <Heart className={`w-4 h-4 ${strip.isFavorite ? 'fill-accent text-accent' : 'text-content-faint'}`} />
@@ -175,7 +175,6 @@ const PhotoBooth = () => {
                 {
                   type: "image",
                   src: viewer.imageUrl,
-                  caption: TEMPLATES[viewer.template]?.label,
                 },
               ]
             : []

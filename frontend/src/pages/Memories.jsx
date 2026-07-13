@@ -278,7 +278,7 @@ const Memories = ({ embedded = false }) => {
         {items.length > 1 && (
           <button
             onClick={toggleReorder}
-            className={`btn-secondary ml-auto ${reordering ? "!bg-accent !text-ink" : ""}`}
+            className={`btn-secondary !px-3 ml-auto ${reordering ? "!bg-accent !text-ink" : ""}`}
           >
             {reordering ? (
               <>
@@ -286,7 +286,7 @@ const Memories = ({ embedded = false }) => {
               </>
             ) : (
               <>
-                <ArrowUpDown className="w-4 h-4" /> Reorder
+                <ArrowUpDown className="w-4 h-4" />
               </>
             )}
           </button>

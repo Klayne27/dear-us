@@ -112,7 +112,7 @@ const MediaLightbox = ({ items = [], index = null, onClose, onIndexChange }) => 
                     src={imgFull(item.src)}
                     alt={item.caption || ""}
                     draggable={false}
-                    className={`max-h-[80vh] max-w-[92vw] object-contain ${pathname.includes("/booth") ? "" : "rounded-xl"} shadow-glow select-none`}
+                    className={`max-h-[80vh] max-w-[92vw] object-contain ${pathname.includes("/booth") ? "" : "rounded-xl"} select-none`}
                   />
                 )}
                 {item.caption && (
