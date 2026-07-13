@@ -51,7 +51,6 @@ const IdeaCard = ({ idea, sealed, currentUserId, users, onToggleLike, onNudge, o
       <div className="flex-1 min-w-0">
         <div className="flex items-start justify-between gap-2">
           <p className="font-bold leading-snug">{idea.title}</p>
-          {sealed && <span className="badge shrink-0">Sealed ✓</span>}
         </div>
         {idea.note && <p className="text-sm text-content-muted mt-0.5">{idea.note}</p>}
         <p className="text-[11px] text-content-faint mt-1.5">
@@ -83,6 +82,7 @@ const IdeaCard = ({ idea, sealed, currentUserId, users, onToggleLike, onNudge, o
             {heartCount}/2
           </motion.button>
         </div>
+        {sealed && <span className="badge shrink-0">Sealed ✓</span>}
         {mine && (
           <button
             onClick={() => onDelete(idea._id)}
