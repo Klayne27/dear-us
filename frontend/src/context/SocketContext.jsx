@@ -66,6 +66,8 @@ export const SocketProvider = ({ children }) => {
       // Pull in the new content itself (and the home stats).
       const key = TYPE_QUERY_KEYS[notification.type];
       if (key) qc.invalidateQueries({ queryKey: key });
+      // A freshly received letter bumps the unread-letters badge.
+      if (notification.type === 'letter') qc.invalidateQueries({ queryKey: ['letters-unread'] });
       qc.invalidateQueries({ queryKey: ['stats'] });
 
       toast(

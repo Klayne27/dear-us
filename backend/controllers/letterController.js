@@ -92,3 +92,25 @@ export const togglePinLetter = asyncHandler(async (req, res) => {
   await letter.save();
   success(res, 200, { letter }, 'Pin toggled');
 });
+
+// Mark a letter opened by the current user (idempotent — the seal only breaks once).
+export const markLetterRead = asyncHandler(async (req, res) => {
+  const letter = await Letter.findByIdAndUpdate(
+    req.params.id,
+    { $addToSet: { readBy: req.user._id } },
+    { new: true }
+  ).populate('author', 'name avatar');
+  if (!letter) throw new AppError('Letter not found', 404);
+  success(res, 200, { letter }, 'Letter marked read');
+});
+
+// Count of received letters the current user hasn't opened yet (drives the badge).
+// Own letters and drafts never count.
+export const getUnreadLetterCount = asyncHandler(async (req, res) => {
+  const count = await Letter.countDocuments({
+    isDraft: false,
+    author: { $ne: req.user._id },
+    readBy: { $ne: req.user._id },
+  });
+  success(res, 200, { count }, 'Unread letter count');
+});

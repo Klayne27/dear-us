@@ -5,7 +5,7 @@ import { getErrorMessage } from '../services/api.js';
 // Apply an items-array transform to any cached shape: flat array
 // (letters/polaroids/dreams/...) or infinite query { pages: [{ items }] }
 // (memories).
-const mapCache = (data, fn) => {
+export const mapCache = (data, fn) => {
   if (!data) return data;
   if (Array.isArray(data)) return fn(data);
   if (Array.isArray(data.pages)) {

@@ -5,9 +5,11 @@ import {
 } from 'lucide-react';
 import { format } from 'date-fns';
 import {
-  useLetterItems, useCreateLetter, useUpdateLetter, useDeleteLetter, useToggleFavoriteLetter, useTogglePinLetter,
+  useLetterItems, useCreateLetter, useUpdateLetter, useDeleteLetter, useToggleFavoriteLetter,
+  useTogglePinLetter, useMarkLetterRead, isLetterUnread,
 } from '../hooks/useLetters.js';
 import InfiniteSentinel from '../components/common/InfiniteSentinel.jsx';
+import WaxSeal from '../components/letters/WaxSeal.jsx';
 import { useAuthStore } from '../stores/authStore.js';
 import { useUsers } from '../hooks/useUsers.js';
 import { uploadFile } from '../services/uploadService.js';
@@ -42,6 +44,7 @@ const Letters = () => {
   const deleteLetter = useDeleteLetter();
   const toggleFavorite = useToggleFavoriteLetter();
   const togglePin = useTogglePinLetter();
+  const markRead = useMarkLetterRead();
 
   const { data: users } = useUsers();
   const partner = users?.find((u) => u._id !== user?._id);
@@ -127,7 +130,12 @@ const Letters = () => {
     setPhotoFile(null);
   };
 
-  const readLetter = (letter) => { setActiveLetter(letter); setLetterOpen(true); };
+  const readLetter = (letter) => {
+    setActiveLetter(letter);
+    setLetterOpen(true);
+    // Opening breaks the seal — only for letters actually sealed for me.
+    if (isLetterUnread(letter, user?._id)) markRead.mutate(letter._id);
+  };
 
   const pickPhoto = (e) => {
     const file = e.target.files?.[0];
@@ -333,16 +341,19 @@ const Letters = () => {
             const senderName = isMine
               ? "You"
               : letter.author?.name || partner?.name || "them";
+            const unread = isLetterUnread(letter, user?._id);
 
             return (
-             <motion.div
+              <motion.div
                 key={letter._id}
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.05 }}
                 whileHover={{ y: -4 }}
                 onClick={() => readLetter(letter)}
-                className="envelope-card p-5 pt-16 cursor-pointer relative"
+                className={` envelope-card p-5 pt-16 cursor-pointer relative transition-shadow ${
+                  unread ? "ring-2 ring-accent/40" : ""
+                }`}
               >
                 {/* Envelope flap — pastel fill, rounded tip, theme-aware via CSS vars */}
                 <svg
@@ -380,9 +391,21 @@ const Letters = () => {
                 </p>
 
                 <p className="font-display text-lg truncate">{letter.title}</p>
-                <p className="text-sm text-content-muted line-clamp-2 mt-1">
-                  {stripHtml(letter.content)}
-                </p>
+                {unread ? (
+                  // Sealed: hide the body and stamp a wax seal in the middle.
+                  <>
+                    <div className="absolute left-1/2 top-16 -translate-x-1/2 -translate-y-1/2 z-10">
+                      <WaxSeal />
+                    </div>
+                    <p className="items-center justify-center flex text-[11px] font-bold uppercase tracking-[0.14em] text-accent/70 mt-2">
+                      Sealed · tap to open
+                    </p>
+                  </>
+                ) : (
+                  <p className="text-sm text-content-muted line-clamp-1 mt-1">
+                    {stripHtml(letter.content)}
+                  </p>
+                )}
 
                 <div className="flex items-center justify-between mt-4">
                   <p className="text-xs text-content-faint flex items-center gap-1.5">

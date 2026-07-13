@@ -12,6 +12,9 @@ const letterSchema = new mongoose.Schema(
     isFavorite: { type: Boolean, default: false },
     isPinned: { type: Boolean, default: false },
     author: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    // Users who have opened this letter. In this two-person app only the
+    // recipient reads a received letter; used to drive the "unread" seal + badge.
+    readBy: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
     sentAt: { type: Date, default: Date.now },
   },
   { timestamps: true }

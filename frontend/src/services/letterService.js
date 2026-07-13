@@ -8,3 +8,5 @@ export const updateLetter = ({ id, ...payload }) => api.patch(`/letters/${id}`, 
 export const deleteLetter = (id) => api.delete(`/letters/${id}`).then((r) => r.data);
 export const toggleFavoriteLetter = (id) => api.patch(`/letters/${id}/favorite`).then((r) => r.data.data.letter);
 export const togglePinLetter = (id) => api.patch(`/letters/${id}/pin`).then((r) => r.data.data.letter);
+export const markLetterRead = (id) => api.patch(`/letters/${id}/read`).then((r) => r.data.data.letter);
+export const fetchUnreadLetterCount = () => api.get('/letters/unread-count').then((r) => r.data.data.count);

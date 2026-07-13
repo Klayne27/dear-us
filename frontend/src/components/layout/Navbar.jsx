@@ -4,6 +4,7 @@ import { Search, X, Heart, Mail, Bell } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useSearch } from "../../hooks/useSearch.js";
 import { useNotificationItems } from "../../hooks/useNotifications.js";
+import { useUnreadLetterCount } from "../../hooks/useLetters.js";
 import { useAuthStore } from "../../stores/authStore.js";
 import { NAV_ITEMS } from "../../constants/navigation.js";
 import NotificationsSheet from "./NotificationsSheet.jsx";
@@ -32,6 +33,7 @@ const Navbar = () => {
   const [notifOpen, setNotifOpen] = useState(false);
   const { data } = useSearch(query);
   const { items: notifications } = useNotificationItems();
+  const { data: unreadLetters = 0 } = useUnreadLetterCount();
   const user = useAuthStore((s) => s.user);
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -81,8 +83,22 @@ const Navbar = () => {
           {isSearchOpen ? <X className="w-5 h-5" /> : <Search className="w-5 h-5" />}
         </button> */}
 
-        <Link to="/letters" aria-label="Letters" className="icon-btn">
+        <Link
+          to="/letters"
+          aria-label={unreadLetters > 0 ? `Letters, ${unreadLetters} unread` : "Letters"}
+          className="icon-btn relative"
+        >
           <Mail className="w-5 h-5" />
+          {unreadLetters > 0 && (
+            <motion.span
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ type: "spring", stiffness: 400, damping: 20 }}
+              className="absolute top-0.5 right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-accent text-ink text-[9px] font-bold grid place-items-center border border-line"
+            >
+              {unreadLetters > 9 ? "9+" : unreadLetters}
+            </motion.span>
+          )}
         </Link>
 
         <button
