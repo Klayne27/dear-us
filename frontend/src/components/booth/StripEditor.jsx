@@ -582,6 +582,7 @@ const StripEditor = ({ photos: initialPhotos, columns = 1, isShared = false, onB
             value={font}
             onChange={(v) => commit(() => setSettings((s) => ({ ...s, font: v })))}
             options={FONT_OPTIONS}
+            dropUp
           />
         </div>
         <div>

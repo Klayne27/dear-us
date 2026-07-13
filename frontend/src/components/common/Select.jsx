@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Check, ChevronDown } from 'lucide-react';
 import { cn } from '../../utils/cn.js';
 
-const Select = ({ value, onChange, options = [], placeholder = 'Select...', className = '', ariaLabel }) => {
+const Select = ({ value, onChange, options = [], placeholder = 'Select...', className = '', ariaLabel, dropUp = false }) => {
   const [open, setOpen] = useState(false);
   const [highlighted, setHighlighted] = useState(-1);
   const wrapperRef = useRef(null);
@@ -103,11 +103,14 @@ const Select = ({ value, onChange, options = [], placeholder = 'Select...', clas
           <motion.ul
             ref={listRef}
             role="listbox"
-            initial={{ opacity: 0, scale: 0.95, y: -6 }}
+            initial={{ opacity: 0, scale: 0.95, y: dropUp ? 6 : -6 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: -6 }}
+            exit={{ opacity: 0, scale: 0.95, y: dropUp ? 6 : -6 }}
             transition={{ duration: 0.15, ease: 'easeOut' }}
-            className="card-cosmic shadow-lift absolute z-30 mt-2 w-full origin-top max-h-56 overflow-y-auto p-1.5"
+            className={cn(
+              'card-cosmic shadow-lift absolute z-30 w-full max-h-56 overflow-y-auto p-1.5',
+              dropUp ? 'bottom-full mb-2 origin-bottom' : 'mt-2 origin-top'
+            )}
           >
             {options.map((option, i) => (
               <li
