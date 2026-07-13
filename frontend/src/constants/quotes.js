@@ -213,6 +213,181 @@ export const LOVE_QUOTES = [
     text: "Every night I look at the moon and think that you might be looking at it too.",
     author: "Unknown",
   },
+
+  // --- 50 more long-distance quotes ---
+  {
+    text: "The scariest thing about distance is that you don't know whether they'll miss you or forget about you.",
+    author: "Nicholas Sparks",
+  },
+  {
+    text: "Long distance relationships often work because both people made a promise, and they keep that promise.",
+    author: "Unknown",
+  },
+  {
+    text: "A thousand miles cannot separate the hearts of two people who are truly connected.",
+    author: "Unknown",
+  },
+  {
+    text: "Coming back to you will always be my favorite part of any trip.",
+    author: "Unknown",
+  },
+  {
+    text: "The best part of loving someone from far away is realizing how much closer we've grown.",
+    author: "Unknown",
+  },
+  {
+    text: "Missing you is my heart's way of reminding me how much I love you.",
+    author: "Unknown",
+  },
+  {
+    text: "A long-distance relationship is like waiting for the best gift you'll ever receive.",
+    author: "Unknown",
+  },
+  {
+    text: "You don't have to be next to someone to feel connected to them.",
+    author: "Unknown",
+  },
+  {
+    text: "No matter how far apart we are, I close my eyes and you're there.",
+    author: "Unknown",
+  },
+  {
+    text: "Loving you from a distance has taught me that home isn't a place, it's a person.",
+    author: "Unknown",
+  },
+  {
+    text: "Time and distance don't matter when someone means everything to you.",
+    author: "Unknown",
+  },
+  {
+    text: "I don't need to hold your hand to know you're holding my heart.",
+    author: "Unknown",
+  },
+  {
+    text: "Even the longest distance can't stop two hearts that beat for each other.",
+    author: "Unknown",
+  },
+  { text: "You are my favorite notification.", author: "Unknown" },
+  {
+    text: "Being apart makes our reunions feel like falling in love all over again.",
+    author: "Unknown",
+  },
+  {
+    text: "Every mile between us is a reminder of how much I'm willing to travel for you.",
+    author: "Unknown",
+  },
+  { text: "Distance is just a test to see how far love can travel.", author: "Unknown" },
+  {
+    text: "The hardest part of loving you is not being able to hold you whenever I want.",
+    author: "Unknown",
+  },
+  {
+    text: "I fall asleep counting the days until I see you, not sheep.",
+    author: "Unknown",
+  },
+  {
+    text: "Somewhere between the phone calls and the countdown, I fell even more in love with you.",
+    author: "Unknown",
+  },
+  {
+    text: "A long-distance relationship means falling in love with someone's words before you fall in love with their arms around you again.",
+    author: "Unknown",
+  },
+  { text: "Real love doesn't have a distance limit.", author: "Unknown" },
+  {
+    text: "Wherever you are is my favorite place, even if I can't be there yet.",
+    author: "Unknown",
+  },
+  {
+    text: "You're not just miles away, you're a flight, a drive, and a heartbeat away.",
+    author: "Unknown",
+  },
+  { text: "I'd cross any distance just to see you smile in person.", author: "Unknown" },
+  { text: "The days apart make the days together so much sweeter.", author: "Unknown" },
+  {
+    text: "Loving someone long distance means you fall in love with their patience too.",
+    author: "Unknown",
+  },
+  {
+    text: "We may be far apart, but you're still the first thing I think of every morning.",
+    author: "Unknown",
+  },
+  {
+    text: "True love doesn't need to be in the same room to be real.",
+    author: "Unknown",
+  },
+  { text: "The space between us only makes the love grow bigger.", author: "Unknown" },
+  { text: "I don't mind the wait, because I know it ends with you.", author: "Unknown" },
+  {
+    text: "You're worth every time zone, every layover, and every goodbye at the airport.",
+    author: "Unknown",
+  },
+  {
+    text: "A little distance makes the heart grow fonder, and mine has never been fuller.",
+    author: "Unknown",
+  },
+  {
+    text: "Even when you're not beside me, you're still my favorite part of the day.",
+    author: "Unknown",
+  },
+  {
+    text: "The ocean between us is nothing compared to the love that connects us.",
+    author: "Unknown",
+  },
+  { text: "One day there will be no distance, only us.", author: "Unknown" },
+  {
+    text: "I'd rather text you goodnight from far away than say it to anyone up close.",
+    author: "Unknown",
+  },
+  {
+    text: "Distance teaches you that love isn't about being together, it's about staying together.",
+    author: "Unknown",
+  },
+  {
+    text: "Every reunion with you feels like the ending of my favorite movie.",
+    author: "Unknown",
+  },
+  {
+    text: "The miles between us are just proof of how much we're willing to fight for this.",
+    author: "Unknown",
+  },
+  {
+    text: "I may not be able to hug you tonight, but my heart is wrapped around yours.",
+    author: "Unknown",
+  },
+  {
+    text: "You're the reason I check my phone first thing every morning, no matter the time difference.",
+    author: "Unknown",
+  },
+  {
+    text: "A long-distance love is a love that chooses you, every single day, without needing proximity.",
+    author: "Unknown",
+  },
+  {
+    text: "I don't need you near to feel your love, I just close my eyes and there you are.",
+    author: "Unknown",
+  },
+  {
+    text: "The countdown to seeing you again is the best kind of anticipation.",
+    author: "Unknown",
+  },
+  { text: "Distance is only temporary, but what we have is forever.", author: "Unknown" },
+  {
+    text: "Loving you across the miles has made me appreciate every second we do get together.",
+    author: "Unknown",
+  },
+  {
+    text: "Some people wait for love to walk in the door. I wait for love to walk off a plane.",
+    author: "Unknown",
+  },
+  {
+    text: "No map, no distance, no time zone can measure how much I love you.",
+    author: "Unknown",
+  },
+  {
+    text: "You are the calm voice on the other end of every hard day, no matter how far away.",
+    author: "Unknown",
+  },
 ];
 
 // Deterministic hash of the local calendar date, so the "quote of the day" is
