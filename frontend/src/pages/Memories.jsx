@@ -443,7 +443,8 @@ const Memories = ({ embedded = false }) => {
                     </div>
                   )}
                 </div>
-                <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition">
+                {/* Touch devices (no hover) always show the actions; mouse devices keep the hover reveal. */}
+                <div className="absolute top-2 right-2 flex gap-1 [@media(hover:hover)]:opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition">
                   {/* <button
                     onClick={(e) => {
                       e.stopPropagation();

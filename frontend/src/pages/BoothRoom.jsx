@@ -4,7 +4,7 @@ import Webcam from 'react-webcam';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import {
-  ArrowLeft, Camera, Copy, Share2, Users, VideoOff, Columns2, Rows3,
+  ArrowLeft, Camera, Copy, Share2, Users, VideoOff, Columns2, Rows3, Maximize, Minimize,
 } from 'lucide-react';
 import PageHeader from '../components/common/PageHeader.jsx';
 import StripEditor from '../components/booth/StripEditor.jsx';
@@ -17,6 +17,8 @@ import { useAuthStore } from '../stores/authStore.js';
 import { filterCss } from '../components/booth/filters.js';
 
 const ICE_SERVERS = [{ urls: 'stun:stun.l.google.com:19302' }];
+
+const ZOOM_LEVELS = [1, 2, 3];
 
 const BoothRoom = () => {
   const { code } = useParams();
@@ -37,6 +39,11 @@ const BoothRoom = () => {
   const [myShots, setMyShots] = useState([]);
   const [partnerShots, setPartnerShots] = useState([]);
   const [editorConfig, setEditorConfig] = useState(null); // { photos, columns }
+  const [zoom, setZoom] = useState(1);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const zoomRef = useRef(1);
+  zoomRef.current = zoom;
+  const containerRef = useRef(null);
 
   const webcamRef = useRef(null);
   const remoteVideoRef = useRef(null);
@@ -49,6 +56,21 @@ const BoothRoom = () => {
 
   const inviteUrl = `${window.location.origin}/booth/${code}`;
   const isHost = role === 'host';
+
+  useEffect(() => {
+    const onFsChange = () => setIsFullscreen(!!document.fullscreenElement);
+    document.addEventListener('fullscreenchange', onFsChange);
+    return () => document.removeEventListener('fullscreenchange', onFsChange);
+  }, []);
+
+  const exitFullscreen = () => {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  };
+
+  const toggleFullscreen = () => {
+    if (document.fullscreenElement) exitFullscreen();
+    else containerRef.current?.requestFullscreen?.().catch(() => {});
+  };
 
   const teardownPeer = () => {
     pcRef.current?.close();
@@ -88,7 +110,7 @@ const BoothRoom = () => {
     }
     setCount(null);
     setFlash(true);
-    const raw = captureFrame(webcamRef.current.video, 640);
+    const raw = captureFrame(webcamRef.current.video, 640, zoomRef.current);
     myShotsRef.current = [...myShotsRef.current];
     myShotsRef.current[round - 1] = raw;
     setMyShots([...myShotsRef.current]);
@@ -109,6 +131,7 @@ const BoothRoom = () => {
     const mine = myShots.filter(Boolean).length;
     const theirs = partnerShots.filter(Boolean).length;
     if (mine === PHOTOS_PER_SESSION && theirs === PHOTOS_PER_SESSION && phase === 'live') {
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
       setPhase('pickLayout');
     }
   }, [myShots, partnerShots, phase]);
@@ -275,9 +298,9 @@ const BoothRoom = () => {
       ) : (
         <div className="space-y-4">
           {/* split screen */}
-          <div className="relative card-cosmic !p-0 overflow-hidden rounded-2xl">
-            <div className="grid grid-cols-2 gap-0.5 bg-black">
-              <div className="relative aspect-[3/4] bg-black overflow-hidden">
+          <div ref={containerRef} className="relative card-cosmic !p-0 overflow-hidden rounded-2xl">
+            <div className={`grid grid-cols-2 gap-0.5 bg-black ${isFullscreen ? 'h-full' : ''}`}>
+              <div className={`relative bg-black overflow-hidden ${isFullscreen ? 'h-full' : 'aspect-[3/4]'}`}>
                 <Webcam
                   ref={webcamRef}
                   audio={false}
@@ -286,13 +309,40 @@ const BoothRoom = () => {
                   onUserMedia={() => setCamReady(true)}
                   onUserMediaError={() => setCamError(true)}
                   className="w-full h-full object-cover"
-                  style={{ filter: filterCss(filter) }}
+                  style={{
+                    filter: filterCss(filter),
+                    transform: `scale(${zoom})`,
+                    transition: 'transform 0.3s cubic-bezier(0.22, 1, 0.36, 1)',
+                  }}
                 />
                 <span className="absolute bottom-1.5 left-1.5 text-[10px] font-semibold text-white/90 bg-black/40 px-2 py-0.5 rounded-full">
                   You
                 </span>
+                {/* zoom applies to your own camera only (capture matches the preview) */}
+                <div
+                  className={`absolute right-1.5 z-10 flex flex-col gap-1 ${isFullscreen ? 'bottom-8' : 'bottom-1.5'}`}
+                  role="group"
+                  aria-label="Camera zoom"
+                >
+                  {ZOOM_LEVELS.map((level) => (
+                    <button
+                      key={level}
+                      type="button"
+                      onClick={() => setZoom(level)}
+                      aria-label={`Zoom ${level}x`}
+                      aria-pressed={zoom === level}
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold border-2 transition-all duration-150 active:scale-90 ${
+                        zoom === level
+                          ? 'bg-accent text-ink border-line'
+                          : 'bg-black/45 text-white border-white/30 hover:bg-black/65'
+                      }`}
+                    >
+                      {level}x
+                    </button>
+                  ))}
+                </div>
               </div>
-              <div className="relative aspect-[3/4] bg-black overflow-hidden">
+              <div className={`relative bg-black overflow-hidden ${isFullscreen ? 'h-full' : 'aspect-[3/4]'}`}>
                 {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
                 <video ref={remoteVideoRef} autoPlay playsInline className="w-full h-full object-cover" />
                 {phase === 'waiting' && (
@@ -305,6 +355,36 @@ const BoothRoom = () => {
                 </span>
               </div>
             </div>
+
+            {/* fullscreen toggle */}
+            <button
+              type="button"
+              onClick={toggleFullscreen}
+              aria-label={isFullscreen ? 'Exit fullscreen' : 'Go fullscreen'}
+              className="absolute top-2 right-2 z-10 p-2 rounded-full bg-black/45 text-white border-2 border-white/30 transition-all duration-150 hover:bg-black/65 active:scale-90"
+            >
+              {isFullscreen ? <Minimize className="w-4 h-4" /> : <Maximize className="w-4 h-4" />}
+            </button>
+
+            {/* in fullscreen the start control has to live inside the video card */}
+            {isFullscreen && phase === 'live' && (
+              <div className="absolute inset-x-0 bottom-8 z-10 flex justify-center">
+                {isHost ? (
+                  <button
+                    className="btn-primary !py-2"
+                    disabled={!camReady || running}
+                    onClick={() => socket?.emit('booth:start', { round: 1 })}
+                  >
+                    <Camera className="w-4 h-4" /> {running ? 'Smile together!' : 'Start synced countdown'}
+                  </button>
+                ) : (
+                  <p className="text-xs font-semibold text-white/90 bg-black/40 px-3 py-1.5 rounded-full">
+                    {running ? 'Smile together!' : `Waiting for ${peerName || 'the host'} to start...`}
+                  </p>
+                )}
+              </div>
+            )}
+
             <CountdownOverlay count={count} />
             <FlashOverlay on={flash} />
           </div>
