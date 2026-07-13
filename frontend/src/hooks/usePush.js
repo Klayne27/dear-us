@@ -17,6 +17,19 @@ export const isPushSupported = () =>
   'PushManager' in window &&
   'Notification' in window;
 
+// A subscription created under a different VAPID key is permanently dead: the
+// server's sends fail with 403 forever, and 403s are not pruned. Detect the
+// mismatch so subscribe() can replace it with a fresh subscription.
+const matchesServerKey = (sub, serverKey) => {
+  try {
+    const current = new Uint8Array(sub.options.applicationServerKey);
+    const expected = urlBase64ToUint8Array(serverKey);
+    return current.length === expected.length && current.every((b, i) => b === expected[i]);
+  } catch {
+    return true; // options not readable on this browser — assume it's fine
+  }
+};
+
 export const usePush = () => {
   const supported = isPushSupported();
   const [permission, setPermission] = useState(supported ? Notification.permission : 'unsupported');
@@ -47,18 +60,38 @@ export const usePush = () => {
           if (!silent) toast('Allow notifications in your browser settings to get alerts');
           return false;
         }
+        const key = await pushService.getVapidKey();
+        if (!key) {
+          if (!silent) toast.error("Push isn't configured on the server yet");
+          return false;
+        }
+
         const reg = await navigator.serviceWorker.ready;
         let sub = await reg.pushManager.getSubscription();
+
+        // Heal subscriptions made under an old/mismatched VAPID key — they
+        // look alive but every push to them bounces with 403.
+        if (sub && !matchesServerKey(sub, key)) {
+          await sub.unsubscribe().catch(() => {});
+          sub = null;
+        }
+
         if (!sub) {
-          const key = await pushService.getVapidKey();
-          if (!key) {
-            if (!silent) toast.error("Push isn't configured on the server yet");
-            return false;
+          try {
+            sub = await reg.pushManager.subscribe({
+              userVisibleOnly: true,
+              applicationServerKey: urlBase64ToUint8Array(key),
+            });
+          } catch {
+            // InvalidStateError: an existing subscription with a different key
+            // is still registered — drop it and retry once.
+            const existing = await reg.pushManager.getSubscription();
+            if (existing) await existing.unsubscribe().catch(() => {});
+            sub = await reg.pushManager.subscribe({
+              userVisibleOnly: true,
+              applicationServerKey: urlBase64ToUint8Array(key),
+            });
           }
-          sub = await reg.pushManager.subscribe({
-            userVisibleOnly: true,
-            applicationServerKey: urlBase64ToUint8Array(key),
-          });
         }
         await pushService.saveSubscription(sub.toJSON());
         setIsSubscribed(true);

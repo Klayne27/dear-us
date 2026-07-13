@@ -7,6 +7,36 @@ precacheAndRoute(self.__WB_MANIFEST);
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
 
+// Where the API lives (compiled in by Vite, same source as the app's api.js).
+const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/$/, '');
+
+// Push services rotate/expire endpoints (FCM does this routinely). Without
+// this handler the device silently stops receiving pushes until the user next
+// opens the app. Re-subscribe in the background and hand the server the new
+// endpoint, authenticated by the old one it already knows.
+self.addEventListener('pushsubscriptionchange', (event) => {
+  event.waitUntil(
+    (async () => {
+      try {
+        const oldSub = event.oldSubscription;
+        const key = oldSub?.options?.applicationServerKey;
+        if (!oldSub || !key) return;
+        const newSub = await self.registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: key,
+        });
+        await fetch(`${API_BASE}/push/resubscribe`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ oldEndpoint: oldSub.endpoint, subscription: newSub.toJSON() }),
+        });
+      } catch {
+        /* the next app open re-subscribes via usePush */
+      }
+    })()
+  );
+});
+
 // Incoming Web Push → show a notification.
 self.addEventListener('push', (event) => {
   let payload = {};
