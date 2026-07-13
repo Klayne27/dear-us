@@ -28,7 +28,11 @@ const Login = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-surface px-4 relative overflow-hidden">
-      <CosmicBackground />
+      {/* <CosmicBackground /> */}
+      <div
+        className="absolute inset-0 bg-grid-paper opacity-70 dark:opacity-25"
+        style={{ backgroundSize: "44px 44px" }}
+      />
       {[...Array(12)].map((_, i) => (
         <motion.div
           key={i}
@@ -55,7 +59,9 @@ const Login = () => {
             <Heart className="w-12 h-12 text-accent fill-accent" />
           </motion.div>
           <h1 className="font-display text-3xl mt-3 text-gradient">Ourverse</h1>
-          <p className="text-content-muted text-sm mt-1">A private galaxy for just the two of us</p>
+          <p className="text-content-muted text-sm mt-1">
+            A private galaxy for just the two of us
+          </p>
         </div>
 
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
@@ -66,7 +72,7 @@ const Login = () => {
                 value={form.username}
                 onChange={(e) => {
                   setForm((f) => ({ ...f, username: e.target.value }));
-                  clearError('username');
+                  clearError("username");
                 }}
                 placeholder="Username"
                 className="input-field pl-10"
@@ -78,11 +84,11 @@ const Login = () => {
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-content-faint" />
               <input
-                type={showPassword ? 'text' : 'password'}
+                type={showPassword ? "text" : "password"}
                 value={form.password}
                 onChange={(e) => {
                   setForm((f) => ({ ...f, password: e.target.value }));
-                  clearError('password');
+                  clearError("password");
                 }}
                 placeholder="Password"
                 className="input-field pl-10 pr-10"
@@ -94,7 +100,11 @@ const Login = () => {
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-content-faint"
                 aria-label="Toggle password visibility"
               >
-                {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                {showPassword ? (
+                  <EyeOff className="w-5 h-5" />
+                ) : (
+                  <Eye className="w-5 h-5" />
+                )}
               </button>
             </div>
           </FormField>
@@ -105,7 +115,7 @@ const Login = () => {
             disabled={login.isPending}
             className="btn-primary w-full !py-3 mt-2"
           >
-            {login.isPending ? 'Opening the gate...' : 'Enter Ourverse'}
+            {login.isPending ? "Opening the gate..." : "Enter Ourverse"}
           </motion.button>
         </form>
       </motion.div>
