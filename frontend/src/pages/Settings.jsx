@@ -240,8 +240,7 @@ const Settings = () => {
               <UserBubble u={pair[0]} />
               <div className="relative flex-1 max-w-[10rem] mx-4 self-start mt-8">
                 <div className="h-0.5 rounded-full bg-line/40" />
-                <Heart className="absolute left-16 -top-[9px] -translate-x-1/2 -translate-y-1/2 size-8 text-accent fill-accent animate-float" />
-                {/* <Sparkles className="absolute left-1/4 -top-3 w-3 h-3 text-accent-2 animate-twinkle" /> */}
+                <Heart className="absolute left-1/3 -top-1/2 -translate-x-1/2 -translate-y-1/2 size-8 text-accent fill-accent animate-float" />         
               </div>
               <UserBubble u={pair[1]} />
             </div>
@@ -262,7 +261,6 @@ const Settings = () => {
                   </div>
                   <div>
                     <p className="font-medium">{u.name}</p>
-                    {/* <p className="text-xs text-content-faint">@{u.username}</p>da */}
                   </div>
                 </div>
               ))}
