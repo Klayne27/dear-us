@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { useAuthStore } from "../stores/authStore.js";
 import { useThemeStore } from "../stores/themeStore.js";
+import { useTourStore } from "../stores/tourStore.js";
 import { useUpdateProfile, useUsers } from "../hooks/useUsers.js";
 import { useLogout } from "../hooks/useAuth.js";
 import { usePush } from "../hooks/usePush.js";
@@ -75,6 +76,7 @@ const Settings = () => {
   const logout = useLogout();
   const push = usePush();
   const { canInstall, installed, iosNeedsInstall, promptInstall } = useInstallPrompt();
+  const openTour = useTourStore((s) => s.open);
   const { errors, validate, clearError } = useFormValidation({
     name: [required("Please enter your name")],
   });
@@ -352,6 +354,15 @@ const Settings = () => {
               )} */}
             </div>
           </div>
+        </SectionCard>
+
+        <SectionCard icon={Sparkles} title="Welcome tour">
+          <p className="text-sm text-content-muted mb-3">
+            A quick tour of what the two of you can do here.
+          </p>
+          <button onClick={openTour} className="btn-secondary !py-2 text-sm">
+            <Sparkles className="w-4 h-4" /> Replay the tour
+          </button>
         </SectionCard>
 
         <button

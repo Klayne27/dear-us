@@ -73,7 +73,6 @@ export const LOVE_QUOTES = [
   { text: "I am, in every thought of my heart, yours.", author: "Woodrow Wilson" },
 
   // --- General love ---
-  { text: "Whatever you are, be a good one.", author: "Abraham Lincoln" },
   {
     text: 'Love is not about how much you say "I love you," but how much you prove that it\'s true.',
     author: "Unknown",

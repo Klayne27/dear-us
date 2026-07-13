@@ -5,12 +5,18 @@ import Navbar from './Navbar.jsx';
 import CosmicBackground from './CosmicBackground.jsx';
 import InstallPrompt from '../common/InstallPrompt.jsx';
 import HeartsOverlay from '../common/HeartsOverlay.jsx';
+import WelcomeTour from '../onboarding/WelcomeTour.jsx';
 import { usePush } from '../../hooks/usePush.js';
+import { useAuthStore } from '../../stores/authStore.js';
+import { useTourStore } from '../../stores/tourStore.js';
 
 // Mobile-first shell: one phone-shaped column, centered. On wide screens the
 // aurora fills the margins and the column reads as the app.
 const AppLayout = () => {
   const { supported, permission, subscribe } = usePush();
+  const userId = useAuthStore((s) => s.user?._id);
+  const seen = useTourStore((s) => s.seen);
+  const openTour = useTourStore((s) => s.open);
 
   // Keep the server's push subscription fresh whenever notifications are already
   // granted (endpoints rotate; this re-registers silently on each app open).
@@ -18,6 +24,12 @@ const AppLayout = () => {
     if (supported && permission === 'granted') subscribe({ silent: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [supported, permission]);
+
+  // Show the welcome tour once, the first time a user reaches the app.
+  useEffect(() => {
+    if (userId && !seen[userId]) openTour();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId]);
 
   return (
     <div className="min-h-screen">
@@ -31,6 +43,7 @@ const AppLayout = () => {
       </div>
       <InstallPrompt />
       <HeartsOverlay />
+      <WelcomeTour />
     </div>
   );
 };
