@@ -19,6 +19,17 @@ const FONT_OPTIONS = [
   { value: 'Quicksand', label: 'Quicksand' },
   { value: 'Playfair Display', label: 'Playfair' },
   { value: 'Caveat', label: 'Handwritten' },
+  { value: 'Great Vibes', label: 'Romantic' },
+  { value: 'Cormorant Garamond', label: 'Elegant' },
+  { value: 'Bebas Neue', label: 'Bold' },
+];
+
+// Every font family the strip can paint. Konva renders to <canvas>, which does
+// NOT reflow when a web font finishes loading, so we preload these up front and
+// force one redraw (see the effect in StripEditor) to avoid a fallback-font flash.
+const STRIP_FONTS = [
+  'Quicksand', 'Playfair Display', 'Caveat', 'Space Grotesk',
+  'Great Vibes', 'Cormorant Garamond', 'Bebas Neue',
 ];
 
 const useImg = (src) => {
@@ -144,6 +155,17 @@ const StripEditor = ({ photos: initialPhotos, columns = 1, isShared = false, onB
   const containerRef = useRef(null);
   const [scale, setScale] = useState(0.8);
   const createStrip = useCreateStrip();
+
+  // Preload strip fonts, then bump state once to force Konva to repaint any
+  // text that first drew with a fallback face.
+  const [, forceFontRedraw] = useState(0);
+  useEffect(() => {
+    if (!document.fonts?.load) return undefined;
+    let cancelled = false;
+    Promise.all(STRIP_FONTS.map((f) => document.fonts.load(`24px "${f}"`).catch(() => {})))
+      .then(() => { if (!cancelled) forceFontRedraw((n) => n + 1); });
+    return () => { cancelled = true; };
+  }, []);
 
   // effective values: user override ?? template default
   const bg = settings.bg ?? tpl.bg;

@@ -47,8 +47,21 @@ export const createMemory = asyncHandler(async (req, res) => {
 });
 
 export const updateMemory = asyncHandler(async (req, res) => {
-  const memory = await Memory.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
+  const memory = await Memory.findById(req.params.id);
   if (!memory) throw new AppError('Memory not found', 404);
+
+  // If the media was replaced or removed, destroy the old Cloudinary asset so it
+  // doesn't orphan. Only acts when the client actually sends a different
+  // publicId — editing just the title/tags leaves the media untouched. The old
+  // `type` (before this update) decides the delete resource_type.
+  const nextPublicId = req.body.mediaPublicId;
+  const mediaChanged = nextPublicId !== undefined && nextPublicId !== memory.mediaPublicId;
+  if (mediaChanged && memory.mediaPublicId) {
+    await deleteFromCloudinary(memory.mediaPublicId, memory.type === 'photo' ? 'image' : 'video');
+  }
+
+  Object.assign(memory, req.body);
+  await memory.save();
   success(res, 200, { memory }, 'Memory updated');
 });
 

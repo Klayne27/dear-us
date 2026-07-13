@@ -14,6 +14,8 @@ import {
   Check,
   Music,
   Pencil,
+  X,
+  RefreshCw,
 } from "lucide-react";
 import {
   useMemories,
@@ -38,6 +40,7 @@ import DatePicker from "../components/common/DatePicker.jsx";
 import Modal from "../components/common/Modal.jsx";
 import MemorySlideshow from "../components/memories/MemorySlideshow.jsx";
 import { useFormValidation, required } from "../hooks/useFormValidation.js";
+import { useUpload } from "../hooks/useUpload.js";
 import { useDebouncedValue } from "../hooks/useDebounce.js";
 import { useSongs } from "../hooks/useSongs.js";
 import { getYouTubeId } from "../utils/youtube.js";
@@ -236,6 +239,32 @@ const Memories = ({ embedded = false }) => {
     clearAll();
     setModalOpen(true);
   };
+
+  // Media accept string per selected type — shared by the uploader and the
+  // press-to-replace picker.
+  const mediaAccept =
+    form.type === "photo" ? "image/*" : form.type === "video" ? "video/*" : "audio/*";
+
+  // Press-to-replace: pick a file and upload it straight away, swapping the
+  // form's media. The previously-referenced Cloudinary asset is destroyed
+  // server-side on "Save changes" (updateMemory compares publicIds).
+  const replaceInputRef = useRef(null);
+  const replaceUpload = useUpload();
+  const pickReplacement = () => replaceInputRef.current?.click();
+  const handleReplacePick = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = ""; // allow re-picking the same file
+    if (!file) return;
+    try {
+      const res = await replaceUpload.mutateAsync(file);
+      setForm((f) => ({ ...f, mediaUrl: res.url, mediaPublicId: res.publicId }));
+      clearError("mediaUrl");
+    } catch {
+      /* error toast handled inside useUpload */
+    }
+  };
+  const removeMedia = () =>
+    setForm((f) => ({ ...f, mediaUrl: "", mediaPublicId: "" }));
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -543,44 +572,76 @@ const Memories = ({ embedded = false }) => {
               options={TYPE_FORM_OPTIONS}
             />
           </FormField>
-          {editingId && form.mediaUrl && (
-            <div className="flex items-center gap-3 rounded-2xl border-2 border-line/50 bg-surface-2/60 p-2.5">
-              <div className="w-14 h-14 rounded-lg overflow-hidden border-2 border-line/50 bg-content/5 grid place-items-center shrink-0">
-                {form.type === "photo" ? (
-                  <img src={imgThumb(form.mediaUrl, 120)} alt="" className="w-full h-full object-cover" />
-                ) : form.type === "video" ? (
-                  <img src={videoPoster(form.mediaUrl)} alt="" className="w-full h-full object-cover" />
-                ) : (
-                  <Mic className="w-5 h-5 text-content" />
-                )}
-              </div>
-              {/* <p className="text-xs text-content-muted">
-                Current media stays — upload below only if you want to replace it.
-              </p> */}
-            </div>
-          )}
           <FormField error={errors.mediaUrl}>
-            <div>
-              <FileUploader
-                key={form.type}
-                label="Upload media"
-                accept={
-                  form.type === "photo"
-                    ? "image/*"
-                    : form.type === "video"
-                      ? "video/*"
-                      : "audio/*"
-                }
-                onUploaded={(res) => {
-                  setForm((f) => ({
-                    ...f,
-                    mediaUrl: res.url,
-                    mediaPublicId: res.publicId,
-                  }));
-                  clearError("mediaUrl");
-                }}
-              />
-            </div>
+            {form.mediaUrl ? (
+              <div className="relative">
+                {/* Press the media itself to swap it for a new file. */}
+                <button
+                  type="button"
+                  onClick={pickReplacement}
+                  disabled={replaceUpload.isPending}
+                  aria-label="Replace media"
+                  className="group relative block w-full overflow-hidden rounded-2xl border-2 border-line/50 bg-content/5
+                    outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-wait"
+                >
+                  {form.type === "photo" ? (
+                    <img src={imgCard(form.mediaUrl, 600)} alt="" className="w-full max-h-72 object-cover" />
+                  ) : form.type === "video" ? (
+                    <img src={videoPoster(form.mediaUrl)} alt="" className="w-full max-h-72 object-cover" />
+                  ) : (
+                    <div className="flex items-center justify-center gap-2 py-10 text-content">
+                      <Mic className="w-6 h-6" /> <span className="text-sm">Audio attached</span>
+                    </div>
+                  )}
+                  <span
+                    className={`absolute inset-0 grid place-items-center transition ${
+                      replaceUpload.isPending ? "bg-black/50" : "bg-black/0 group-hover:bg-black/35"
+                    }`}
+                  >
+                    <span
+                      className={`flex items-center gap-1.5 text-white text-sm font-semibold transition ${
+                        replaceUpload.isPending ? "" : "opacity-0 group-hover:opacity-100"
+                      }`}
+                    >
+                      <RefreshCw className={`w-4 h-4 ${replaceUpload.isPending ? "animate-spin" : ""}`} />
+                      {replaceUpload.isPending ? `${replaceUpload.progress}%` : "Replace"}
+                    </span>
+                  </span>
+                </button>
+                {/* Delete the current media (reveals the uploader again). */}
+                <button
+                  type="button"
+                  onClick={removeMedia}
+                  disabled={replaceUpload.isPending}
+                  aria-label="Remove media"
+                  className="absolute -top-2.5 -right-2.5 w-8 h-8 grid place-items-center rounded-full
+                    bg-danger text-white border-2 border-line shadow-soft
+                    transition-all duration-150 ease-out-soft hover:scale-110 active:scale-90
+                    disabled:opacity-40 disabled:pointer-events-none"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+                <input
+                  ref={replaceInputRef}
+                  type="file"
+                  accept={mediaAccept}
+                  className="hidden"
+                  onChange={handleReplacePick}
+                />
+              </div>
+            ) : (
+              <div>
+                <FileUploader
+                  key={form.type}
+                  label="Upload media"
+                  accept={mediaAccept}
+                  onUploaded={(res) => {
+                    setForm((f) => ({ ...f, mediaUrl: res.url, mediaPublicId: res.publicId }));
+                    clearError("mediaUrl");
+                  }}
+                />
+              </div>
+            )}
           </FormField>
           <FormField error={errors.title}>
             <input
