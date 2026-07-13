@@ -44,3 +44,11 @@ export const useDeleteIdea = () =>
     updater: removeById,
     successMessage: 'Idea removed',
   });
+
+// Fire-and-forget poke to the partner; no cache change, just a toast.
+export const useNudgeIdea = () =>
+  useMutation({
+    mutationFn: service.nudgeIdea,
+    onSuccess: () => toast.success('Nudge sent 👉'),
+    onError: (e) => toast.error(getErrorMessage(e)),
+  });

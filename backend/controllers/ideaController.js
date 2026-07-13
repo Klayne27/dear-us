@@ -39,6 +39,15 @@ export const toggleLikeIdea = asyncHandler(async (req, res) => {
   success(res, 200, { idea }, hadLiked ? 'Heart removed' : 'Idea hearted');
 });
 
+// Poke the partner to heart a still-unsealed idea (in-app + push notification).
+export const nudgeIdea = asyncHandler(async (req, res) => {
+  const idea = await Idea.findById(req.params.id);
+  if (!idea) throw new AppError('Idea not found', 404);
+  if (idea.likes.length >= 2) throw new AppError('This idea is already sealed', 400);
+  notifyPartner(req.user._id, 'nudge', idea.title);
+  success(res, 200, null, 'Nudge sent');
+});
+
 export const deleteIdea = asyncHandler(async (req, res) => {
   const idea = await Idea.findById(req.params.id);
   if (!idea) throw new AppError('Idea not found', 404);

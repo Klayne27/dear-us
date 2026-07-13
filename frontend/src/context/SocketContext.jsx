@@ -24,6 +24,7 @@ const TYPE_QUERY_KEYS = {
   event: ['events'],
   idea: ['ideas'],
   bucketlist: ['ideas'],
+  nudge: ['ideas'],
 };
 
 const TYPE_VERBS = {
@@ -36,6 +37,7 @@ const TYPE_VERBS = {
   event: 'added a plan to the calendar',
   idea: 'pitched a new idea',
   bucketlist: 'sealed an idea into your bucketlist',
+  nudge: 'nudged you to heart an idea',
 };
 
 export const SocketProvider = ({ children }) => {

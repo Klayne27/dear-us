@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Plus, Heart, Trash2, Lightbulb, ListChecks, Sparkles } from "lucide-react";
+import { Plus, Heart, Trash2, Lightbulb, ListChecks, Sparkles, Hand } from "lucide-react";
 import { format } from "date-fns";
-import { useIdeas, useCreateIdea, useToggleLikeIdea, useDeleteIdea } from "../hooks/useIdeas.js";
+import { useIdeas, useCreateIdea, useToggleLikeIdea, useDeleteIdea, useNudgeIdea } from "../hooks/useIdeas.js";
 import { useAuthStore } from "../stores/authStore.js";
 import { useUsers } from "../hooks/useUsers.js";
 import Loader from "../components/common/Loader.jsx";
@@ -15,10 +15,20 @@ import { useFormValidation, required } from "../hooks/useFormValidation.js";
 
 const likedBy = (idea, userId) => idea.likes?.some((id) => String(id) === String(userId));
 
-const IdeaCard = ({ idea, sealed, currentUserId, users, onToggleLike, onDelete }) => {
+const IdeaCard = ({ idea, sealed, currentUserId, users, onToggleLike, onNudge, onDelete }) => {
   const mine = (idea.createdBy?._id || idea.createdBy) === currentUserId;
   const iLiked = likedBy(idea, currentUserId);
   const heartCount = idea.likes?.length || 0;
+  const [nudged, setNudged] = useState(false);
+  // The partner (the other half of the couple) and whether they've hearted yet —
+  // nudging only makes sense while their heart is still missing and it's unsealed.
+  const partner = users?.find((u) => String(u._id) !== String(currentUserId));
+  const canNudge = !sealed && !!partner && !likedBy(idea, partner._id);
+  const doNudge = () => {
+    onNudge(idea._id);
+    setNudged(true);
+    setTimeout(() => setNudged(false), 5000);
+  };
   const likedNames = (idea.likes || [])
     .map((id) => {
       const u = users?.find((usr) => String(usr._id) === String(id));
@@ -58,6 +68,18 @@ const IdeaCard = ({ idea, sealed, currentUserId, users, onToggleLike, onDelete }
             ♥ {likedNames.join(" & ")}
           </p>
         )}
+        {canNudge && (
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.95 }}
+            onClick={doNudge}
+            disabled={nudged}
+            className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border-2 border-line bg-butter text-ink text-[11px] font-bold transition-all duration-150 ease-out-soft hover:-translate-y-0.5 hover:shadow-soft disabled:opacity-60 disabled:hover:translate-y-0 disabled:hover:shadow-none"
+          >
+            <Hand className="w-3.5 h-3.5" />
+            {nudged ? "Nudged ✓" : `Nudge ${partner?.name || "them"}`}
+          </motion.button>
+        )}
       </div>
 
       <div className="flex flex-col items-end gap-1.5 shrink-0">
@@ -96,6 +118,7 @@ const Bucketlist = () => {
   const createIdea = useCreateIdea();
   const toggleLike = useToggleLikeIdea(currentUserId);
   const deleteIdea = useDeleteIdea();
+  const nudgeIdea = useNudgeIdea();
 
   const [tab, setTab] = useState("ideas");
   const [formOpen, setFormOpen] = useState(false);
@@ -206,6 +229,7 @@ const Bucketlist = () => {
                   currentUserId={currentUserId}
                   users={users}
                   onToggleLike={(id) => toggleLike.mutate(id)}
+                  onNudge={(id) => nudgeIdea.mutate(id)}
                   onDelete={setDeleteId}
                 />
               ))}

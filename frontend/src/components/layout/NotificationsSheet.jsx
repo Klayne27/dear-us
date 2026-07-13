@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
-import { GitCommit, Image, LayoutGrid, Mail, Mic, BellOff, CalendarDays, Lightbulb, ListChecks } from 'lucide-react';
+import { GitCommit, Image, LayoutGrid, Mail, Mic, BellOff, CalendarDays, Lightbulb, ListChecks, Hand } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { useNotificationItems, useMarkAllNotificationsRead } from '../../hooks/useNotifications.js';
 import { useOverlay } from '../../hooks/useOverlay.js';
@@ -12,12 +12,14 @@ import Loader from '../common/Loader.jsx';
 const TINT_PINK = 'bg-pastel-pink text-ink border-2 border-line/70 dark:text-ink';
 const TINT_BLUE = 'bg-pastel-blue text-ink border-2 border-line/70 dark:text-ink';
 const TINT_MINT = 'bg-mint text-ink border-2 border-line/70 dark:text-ink';
+const TINT_BUTTER = 'bg-butter text-ink border-2 border-line/70 dark:text-ink';
 
 const TYPE_META = {
   timeline: { icon: GitCommit, verb: 'added a milestone to the timeline', path: '/timeline', tint: TINT_BLUE },
   memory: { icon: Image, verb: 'added a memory', path: '/us', tint: TINT_PINK },
   idea: { icon: Lightbulb, verb: 'pitched a new idea', path: '/bucketlist', tint: TINT_MINT },
   bucketlist: { icon: ListChecks, verb: 'sealed an idea into your bucketlist', path: '/bucketlist', tint: TINT_PINK },
+  nudge: { icon: Hand, verb: 'nudged you to heart an idea', path: '/bucketlist', tint: TINT_BUTTER },
   polaroid: { icon: LayoutGrid, verb: 'pinned a polaroid', path: '/booth', tint: TINT_MINT },
   strip: { icon: LayoutGrid, verb: 'saved a photo-booth strip', path: '/booth', tint: TINT_MINT },
   letter: { icon: Mail, verb: 'sent you a letter', path: '/letters', tint: TINT_PINK },
