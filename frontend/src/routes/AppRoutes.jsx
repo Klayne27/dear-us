@@ -10,6 +10,7 @@ import Us from '../pages/Us.jsx';
 import Bucketlist from '../pages/Bucketlist.jsx';
 import PhotoBooth from '../pages/PhotoBooth.jsx';
 import BoothRoom from '../pages/BoothRoom.jsx';
+import StripWall from '../pages/StripWall.jsx';
 import Letters from '../pages/Letters.jsx';
 import VoiceNotes from '../pages/VoiceNotes.jsx';
 import Calendar from '../pages/Calendar.jsx';
@@ -48,6 +49,8 @@ const AppRoutes = () => {
         <Route path="/memories" element={<Navigate to="/us" replace />} />
         <Route path="/songs" element={<Navigate to="/us" replace />} />
         <Route path="/booth" element={<PhotoBooth />} />
+        {/* static segment outranks :code in v6 route ranking, but keep it first for clarity */}
+        <Route path="/booth/wall" element={<StripWall />} />
         <Route path="/booth/:code" element={<BoothRoom />} />
         <Route path="/letters" element={<Letters />} />
         <Route path="/voice-notes" element={<VoiceNotes />} />

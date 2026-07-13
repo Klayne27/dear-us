@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import {
-  Camera, Users, Heart, Download, Trash2, Film, Sparkles,
+  Camera, Users, Heart, Download, Trash2, Film, Sparkles, Pin,
 } from 'lucide-react';
 import { format } from 'date-fns';
 import PageHeader from '../components/common/PageHeader.jsx';
@@ -144,6 +144,12 @@ const PhotoBooth = () => {
       <div className="flex items-center gap-2 mb-3">
         <Sparkles className="w-4 h-4 text-accent" />
         <h3 className="font-display text-lg">Our Gallery</h3>
+        <button
+          onClick={() => navigate('/booth/wall')}
+          className="ml-auto btn-secondary !py-1.5 !px-3.5 !text-xs"
+        >
+          <Pin className="w-3.5 h-3.5" /> Strip Wall
+        </button>
       </div>
 
       {isLoading ? (
