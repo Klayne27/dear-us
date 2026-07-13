@@ -346,7 +346,7 @@ const StripEditor = ({ photos: initialPhotos, columns = 1, isShared = false, onB
 
       {/* canvas */}
       <div ref={containerRef} className="flex justify-center w-32 mx-auto container">
-        <div className="rounded-xl overflow-hidden border-2 border-line shadow-soft" style={{ width: W * scale, height: H * scale }}>
+        <div className=" overflow-hidden border-2 border-line" style={{ width: W * scale, height: H * scale }}>
           <Stage
             ref={stageRef}
             width={W * scale}

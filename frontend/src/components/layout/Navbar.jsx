@@ -44,9 +44,16 @@ const Navbar = () => {
     setQuery("");
   };
 
+  const handleTitleClick = () => {
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
+  };
+
   return (
     <header className="sticky top-0 z-40 glass border-b-2 border-line px-3 py-2.5 flex items-center justify-between gap-2">
-      <Link to="/" className="flex  flex-col items-left min-w-0">
+      <div onClick={handleTitleClick} className="flex cursor-pointer flex-col items-left min-w-0">
         <motion.span
           key={`title-${pathname}`}
           initial={{ opacity: 0, y: 4 }}
@@ -63,7 +70,7 @@ const Navbar = () => {
         >
           {pageDescription(pathname)}
         </motion.span>
-      </Link>
+      </div>
 
       <div className="flex items-center gap-0.5 shrink-0">
         {/* <button
