@@ -57,7 +57,17 @@ self.addEventListener('push', (event) => {
     vibrate: [80, 40, 80],
   };
 
-  event.waitUntil(self.registration.showNotification(title, options));
+  event.waitUntil(
+    (async () => {
+      // If the app is already open and on-screen, the in-app (socket) notification
+      // handles it — don't also raise a system push notification. When every tab is
+      // hidden/closed (backgrounded, screen off, not running), show the push.
+      const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      const appVisible = clients.some((c) => c.visibilityState === 'visible' || c.focused);
+      if (appVisible) return;
+      await self.registration.showNotification(title, options);
+    })()
+  );
 });
 
 // Tap a notification → focus an open tab (and route it) or open a new one.

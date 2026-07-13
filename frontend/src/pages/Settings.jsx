@@ -48,8 +48,11 @@ const SectionCard = ({ icon: Icon, title, children }) => (
   </div>
 );
 
+// Fixed width so both partners' bubbles are identical — that symmetry keeps the
+// connector (and the heart centered on it) exactly midway between the avatars,
+// regardless of how long each name is.
 const UserBubble = ({ u }) => (
-  <div className="flex flex-col items-center gap-2">
+  <div className="flex flex-col items-center gap-2 w-24 shrink-0">
     <div className="w-16 h-16 rounded-full overflow-hidden bg-gradient-dreamy flex items-center justify-center text-ink text-xl font-bold border-2 border-line shadow-soft">
       {u.avatar ? (
         <img src={imgAvatar(u.avatar, 128)} alt={u.name} className="w-full h-full object-cover" />
@@ -57,8 +60,8 @@ const UserBubble = ({ u }) => (
         u.name?.[0]
       )}
     </div>
-    <div className="text-center">
-      <p className="font-medium text-sm">{u.name}</p>
+    <div className="text-center w-full min-w-0">
+      <p className="font-medium text-sm truncate">{u.name}</p>
       {/* <p className="text-xs text-content-faint">@{u.username}</p> */}
     </div>
   </div>
@@ -240,7 +243,12 @@ const Settings = () => {
               <UserBubble u={pair[0]} />
               <div className="relative flex-1 max-w-[10rem] mx-4 self-start mt-8">
                 <div className="h-0.5 rounded-full bg-line/40" />
-                <Heart className="absolute left-1/3 -top-1/2 -translate-x-1/2 -translate-y-1/2 size-8 text-accent fill-accent animate-float" />         
+                {/* Wrapper owns the centering transform; the heart owns the float
+                    animation. Keeping them on separate elements stops the
+                    animation's `transform` from clobbering `-translate-*`. */}
+                <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+                  <Heart className="size-8 text-accent fill-accent animate-float" />
+                </span>         
               </div>
               <UserBubble u={pair[1]} />
             </div>

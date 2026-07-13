@@ -151,12 +151,12 @@ const MemorySlideshow = ({ isOpen, onClose, items = [], withMusic = false, songs
               </button>
             </div>
 
-            {song && (
+            {/* {song && (
               <span className="inline-flex items-center gap-1.5 max-w-[85vw] px-3 py-1 rounded-full bg-surface-2 text-content border-2 border-line text-xs font-bold">
                 <Music className="w-3.5 h-3.5 shrink-0 text-accent" />
                 <span className="truncate">{song.title}</span>
               </span>
-            )}
+            )} */}
           </div>
 
           {/* hidden audio bed — a random song from the playlist */}
