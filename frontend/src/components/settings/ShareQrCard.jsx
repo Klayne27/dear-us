@@ -46,7 +46,7 @@ const ShareQrCard = () => {
     ctx.textAlign = 'center';
     ctx.fillStyle = INK;
     ctx.font = '700 42px "Space Grotesk", sans-serif';
-    ctx.fillText('OUR UNIVERSE', W / 2, 52 + EXPORT_QR + 62);
+    ctx.fillText('OURVERSE', W / 2, 52 + EXPORT_QR + 62);
     ctx.fillStyle = '#6b6560';
     ctx.font = '600 23px "Quicksand", sans-serif';
     ctx.fillText(window.location.host, W / 2, 52 + EXPORT_QR + 102);
@@ -68,7 +68,7 @@ const ShareQrCard = () => {
       const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
       const file = new File([blob], 'ourverse-qr.png', { type: 'image/png' });
       if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: 'Ourverse', text: 'Scan to open our universe 💗' });
+        await navigator.share({ files: [file], title: 'Ourverse', text: 'Scan to open ourverse' });
       } else {
         await downloadPng();
         toast('Sharing not supported here — downloaded instead');

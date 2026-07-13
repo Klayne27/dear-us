@@ -270,9 +270,9 @@ const Settings = () => {
           )}
         </SectionCard>
 
-        <SectionCard icon={QrCode} title="Share Ourverse">
+        {/* <SectionCard icon={QrCode} title="Share Ourverse">
           <ShareQrCard />
-        </SectionCard>
+        </SectionCard> */}
 
         <SectionCard icon={Smartphone} title="App & Notifications">
           <div className="space-y-5">
