@@ -1,16 +1,21 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowRight, Heart, Lightbulb } from 'lucide-react';
-import { useIdeas, useToggleLikeIdea } from '../../hooks/useIdeas.js';
+import { useIdeas, useToggleLikeIdea, useNudgeIdea } from '../../hooks/useIdeas.js';
+import { useUsers } from '../../hooks/useUsers.js';
 import { useAuthStore } from '../../stores/authStore.js';
+import NudgeButton from '../common/NudgeButton.jsx';
 
 // Up to three still-open bucketlist ideas, surfaced on Home so the partner's
 // pitches get seen (and hearted) without visiting the page. Hidden when
 // there's nothing pending.
 const IdeaSparks = () => {
   const { data: ideas, isLoading } = useIdeas();
+  const { data: users } = useUsers();
   const currentUserId = useAuthStore((s) => s.user?._id);
   const toggleLike = useToggleLikeIdea(currentUserId);
+  const nudgeIdea = useNudgeIdea();
+  const partner = users?.find((u) => String(u._id) !== String(currentUserId));
 
   const pending = (ideas || [])
     .filter((i) => (i.likes?.length || 0) < 2)
@@ -34,6 +39,7 @@ const IdeaSparks = () => {
         {pending.map((idea, i) => {
           const mine = (idea.createdBy?._id || idea.createdBy) === currentUserId;
           const iLiked = idea.likes?.some((id) => String(id) === String(currentUserId));
+          const canNudge = !!partner && !idea.likes?.some((id) => String(id) === String(partner._id));
           return (
             <motion.div
               key={idea._id}
@@ -51,18 +57,23 @@ const IdeaSparks = () => {
                   pitched by {mine ? 'you' : idea.createdBy?.name || 'your partner'}
                 </p>
               </div>
-              <motion.button
-                whileTap={{ scale: 0.85 }}
-                onClick={() => toggleLike.mutate(idea._id)}
-                aria-label={iLiked ? 'Remove your heart' : 'Heart this idea'}
-                aria-pressed={iLiked}
-                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border-2 border-line text-xs font-bold shrink-0 transition-all duration-150 ease-out-soft hover:-translate-y-0.5 hover:shadow-soft ${
-                  iLiked ? 'bg-accent text-ink' : 'bg-surface-2 text-content'
-                }`}
-              >
-                <Heart className={`w-4 h-4 ${iLiked ? 'fill-ink' : ''}`} />
-                {idea.likes?.length || 0}/2
-              </motion.button>
+              <div className="flex items-center gap-1.5 shrink-0">
+                {canNudge && (
+                  <NudgeButton partnerName={partner?.name} onNudge={() => nudgeIdea.mutate(idea._id)} />
+                )}
+                <motion.button
+                  whileTap={{ scale: 0.85 }}
+                  onClick={() => toggleLike.mutate(idea._id)}
+                  aria-label={iLiked ? 'Remove your heart' : 'Heart this idea'}
+                  aria-pressed={iLiked}
+                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border-2 border-line text-xs font-bold transition-all duration-150 ease-out-soft hover:-translate-y-0.5 hover:shadow-soft ${
+                    iLiked ? 'bg-accent text-ink' : 'bg-surface-2 text-content'
+                  }`}
+                >
+                  <Heart className={`w-4 h-4 ${iLiked ? 'fill-ink' : ''}`} />
+                  {idea.likes?.length || 0}/2
+                </motion.button>
+              </div>
             </motion.div>
           );
         })}
