@@ -183,21 +183,35 @@ const Bucketlist = () => {
           />
         )
       ) : (
-        <div className="space-y-3">
-          <AnimatePresence mode="popLayout">
-            {shown.map((idea) => (
-              <IdeaCard
-                key={idea._id}
-                idea={idea}
-                sealed={tab === "bucketlist"}
-                currentUserId={currentUserId}
-                users={users}
-                onToggleLike={(id) => toggleLike.mutate(id)}
-                onDelete={setDeleteId}
-              />
-            ))}
-          </AnimatePresence>
-        </div>
+        // Keyed wrapper + mode="wait": the two tabs' lists never share an
+        // AnimatePresence, so switching tabs cross-fades the whole block instead
+        // of layout-animating one item set into the other (the old "slide up
+        // from the middle" jump). The inner presence still animates add/remove
+        // within a tab.
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={tab}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className="space-y-3"
+          >
+            <AnimatePresence mode="popLayout" initial={false}>
+              {shown.map((idea) => (
+                <IdeaCard
+                  key={idea._id}
+                  idea={idea}
+                  sealed={tab === "bucketlist"}
+                  currentUserId={currentUserId}
+                  users={users}
+                  onToggleLike={(id) => toggleLike.mutate(id)}
+                  onDelete={setDeleteId}
+                />
+              ))}
+            </AnimatePresence>
+          </motion.div>
+        </AnimatePresence>
       )}
 
       <Button onClick={openCreate} className="w-full !py-3.5 mt-6">

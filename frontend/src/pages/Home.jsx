@@ -28,13 +28,15 @@ import MediaLightbox from "../components/common/MediaLightbox.jsx";
 import { ShootingStar } from "../components/layout/CosmicBackground.jsx";
 import { videoPoster, imgThumb } from "../utils/cloudinary.js";
 
-const StatCard = ({ icon: Icon, label, value, delay }) => (
+// tint = light pastel fill; dark mode falls back to the neutral card surface so
+// the color only plays in the light "daydream" theme (same trick as the hero).
+const StatCard = ({ icon: Icon, label, value, delay, tint = "bg-surface-2" }) => (
   <motion.div
     initial={{ opacity: 0, y: 20 }}
     animate={{ opacity: 1, y: 0 }}
     transition={{ delay, type: "spring", stiffness: 260, damping: 26 }}
     whileHover={{ y: -4 }}
-    className="card-cosmic p-5 flex items-center gap-4 transition-shadow duration-200 hover:shadow-lift"
+    className={`rounded-2xl border-2 border-line shadow-soft p-5 flex items-center gap-4 transition-shadow duration-200 hover:shadow-lift ${tint} dark:bg-surface-2`}
   >
     <div className="w-11 h-11 rounded-full bg-accent border-2 border-line flex items-center justify-center shrink-0">
       <Icon className="w-5 h-5 text-ink" />
@@ -139,7 +141,7 @@ const Home = () => {
               {format(new Date(), "EEEE, MMMM d, yyyy")}
             </p>
             <h1 className="font-display text-4xl mt-2 flex items-center justify-center gap-3">
-              Our Stories <Heart className="w-8 h-8 fill-current" />
+              Our Home <Heart className="w-8 h-8 fill-current" />
             </h1>
           </motion.div>
 
@@ -157,7 +159,7 @@ const Home = () => {
         key={quote.text}
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative rounded-3xl card-cosmic p-6 mb-6 overflow-hidden"
+        className="relative rounded-3xl border-2 border-line shadow-soft bg-pastel-pink dark:bg-surface-2 p-6 mb-6 overflow-hidden"
       >
         <Quote className="absolute -top-0 right-5 w-7 h-7 text-accent/25 fill-accent/25" />
         <div className="relative pl-1">
@@ -239,24 +241,28 @@ const Home = () => {
             label="Letters written"
             value={stats?.lettersCount}
             delay={0.15}
+            tint="bg-peach"
           />
           <StatCard
             icon={Mic}
             label="Voice notes"
             value={stats?.voiceNotesCount}
             delay={0.2}
+            tint="bg-pastel-blue"
           />
           <StatCard
             icon={Camera}
             label="Strips snapped"
             value={stats?.stripsCount}
             delay={0.1}
+            tint="bg-cream"
           />
           <StatCard
             icon={CalendarDays}
             label="Plans ahead"
             value={stats?.upcomingPlans}
             delay={0.25}
+            tint="bg-butter"
           />
         </div>
       )}
