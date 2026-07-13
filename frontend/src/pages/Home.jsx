@@ -141,7 +141,7 @@ const Home = () => {
               {format(new Date(), "EEEE, MMMM d, yyyy")}
             </p>
             <h1 className="font-display text-4xl mt-2 flex items-center justify-center gap-3">
-              Our Home <Heart className="w-8 h-8 fill-current" />
+              Our Space <Heart className="w-8 h-8 fill-current" />
             </h1>
           </motion.div>
 
