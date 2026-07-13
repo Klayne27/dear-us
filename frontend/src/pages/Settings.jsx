@@ -18,6 +18,7 @@ import {
   Bell,
   BellOff,
   CheckCircle2,
+  QrCode,
 } from "lucide-react";
 import { useAuthStore } from "../stores/authStore.js";
 import { useThemeStore } from "../stores/themeStore.js";
@@ -27,6 +28,7 @@ import { usePush } from "../hooks/usePush.js";
 import { useInstallPrompt } from "../hooks/useInstallPrompt.js";
 import * as userService from "../services/userService.js";
 import PageHeader from "../components/common/PageHeader.jsx";
+import ShareQrCard from "../components/settings/ShareQrCard.jsx";
 import FileUploader from "../components/common/FileUploader.jsx";
 import Button from "../components/common/Button.jsx";
 import FormField from "../components/common/FormField.jsx";
@@ -266,6 +268,10 @@ const Settings = () => {
               ))}
             </div>
           )}
+        </SectionCard>
+
+        <SectionCard icon={QrCode} title="Share Ourverse">
+          <ShareQrCard />
         </SectionCard>
 
         <SectionCard icon={Smartphone} title="App & Notifications">
