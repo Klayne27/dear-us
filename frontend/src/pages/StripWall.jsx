@@ -58,7 +58,7 @@ const StripWall = () => {
   const items = (strips || []).map((s) => ({
     type: 'image',
     src: s.imageUrl,
-    caption: TEMPLATES[s.template]?.label || s.template,
+    // caption: TEMPLATES[s.template]?.label || s.template,
   }));
 
   return (
