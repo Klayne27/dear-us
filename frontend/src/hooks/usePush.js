@@ -110,7 +110,7 @@ export const usePush = () => {
   const sendTest = useCallback(async () => {
     try {
       await pushService.sendTestPush();
-      toast.success('Test sent — lock your screen to see it land 🔔');
+      toast.success('Test sent. Lock your screen to see it land 🔔');
     } catch (e) {
       const msg = e?.response?.data?.message || 'Could not send a test notification';
       toast.error(msg);

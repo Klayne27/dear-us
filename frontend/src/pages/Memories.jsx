@@ -560,9 +560,9 @@ const Memories = ({ embedded = false }) => {
                   <Mic className="w-5 h-5 text-content" />
                 )}
               </div>
-              <p className="text-xs text-content-muted">
+              {/* <p className="text-xs text-content-muted">
                 Current media stays — upload below only if you want to replace it.
-              </p>
+              </p> */}
             </div>
           )}
           <FormField error={errors.mediaUrl}>

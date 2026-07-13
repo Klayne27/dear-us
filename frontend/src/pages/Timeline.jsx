@@ -271,7 +271,7 @@ const Timeline = () => {
             />
           ) : (
             <p className="text-[11px] text-content-faint px-1">
-              2 photos attached — remove one to swap it.
+              {/* 2 photos attached — remove one to swap it. */}
             </p>
           )}
           <Button

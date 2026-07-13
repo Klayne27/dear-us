@@ -43,7 +43,7 @@ const UpcomingPlans = () => {
               <CalendarIcon className="w-5 h-5" />
             </span>
             <p className="text-sm text-content-muted">
-              Nothing planned yet — plan something together <span className="text-accent">→</span>
+              Nothing planned yet. Plan something together <span className="text-accent">→</span>
             </p>
           </motion.div>
         </Link>

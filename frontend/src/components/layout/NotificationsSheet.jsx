@@ -64,7 +64,7 @@ const SheetContent = ({ onClose }) => {
     return (
       <div className="flex flex-col items-center gap-2 py-10 text-center">
         <BellOff className="w-8 h-8 text-content-faint" />
-        <p className="text-sm text-content-muted">Nothing yet — go make a memory together 💗</p>
+        <p className="text-sm text-content-muted">Nothing yet. Go make a memory together</p>
       </div>
     );
   }

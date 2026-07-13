@@ -34,7 +34,7 @@ const checkUpcoming = async () => {
     for (const event of events) {
       const when = [prettyTime(event.time), event.location].filter(Boolean).join(' · ');
       await sendPushToUsers(userIds, {
-        title: 'Tomorrow 💗',
+        title: 'Tomorrow',
         body: `"${event.title}" is coming up tomorrow${when ? ` — ${when}` : ''}`,
         url: '/calendar',
         tag: `event-reminder-${event._id}`,

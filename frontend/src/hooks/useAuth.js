@@ -10,7 +10,7 @@ export const useLogin = () => {
     mutationFn: loginRequest,
     onSuccess: (data) => {
       login(data.token, data.user);
-      toast.success(`Welcome back, ${data.user.name}! 💗`);
+      toast.success(`Welcome back, ${data.user.name}!`);
     },
     onError: (error) => toast.error(getErrorMessage(error)),
   });

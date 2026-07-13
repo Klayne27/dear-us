@@ -131,7 +131,7 @@ const BoothRoom = () => {
     const onPeerJoined = ({ name }) => {
       setPeerName(name);
       setPhase('live');
-      toast(`${name} joined the booth 💗`, { icon: '📸' });
+      toast(`${name} joined the booth`, { icon: '📸' });
       // host initiates the WebRTC offer once the guest is in
       if (roleRef.current === 'host') setTimeout(() => startOffer().catch(() => {}), 800);
     };
@@ -361,7 +361,7 @@ const BoothRoom = () => {
                 </motion.button>
               </div>
               <p className="text-[10px] text-content-faint text-center">
-                You each get your own copy to edit — decorate it your way.
+                You each get your own copy to edit. Decorate it your way.
               </p>
             </div>
           )}

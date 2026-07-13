@@ -11,7 +11,7 @@ export const getIdeas = asyncHandler(async (req, res) => {
 export const createIdea = asyncHandler(async (req, res) => {
   const { title, note = '' } = req.body;
   // Proposing an idea counts as your own heart — the partner's heart seals it.
-  const idea = await Idea.create({ title, note, createdBy: req.user._id, likes: [req.user._id] });
+  const idea = await Idea.create({ title, note, createdBy: req.user._id, likes: [] });
   await idea.populate('createdBy', 'name avatar');
   notifyPartner(req.user._id, 'idea', idea.title);
   success(res, 201, { idea }, 'Idea created');

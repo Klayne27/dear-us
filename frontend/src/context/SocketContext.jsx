@@ -69,7 +69,7 @@ export const SocketProvider = ({ children }) => {
       qc.invalidateQueries({ queryKey: ['stats'] });
 
       toast(
-        `${notification.actor?.name || 'Your partner'} ${TYPE_VERBS[notification.type] || 'did something sweet'} 💗`,
+        `${notification.actor?.name || 'Your partner'} ${TYPE_VERBS[notification.type] || 'did something sweet'}`,
         { icon: '🔔' }
       );
     });

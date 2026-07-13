@@ -159,12 +159,12 @@ const Bucketlist = () => {
         ))}
       </div>
 
-      {tab === "ideas" && (
+      {/* {tab === "ideas" && (
         <p className="text-xs text-content-muted mb-4 px-1">
           Pitch something you'd love to do together. When you both heart an idea, it's
-          sealed into the bucketlist. 💘
+          sealed into the bucketlist.
         </p>
-      )}
+      )} */}
 
       {isLoading ? (
         <Loader label="Gathering your ideas..." />
@@ -173,13 +173,13 @@ const Bucketlist = () => {
           <EmptyState
             icon={Lightbulb}
             title="No ideas yet"
-            subtitle="Pitch the first adventure — big or small."
+            subtitle="Pitch the first adventure!"
           />
         ) : (
           <EmptyState
             icon={ListChecks}
             title="Nothing sealed yet"
-            subtitle="Heart each other's ideas — when you both do, they land here."
+            subtitle="Heart each other's ideas, when you both do, they land here."
           />
         )
       ) : (

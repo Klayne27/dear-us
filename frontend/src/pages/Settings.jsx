@@ -327,17 +327,17 @@ const Settings = () => {
               </div>
               {push.permission === 'denied' && (
                 <p className="text-[11px] text-danger mt-2">
-                  Notifications are blocked — re-enable them in your browser/site settings.
+                  Notifications are blocked. Re-enable them in your browser/site settings.
                 </p>
               )}
-              {push.isSubscribed && (
+              {/* {push.isSubscribed && (
                 <button
                   onClick={push.sendTest}
                   className="text-xs text-accent font-semibold underline underline-offset-2 mt-2"
                 >
                   Send a test notification
                 </button>
-              )}
+              )} */}
             </div>
           </div>
         </SectionCard>

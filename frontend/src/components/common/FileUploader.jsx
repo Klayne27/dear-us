@@ -73,7 +73,7 @@ const FileUploader = ({ accept = 'image/*,video/*,audio/*', onUploaded, label = 
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium truncate">{file.name}</p>
           <p className="text-xs text-content-faint">
-            {isPending ? `${progress}% uploading…` : uploaded ? 'Uploaded ✓' : 'Preview — not uploaded yet'}
+            {isPending ? `${progress}% uploading…` : uploaded ? 'Uploaded ✓' : 'Preview'}
           </p>
         </div>
       </div>

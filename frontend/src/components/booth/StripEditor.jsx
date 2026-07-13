@@ -287,10 +287,10 @@ const StripEditor = ({ photos: initialPhotos, columns = 1, isShared = false, onB
     try {
       const file = await exportFile();
       if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: 'Our photo strip 💗' });
+        await navigator.share({ files: [file], title: 'Our photo strip' });
       } else {
         await handleDownload();
-        toast('Sharing not supported here — downloaded instead');
+        toast('Sharing not supported here. Downloaded instead');
       }
     } catch {
       /* user cancelled share */

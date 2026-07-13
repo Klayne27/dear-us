@@ -142,7 +142,7 @@ const ListView = ({ events, onDelete, onOpen, currentUserId }) => {
           </div>
         ) : (
           <p className="text-sm text-content-muted px-1">
-            Nothing coming up — plan something sweet.
+            Nothing coming up. Plan something sweet.
           </p>
         )}
       </div>

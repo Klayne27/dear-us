@@ -83,7 +83,7 @@ const PhotoBooth = () => {
 
   const createSharedBooth = () => {
     const code = newBoothCode();
-    toast('Booth created — send your partner the invite link 💌', { icon: '📸' });
+    toast('Booth created, send your partner the invite link', { icon: '📸' });
     navigate(`/booth/${code}`);
   };
 
