@@ -7,7 +7,7 @@ import { notifyPartner } from '../services/notificationService.js';
 
 // @route GET /api/memories
 export const getMemories = asyncHandler(async (req, res) => {
-  const { type, tag, favorite, page = 1, limit = 20, search } = req.query;
+  const { type, tag, favorite, page = 1, limit = 30, search } = req.query;
   const filter = {};
   if (type) filter.type = type;
   if (tag) filter.tags = tag;

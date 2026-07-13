@@ -5,8 +5,20 @@ import { deleteFromCloudinary } from '../services/cloudinaryService.js';
 import { notifyPartner } from '../services/notificationService.js';
 
 export const getStrips = asyncHandler(async (req, res) => {
-  const strips = await Strip.find().sort('-createdAt').populate('createdBy', 'name avatar');
-  success(res, 200, { items: strips }, 'Strips fetched');
+  const { page = 1, limit = 30 } = req.query;
+  const skip = (Number(page) - 1) * Number(limit);
+
+  const [items, total] = await Promise.all([
+    Strip.find().sort('-createdAt').skip(skip).limit(Number(limit)).populate('createdBy', 'name avatar'),
+    Strip.countDocuments(),
+  ]);
+
+  success(res, 200, {
+    items,
+    total,
+    page: Number(page),
+    hasMore: skip + items.length < total,
+  }, 'Strips fetched');
 });
 
 export const createStrip = asyncHandler(async (req, res) => {

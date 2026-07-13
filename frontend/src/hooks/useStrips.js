@@ -1,10 +1,27 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient, useInfiniteQuery } from '@tanstack/react-query';
+import { useMemo } from 'react';
 import toast from 'react-hot-toast';
 import * as service from '../services/stripService.js';
 import { getErrorMessage } from '../services/api.js';
 import { useOptimisticMutation, toggleField, removeById } from './optimistic.js';
 
-export const useStrips = () => useQuery({ queryKey: ['strips'], queryFn: service.fetchStrips });
+const PAGE_SIZE = 30;
+
+// Pages of 30 (same pattern as notifications), newest first.
+export const useStrips = () =>
+  useInfiniteQuery({
+    queryKey: ['strips'],
+    queryFn: ({ pageParam = 1 }) => service.fetchStrips({ page: pageParam, limit: PAGE_SIZE }),
+    getNextPageParam: (lastPage) => (lastPage.hasMore ? lastPage.page + 1 : undefined),
+    initialPageParam: 1,
+  });
+
+// Flattens the infinite pages into one list (what most consumers want).
+export const useStripItems = () => {
+  const query = useStrips();
+  const items = useMemo(() => query.data?.pages.flatMap((p) => p.items) || [], [query.data]);
+  return { ...query, items };
+};
 
 export const useCreateStrip = () => {
   const qc = useQueryClient();

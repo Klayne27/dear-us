@@ -5,8 +5,9 @@ import {
 } from 'lucide-react';
 import { format } from 'date-fns';
 import {
-  useLetters, useCreateLetter, useUpdateLetter, useDeleteLetter, useToggleFavoriteLetter, useTogglePinLetter,
+  useLetterItems, useCreateLetter, useUpdateLetter, useDeleteLetter, useToggleFavoriteLetter, useTogglePinLetter,
 } from '../hooks/useLetters.js';
+import InfiniteSentinel from '../components/common/InfiniteSentinel.jsx';
 import { useAuthStore } from '../stores/authStore.js';
 import { useUsers } from '../hooks/useUsers.js';
 import { uploadFile } from '../services/uploadService.js';
@@ -34,7 +35,8 @@ const Letters = () => {
   const [search, setSearch] = useState('');
   const [box, setBox] = useState('all'); // all | received | sent
   const user = useAuthStore((s) => s.user);
-  const { data: letters, isLoading } = useLetters();
+  const lettersQuery = useLetterItems();
+  const { items: letters, isLoading } = lettersQuery;
   const createLetter = useCreateLetter();
   const updateLetter = useUpdateLetter();
   const deleteLetter = useDeleteLetter();
@@ -422,6 +424,10 @@ const Letters = () => {
           })}
         </div>
       )}
+
+      {/* Outside the empty-state branch so a filtered-out view can still pull
+          older pages (search/tabs only see what's loaded). */}
+      {!isLoading && <InfiniteSentinel query={lettersQuery} />}
 
       {/* Opened letter — real stationery */}
       <Modal

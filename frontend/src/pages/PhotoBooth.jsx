@@ -15,7 +15,8 @@ import CameraBooth from '../components/booth/CameraBooth.jsx';
 import StripEditor from '../components/booth/StripEditor.jsx';
 import { TEMPLATES } from '../components/booth/templates.js';
 import { FILTERS } from '../components/booth/filters.js';
-import { useStrips, useDeleteStrip, useToggleFavoriteStrip } from '../hooks/useStrips.js';
+import { useStripItems, useDeleteStrip, useToggleFavoriteStrip } from '../hooks/useStrips.js';
+import InfiniteSentinel from '../components/common/InfiniteSentinel.jsx';
 import { imgCard } from '../utils/cloudinary.js';
 
 const newBoothCode = () =>
@@ -72,7 +73,8 @@ const StripCard = ({ strip, onDelete, onToggleFavorite, onView }) => (
 
 const PhotoBooth = () => {
   const navigate = useNavigate();
-  const { data: strips, isLoading } = useStrips();
+  const stripsQuery = useStripItems();
+  const { items: strips, isLoading } = stripsQuery;
   const deleteStrip = useDeleteStrip();
   const toggleFavorite = useToggleFavoriteStrip();
 
@@ -161,17 +163,20 @@ const PhotoBooth = () => {
           subtitle="Start the booth and strike a pose."
         />
       ) : (
-        <div className="grid grid-cols-2 gap-3">
-          {strips.map((strip) => (
-            <StripCard
-              key={strip._id}
-              strip={strip}
-              onDelete={setDeleteId}
-              onToggleFavorite={(id) => toggleFavorite.mutate(id)}
-              onView={() => setViewer(strip)}
-            />
-          ))}
-        </div>
+        <>
+          <div className="grid grid-cols-2 gap-3">
+            {strips.map((strip) => (
+              <StripCard
+                key={strip._id}
+                strip={strip}
+                onDelete={setDeleteId}
+                onToggleFavorite={(id) => toggleFavorite.mutate(id)}
+                onView={() => setViewer(strip)}
+              />
+            ))}
+          </div>
+          <InfiniteSentinel query={stripsQuery} />
+        </>
       )}
 
       <MediaLightbox

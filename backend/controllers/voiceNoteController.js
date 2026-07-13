@@ -5,8 +5,20 @@ import { deleteFromCloudinary } from '../services/cloudinaryService.js';
 import { notifyPartner } from '../services/notificationService.js';
 
 export const getVoiceNotes = asyncHandler(async (req, res) => {
-  const notes = await VoiceNote.find().sort('-date').populate('createdBy', 'name avatar');
-  success(res, 200, { items: notes }, 'Voice notes fetched');
+  const { page = 1, limit = 30 } = req.query;
+  const skip = (Number(page) - 1) * Number(limit);
+
+  const [items, total] = await Promise.all([
+    VoiceNote.find().sort('-date').skip(skip).limit(Number(limit)).populate('createdBy', 'name avatar'),
+    VoiceNote.countDocuments(),
+  ]);
+
+  success(res, 200, {
+    items,
+    total,
+    page: Number(page),
+    hasMore: skip + items.length < total,
+  }, 'Voice notes fetched');
 });
 
 export const createVoiceNote = asyncHandler(async (req, res) => {

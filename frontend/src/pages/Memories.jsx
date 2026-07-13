@@ -33,6 +33,7 @@ import Button from "../components/common/Button.jsx";
 import Select from "../components/common/Select.jsx";
 import FormField from "../components/common/FormField.jsx";
 import MediaLightbox from "../components/common/MediaLightbox.jsx";
+import InfiniteSentinel from "../components/common/InfiniteSentinel.jsx";
 import DatePicker from "../components/common/DatePicker.jsx";
 import Modal from "../components/common/Modal.jsx";
 import MemorySlideshow from "../components/memories/MemorySlideshow.jsx";
@@ -482,16 +483,8 @@ const Memories = ({ embedded = false }) => {
         </div>
       )}
 
-      {!reordering && memoriesQuery.hasNextPage && (
-        <div className="text-center mt-8">
-          <Button
-            variant="secondary"
-            onClick={() => memoriesQuery.fetchNextPage()}
-            disabled={memoriesQuery.isFetchingNextPage}
-          >
-            {memoriesQuery.isFetchingNextPage ? "Loading..." : "Load more"}
-          </Button>
-        </div>
+      {!reordering && !memoriesQuery.isLoading && (
+        <InfiniteSentinel query={memoriesQuery} className="mt-2" />
       )}
 
       <MediaLightbox

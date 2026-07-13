@@ -14,12 +14,27 @@ const hasSentToday = (userId) => {
 const DAILY_LIMIT_MESSAGE = "You've already sent a letter today. One a day keeps them precious 💌";
 
 export const getLetters = asyncHandler(async (req, res) => {
-  const { draft } = req.query;
+  const { draft, page = 1, limit = 30 } = req.query;
   const filter = {};
   if (draft === 'true') filter.isDraft = true;
   if (draft === 'false') filter.isDraft = false;
-  const letters = await Letter.find(filter).sort({ isPinned: -1, sentAt: -1 }).populate('author', 'name avatar');
-  success(res, 200, { items: letters }, 'Letters fetched');
+  const skip = (Number(page) - 1) * Number(limit);
+
+  const [items, total] = await Promise.all([
+    Letter.find(filter)
+      .sort({ isPinned: -1, sentAt: -1 })
+      .skip(skip)
+      .limit(Number(limit))
+      .populate('author', 'name avatar'),
+    Letter.countDocuments(filter),
+  ]);
+
+  success(res, 200, {
+    items,
+    total,
+    page: Number(page),
+    hasMore: skip + items.length < total,
+  }, 'Letters fetched');
 });
 
 export const getLetter = asyncHandler(async (req, res) => {

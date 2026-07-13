@@ -1,10 +1,28 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, useInfiniteQuery } from '@tanstack/react-query';
+import { useMemo } from 'react';
 import toast from 'react-hot-toast';
 import * as service from '../services/letterService.js';
 import { getErrorMessage } from '../services/api.js';
 import { useOptimisticMutation, toggleField, removeById } from './optimistic.js';
 
-export const useLetters = (params) => useQuery({ queryKey: ['letters', params], queryFn: () => service.fetchLetters(params) });
+const PAGE_SIZE = 30;
+
+// Pages of 30 (same pattern as notifications); pinned letters sort first.
+export const useLetters = () =>
+  useInfiniteQuery({
+    queryKey: ['letters'],
+    queryFn: ({ pageParam = 1 }) => service.fetchLetters({ page: pageParam, limit: PAGE_SIZE }),
+    getNextPageParam: (lastPage) => (lastPage.hasMore ? lastPage.page + 1 : undefined),
+    initialPageParam: 1,
+  });
+
+// Flattens the infinite pages into one list (what most consumers want).
+export const useLetterItems = () => {
+  const query = useLetters();
+  const items = useMemo(() => query.data?.pages.flatMap((p) => p.items) || [], [query.data]);
+  return { ...query, items };
+};
+
 export const useLetter = (id) => useQuery({ queryKey: ['letter', id], queryFn: () => service.fetchLetter(id), enabled: !!id });
 
 // mirrors the server sort ({ isPinned: -1, sentAt: -1 }) so an optimistic pin

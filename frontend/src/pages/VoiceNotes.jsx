@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Plus, Play, Pause, Trash2, Mic, UploadCloud, CheckCircle2 } from 'lucide-react';
-import { useVoiceNotes, useCreateVoiceNote, useDeleteVoiceNote } from '../hooks/useVoiceNotes.js';
+import { useVoiceNoteItems, useCreateVoiceNote, useDeleteVoiceNote } from '../hooks/useVoiceNotes.js';
+import InfiniteSentinel from '../components/common/InfiniteSentinel.jsx';
 import PageHeader from '../components/common/PageHeader.jsx';
 import Loader from '../components/common/Loader.jsx';
 import EmptyState from '../components/common/EmptyState.jsx';
@@ -87,7 +88,8 @@ const VoiceNoteCard = ({ note, onDelete }) => {
 };
 
 const VoiceNotes = () => {
-  const { data: notes, isLoading } = useVoiceNotes();
+  const notesQuery = useVoiceNoteItems();
+  const { items: notes, isLoading } = notesQuery;
   const createNote = useCreateVoiceNote();
   const deleteNote = useDeleteVoiceNote();
   const [modalOpen, setModalOpen] = useState(false);
@@ -142,6 +144,7 @@ const VoiceNotes = () => {
           {notes?.map((note) => (
             <VoiceNoteCard key={note._id} note={note} onDelete={setDeleteId} />
           ))}
+          <InfiniteSentinel query={notesQuery} />
         </div>
       )}
 

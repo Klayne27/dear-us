@@ -6,7 +6,8 @@ import PageHeader from '../components/common/PageHeader.jsx';
 import EmptyState from '../components/common/EmptyState.jsx';
 import MediaLightbox from '../components/common/MediaLightbox.jsx';
 import { TEMPLATES } from '../components/booth/templates.js';
-import { useStrips } from '../hooks/useStrips.js';
+import { useStripItems } from '../hooks/useStrips.js';
+import InfiniteSentinel from '../components/common/InfiniteSentinel.jsx';
 import { imgCard } from '../utils/cloudinary.js';
 
 // Deterministic per-slot styling so the board looks hand-pinned but doesn't
@@ -50,7 +51,8 @@ const PinnedStrip = ({ strip, index, onView }) => (
 
 const StripWall = () => {
   const navigate = useNavigate();
-  const { data: strips, isLoading } = useStrips();
+  const stripsQuery = useStripItems();
+  const { items: strips, isLoading } = stripsQuery;
   const [viewerIndex, setViewerIndex] = useState(null);
 
   const items = (strips || []).map((s) => ({
@@ -97,6 +99,7 @@ const StripWall = () => {
               <PinnedStrip key={strip._id} strip={strip} index={i} onView={() => setViewerIndex(i)} />
             ))}
           </div>
+          <InfiniteSentinel query={stripsQuery} />
         </div>
       )}
 

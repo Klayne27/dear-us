@@ -5,10 +5,11 @@ import { getErrorMessage } from '../services/api.js';
 import { fireConfetti } from '../utils/confetti.js';
 import { useOptimisticMutation, toggleField, removeById } from './optimistic.js';
 
+// Pages of 30 by default; callers may pass their own limit in `filters`.
 export const useMemories = (filters = {}) =>
   useInfiniteQuery({
     queryKey: ['memories', filters],
-    queryFn: ({ pageParam = 1 }) => memoryService.fetchMemories({ ...filters, page: pageParam }),
+    queryFn: ({ pageParam = 1 }) => memoryService.fetchMemories({ limit: 30, ...filters, page: pageParam }),
     getNextPageParam: (lastPage) => (lastPage.hasMore ? lastPage.page + 1 : undefined),
     initialPageParam: 1,
   });
