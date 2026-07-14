@@ -597,7 +597,7 @@ const StripEditor = ({ photos: initialPhotos, columns = 1, isShared = false, onB
         {/* Background / border / corners / shadow / date controls are parked
             for now — flip `false` to `true` to bring any of them back. The
             template defaults still apply. */}
-        {false && (
+        {true && (
         <div className="col-span-2">
           <SectionTitle>Background</SectionTitle>
           <div className="flex gap-2 flex-wrap items-center">
@@ -619,7 +619,7 @@ const StripEditor = ({ photos: initialPhotos, columns = 1, isShared = false, onB
           </div>
         </div>
         )}
-        {false && (
+        {true && (
         <div>
           <SectionTitle>Border — {borderW}px</SectionTitle>
           <input
@@ -629,7 +629,7 @@ const StripEditor = ({ photos: initialPhotos, columns = 1, isShared = false, onB
           />
         </div>
         )}
-        {false && (
+        {true && (
         <div>
           <SectionTitle>Corners — {radius}px</SectionTitle>
           <input

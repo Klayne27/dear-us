@@ -14,7 +14,7 @@ export const FILTERS = [
   //   css: "contrast(0.88) brightness(1.06) saturate(0.95)",
   // },
   { key: "highContrast", label: "Punchy", css: "contrast(1.35) saturate(1.1)" },
-  { key: "film", label: "Film", css: "contrast(1.1) saturate(0.8) sepia(0.15)" },
+  // { key: "film", label: "Film", css: "contrast(1.1) saturate(0.8) sepia(0.15)" },
   { key: "retro", label: "Retro", css: "sepia(0.4) hue-rotate(-20deg) saturate(1.2)" },
   {
     key: "pink",
@@ -27,7 +27,7 @@ export const FILTERS = [
     label: "Polaroid",
     css: "contrast(1.1) brightness(1.05) saturate(1.1) sepia(0.2) hue-rotate(-5deg) saturate(1.2)",
   },
-  { key: "moody", label: "Moody", css: "brightness(0.85) contrast(1.2) saturate(0.75)" },
+  // { key: "moody", label: "Moody", css: "brightness(0.85) contrast(1.2) saturate(0.75)" },
 ];
 
 export const filterCss = (key) => FILTERS.find((f) => f.key === key)?.css || 'none';
