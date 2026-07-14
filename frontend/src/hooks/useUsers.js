@@ -15,7 +15,7 @@ export const useUpdateProfile = () => {
       updateUser(user);
       qc.invalidateQueries({ queryKey: ['users'] });
       qc.invalidateQueries({ queryKey: ['stats'] });
-      toast.success('Profile updated 💫');
+      toast.success('Profile updated');
     },
     onError: (e) => toast.error(getErrorMessage(e)),
   });

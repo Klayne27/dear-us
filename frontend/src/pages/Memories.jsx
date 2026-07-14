@@ -356,7 +356,7 @@ const Memories = ({ embedded = false }) => {
         <EmptyState
           icon={ImageIcon}
           title="No memories yet"
-          subtitle="Start collecting the little moments."
+          subtitle="Start collecting our little moments."
         />
       ) : reordering ? (
         memoriesQuery.hasNextPage ? (
@@ -536,7 +536,7 @@ const Memories = ({ embedded = false }) => {
           </div>
           <h2 className="font-display font-bold text-xl mb-2">Add a soundtrack?</h2>
           <p className="text-sm text-content-muted mb-6">
-            Play a random song from your playlist while the memories roll.
+            Play a random song from our playlist while the memories roll.
           </p>
           <div className="flex gap-3 justify-center">
             <button className="btn-secondary" onClick={() => setSlideshow("plain")}>

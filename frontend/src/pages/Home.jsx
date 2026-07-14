@@ -164,7 +164,7 @@ const Home = () => {
         <Quote className="absolute -top-0 right-5 w-7 h-7 text-accent/25 fill-accent/25" />
         <div className="relative pl-1">
           <p className="text-[11px] font-bold tracking-[0.14em] uppercase text-accent mb-2">
-            Today, for the two of you
+            Today, for the two of us
           </p>
           <p className="font-display italic text-lg text-content leading-snug">
             {quote.text}

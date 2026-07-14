@@ -11,17 +11,22 @@ TanStack Query, Zustand, Tailwind CSS, and Framer Motion.
 ## ✨ Features
 
 - **Private authentication** — exactly two accounts, no public registration
-- **Home** — animated hero, days-together counter, random quote/memory
-- **Timeline** — relationship milestones with photos, videos, and locations
-- **Memories** — searchable photo/video/voice gallery with tags & favorites
-- **Polaroid Wall** — flippable 3D polaroids with drag-and-drop reordering
-- **Letters** — rich digital letters with an envelope-opening animation
-- **Voice Notes** — upload and play back voice recordings with a seek bar
-- **Songs** — a shared "soundtrack" with Spotify/YouTube links
-- **Dreams** — a bucket list with progress bars and completion tracking
-- **Settings** — theme, accent color, profile, and relationship start date
-- **Global search** across memories, letters, songs, timeline, and polaroids
-- Light/Dark mode, glassmorphism, pastel palette, and Framer Motion throughout
+- **Welcome tour** — a one-time onboarding walkthrough, replayable anytime from Settings
+- **Home** — animated orbit hero, days-together counter, a daily quote, "random memory" & "send hearts", upcoming plans, and bucketlist idea sparks
+- **Timeline** — relationship milestones with photos, videos, and map locations
+- **Us** — Memories and your shared Playlist together on one page:
+  - _Memories_ — searchable photo/video gallery with tags, favorites, drag-reorder, editing, and a music-scored slideshow
+  - _Playlist_ — a shared soundtrack of YouTube songs, with shuffle
+- **Photo Booth** — a camera booth (filters, 1×/2×/3× zoom, fullscreen) feeding a strip editor with designed templates & fonts; a live **shared booth** (two devices over WebRTC) to pose together from anywhere; and a pinboard **Strip Wall** gallery
+- **Letters** — envelope-styled letters (one a day) with all/received/sent filters + search; unread letters arrive **sealed with a wax seal** and drive an unread badge, and opening one breaks the seal
+- **Voice Notes** — record or upload voice messages with playback
+- **Bucketlist** — pitch ideas that "seal" onto the list once **both** partners heart them; **nudge** your partner to heart an idea
+- **Calendar** — shared plans with details and "coming up tomorrow" reminders
+- **Notifications** — real-time in-app (Socket.IO) **plus Web Push** so they arrive with the app closed; infinite-scrolling history
+- **Installable PWA** — add to home screen, offline app shell, and push notifications
+- **Global search** across memories, letters, songs, and timeline
+- **Settings** — light/dark theme, profile & avatar, relationship start date, and install/notification controls
+- **Neobrutalist pastel design** — flat pastels, thick ink outlines, hard offset shadows, and spring-based Framer Motion, in light or dark
 
 ---
 
@@ -85,9 +90,13 @@ in `backend/.env`.
 | `JWT_SECRET` | Long random string used to sign JWTs |
 | `JWT_EXPIRES_IN` | Token lifetime, e.g. `30d` |
 | `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | Cloudinary credentials |
+| `CLOUDINARY_UPLOAD_PRESET_IMAGE` / `CLOUDINARY_UPLOAD_PRESET_VIDEO` | _Optional_ signed upload presets (e.g. `ou_media` / `ou_video`); leave blank to upload originals unchanged |
 | `CLIENT_URL` | Frontend origin(s) allowed by CORS, comma-separated for multiple |
 | `USER1_USERNAME` / `USER1_PASSWORD` / `USER1_NAME` | First partner's login credentials |
 | `USER2_USERNAME` / `USER2_PASSWORD` / `USER2_NAME` | Second partner's login credentials |
+| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | Web Push (PWA notifications) key pair — generate with `npx web-push generate-vapid-keys`. Leave blank to disable push |
+| `VAPID_SUBJECT` | Contact URI sent with pushes, e.g. `mailto:hello@our-universe.app` |
+| `SELF_PING_URL` | _Optional_ base URL self-pinged every ~14 min to keep a free-tier Render instance awake (falls back to Render's auto `RENDER_EXTERNAL_URL`) |
 | `NODE_ENV` | `development` or `production` |
 
 ### frontend/.env

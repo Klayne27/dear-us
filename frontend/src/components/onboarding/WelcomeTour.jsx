@@ -13,13 +13,13 @@ const STEPS = [
     icon: Heart,
     tint: 'bg-accent',
     title: 'Welcome to Ourverse',
-    body: "A tiny private space for just the two of you. Here's the quick tour.",
+    body: "A tiny private space for just the two of us. Here's the quick tour.",
   },
   {
     icon: ImageIcon,
     tint: 'bg-pastel-blue',
     title: 'Every memory, kept',
-    body: 'Save your photos, videos and shared playlist together under “Us”, and replay them as a slideshow.',
+    body: 'Save our photos, videos and shared playlist together under “Us”, and replay them as a slideshow.',
   },
   {
     icon: Mail,
@@ -37,7 +37,7 @@ const STEPS = [
     icon: Sparkles,
     tint: 'bg-butter',
     title: 'Dreams & plans',
-    body: 'Pitch bucketlist ideas, seal the ones you both heart, and plan your dates on the calendar.',
+    body: 'Pitch bucketlist ideas, seal the ones we both heart, and plan our dates on the calendar.',
   },
 ];
 

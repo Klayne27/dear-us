@@ -16,7 +16,7 @@ const Orb = ({ user, radius, duration, colorClass, reverse = false }) => (
       {user?.avatar ? (
         <img src={imgAvatar(user.avatar, 96)} alt={user.name} className="w-full h-full object-cover" />
       ) : (
-        user?.name?.[0] || '💫'
+        user?.name?.[0] || ' '
       )}
     </div>
   </div>

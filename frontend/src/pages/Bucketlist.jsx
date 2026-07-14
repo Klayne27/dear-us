@@ -184,13 +184,13 @@ const Bucketlist = () => {
           <EmptyState
             icon={Lightbulb}
             title="No ideas yet"
-            subtitle="Pitch the first adventure!"
+            subtitle="Looking forward for your ideas!"
           />
         ) : (
           <EmptyState
             icon={ListChecks}
             title="Nothing sealed yet"
-            subtitle="Heart each other's ideas, when you both do, they land here."
+            subtitle="Heart each other's ideas, when we both do, they land here."
           />
         )
       ) : (

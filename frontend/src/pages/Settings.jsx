@@ -138,6 +138,9 @@ const Settings = () => {
   const pair = users?.length === 2 ? users : null;
   const avatarSrc = avatarPreview || user?.avatar;
 
+  const otherUser = users?.find(u => u._id !== user._id)
+
+
   return (
     <div className="page-container">
       <div className="space-y-6">
@@ -314,7 +317,7 @@ const Settings = () => {
                 <div className="min-w-0">
                   <p className="text-sm font-medium">Push notifications</p>
                   <p className="text-xs text-content-muted">
-                    Get a love note when your partner adds something.
+                    Get a love note when {otherUser?.name} adds something.
                   </p>
                 </div>
                 {push.supported ? (
@@ -358,7 +361,7 @@ const Settings = () => {
 
         <SectionCard icon={Sparkles} title="Welcome tour">
           <p className="text-sm text-content-muted mb-3">
-            A quick tour of what the two of you can do here.
+            A quick tour of what the two of us can do here.
           </p>
           <button onClick={openTour} className="btn-secondary !py-2 text-sm">
             <Sparkles className="w-4 h-4" /> Replay the tour
