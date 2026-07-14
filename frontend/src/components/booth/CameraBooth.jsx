@@ -147,20 +147,27 @@ const CameraBooth = ({ onComplete, onCancel }) => {
   const zoomRef = useRef(1);
   zoomRef.current = zoom;
 
+  // Fullscreen is driven by React state (a CSS `fixed inset-0` overlay) so it
+  // works on iOS Safari, which doesn't implement the Fullscreen API on DOM
+  // elements. Where the native API exists we also call it, to hide the browser
+  // chrome — and if the user leaves native fullscreen, we drop the overlay too.
   useEffect(() => {
-    const onFsChange = () => setIsFullscreen(!!document.fullscreenElement);
+    const onFsChange = () => { if (!document.fullscreenElement) setIsFullscreen(false); };
     document.addEventListener('fullscreenchange', onFsChange);
     return () => document.removeEventListener('fullscreenchange', onFsChange);
   }, []);
 
+  const enterFullscreen = () => {
+    setIsFullscreen(true);
+    containerRef.current?.requestFullscreen?.().catch(() => {});
+  };
+
   const exitFullscreen = () => {
+    setIsFullscreen(false);
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   };
 
-  const toggleFullscreen = () => {
-    if (document.fullscreenElement) exitFullscreen();
-    else containerRef.current?.requestFullscreen?.().catch(() => {});
-  };
+  const toggleFullscreen = () => (isFullscreen ? exitFullscreen() : enterFullscreen());
 
   const handleCancel = () => {
     exitFullscreen();
@@ -208,7 +215,11 @@ const CameraBooth = ({ onComplete, onCancel }) => {
     <div className="space-y-4">
       <div
         ref={containerRef}
-        className="relative rounded-2xl overflow-hidden bg-black aspect-[4/3] card-cosmic !p-0"
+        className={`overflow-hidden bg-black ${
+          isFullscreen
+            ? 'fixed inset-0 z-[60] rounded-none'
+            : 'relative rounded-2xl aspect-[4/3] card-cosmic !p-0'
+        }`}
       >
         <Webcam
           ref={webcamRef}

@@ -75,20 +75,26 @@ const BoothRoom = () => {
   const isHost = role === "host";
   const otherUser = users?.find((u) => u._id !== user._id);
 
+  // CSS-state fullscreen (a `fixed inset-0` overlay) so it works on iOS Safari,
+  // which lacks the element Fullscreen API; native fullscreen is also used when
+  // available to hide the browser chrome.
   useEffect(() => {
-    const onFsChange = () => setIsFullscreen(!!document.fullscreenElement);
+    const onFsChange = () => { if (!document.fullscreenElement) setIsFullscreen(false); };
     document.addEventListener("fullscreenchange", onFsChange);
     return () => document.removeEventListener("fullscreenchange", onFsChange);
   }, []);
 
+  const enterFullscreen = () => {
+    setIsFullscreen(true);
+    containerRef.current?.requestFullscreen?.().catch(() => {});
+  };
+
   const exitFullscreen = () => {
+    setIsFullscreen(false);
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   };
 
-  const toggleFullscreen = () => {
-    if (document.fullscreenElement) exitFullscreen();
-    else containerRef.current?.requestFullscreen?.().catch(() => {});
-  };
+  const toggleFullscreen = () => (isFullscreen ? exitFullscreen() : enterFullscreen());
 
   const teardownPeer = () => {
     pcRef.current?.close();
@@ -332,10 +338,14 @@ const BoothRoom = () => {
           {/* split screen */}
           <div
             ref={containerRef}
-            className="relative card-cosmic !p-0 overflow-hidden rounded-2xl"
+            className={`overflow-hidden bg-black ${
+              isFullscreen
+                ? "fixed inset-0 z-[60] rounded-none"
+                : "relative card-cosmic !p-0 rounded-2xl"
+            }`}
           >
             <div
-              className={`grid grid-cols-2 gap-0.5 bg-black ${isFullscreen ? "h-full" : ""}`}
+              className={`grid grid-cols-2 gap-0.5 bg-black ${isFullscreen ? "w-full h-full" : ""}`}
             >
               <div
                 className={`relative bg-black overflow-hidden ${isFullscreen ? "h-full" : "aspect-[3/4]"}`}
