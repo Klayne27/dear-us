@@ -288,10 +288,10 @@ const CameraBooth = ({ onComplete, onCancel }) => {
       <FilterBar value={filter} onChange={setFilter} disabled={running} previewSrc={user?.avatar || undefined} />
 
       <div className="flex gap-3">
-        <button className="btn-secondary flex-1" onClick={handleCancel} disabled={running}>
+        <button className="btn-secondary flex-1 !px-3" onClick={handleCancel} disabled={running}>
           Cancel
         </button>
-        <button className="btn-primary flex-1 !py-3" onClick={startSession} disabled={!ready || running}>
+        <button className="btn-primary flex-1 !py-3 !px-3" onClick={startSession} disabled={!ready || running}>
           <Camera className="w-4 h-4" /> {running ? 'Smile!' : 'Start Booth'}
         </button>
       </div>
