@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
-import { GitCommit, Image, LayoutGrid, Mail, Mic, BellOff, CalendarDays, Lightbulb, ListChecks, Hand } from 'lucide-react';
+import { GitCommit, Image, LayoutGrid, Mail, Mic, BellOff, CalendarDays, Lightbulb, ListChecks, Hand, Heart } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { useNotificationItems, useMarkAllNotificationsRead } from '../../hooks/useNotifications.js';
 import { useOverlay } from '../../hooks/useOverlay.js';
@@ -20,6 +20,7 @@ const TYPE_META = {
   idea: { icon: Lightbulb, verb: 'pitched a new idea', path: '/bucketlist', tint: TINT_MINT },
   bucketlist: { icon: ListChecks, verb: 'sealed an idea into your bucketlist', path: '/bucketlist', tint: TINT_PINK },
   nudge: { icon: Hand, verb: 'nudged you to heart an idea', path: '/bucketlist', tint: TINT_BUTTER },
+  hearts: { icon: Heart, verb: 'sent you hearts', path: '/', tint: TINT_PINK },
   polaroid: { icon: LayoutGrid, verb: 'pinned a polaroid', path: '/booth', tint: TINT_MINT },
   strip: { icon: LayoutGrid, verb: 'saved a photo-booth strip', path: '/booth', tint: TINT_MINT },
   letter: { icon: Mail, verb: 'sent you a letter', path: '/letters', tint: TINT_PINK },

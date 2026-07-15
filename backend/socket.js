@@ -1,7 +1,16 @@
 import { Server } from 'socket.io';
 import jwt from 'jsonwebtoken';
+// Circular with notificationService (it imports emitToUser from here) — safe,
+// because both sides only call the imported function at runtime, never during
+// module evaluation.
+import { notifyPartner } from './services/notificationService.js';
 
 let io = null;
+
+// Hearts anti-spam: the live burst relays on every tap, but the persisted
+// notification + web push fire at most once per sender per cooldown window.
+const HEARTS_NOTIFY_COOLDOWN_MS = 5 * 60 * 1000;
+const lastHeartsNotify = new Map(); // userId -> timestamp of last notification
 
 // Photo-booth rooms: code -> { members: [socketId, socketId] }.
 // First joiner is the host; rooms die when the last member leaves.
@@ -98,9 +107,17 @@ export const initSocket = (httpServer) => {
       if (code) socket.to(`booth:${code}`).emit('booth:photo', payload);
     });
 
-    // Ephemeral "thinking of you" hearts — relayed live, never persisted.
+    // "Thinking of you" hearts — the burst relays live on every tap; the
+    // notification + push are throttled to one per sender per 5 minutes.
     socket.on('hearts:send', (payload, cb) => {
       socket.broadcast.emit('hearts:burst', { name: payload?.name || 'Your love' });
+
+      const last = lastHeartsNotify.get(socket.userId) || 0;
+      if (Date.now() - last >= HEARTS_NOTIFY_COOLDOWN_MS) {
+        lastHeartsNotify.set(socket.userId, Date.now());
+        notifyPartner(socket.userId, 'hearts');
+      }
+
       cb?.({ delivered: io.sockets.sockets.size - 1 }); // lets the sender know if anyone was there
     });
 

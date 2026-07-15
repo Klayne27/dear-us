@@ -15,6 +15,7 @@ const TYPE_META = {
   idea: { verb: 'pitched a new idea', url: '/bucketlist' },
   bucketlist: { verb: 'sealed an idea into your bucketlist', url: '/bucketlist' },
   nudge: { verb: 'nudged you to heart an idea', url: '/bucketlist' },
+  hearts: { verb: 'sent you hearts 💗', url: '/' },
 };
 
 // Notify everyone except the actor (a two-person site, so: the partner).

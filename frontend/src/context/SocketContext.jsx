@@ -38,6 +38,7 @@ const TYPE_VERBS = {
   idea: 'pitched a new idea',
   bucketlist: 'sealed an idea into your bucketlist',
   nudge: 'nudged you to heart an idea',
+  hearts: 'sent you hearts 💗',
 };
 
 export const SocketProvider = ({ children }) => {
