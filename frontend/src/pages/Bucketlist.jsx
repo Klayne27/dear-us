@@ -38,7 +38,7 @@ const IdeaCard = ({ idea, sealed, currentUserId, users, onToggleLike, onNudge, o
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.95 }}
-      className="card-cosmic p-4 flex items-start gap-3"
+      className="card-base p-4 flex items-start gap-3"
     >
       <span
         className={`w-10 h-10 rounded-xl grid place-items-center shrink-0 border-2 border-line/70 ${

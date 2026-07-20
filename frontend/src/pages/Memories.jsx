@@ -97,7 +97,7 @@ const MemoryReorderRow = ({ memory, onDragEnd }) => {
       dragControls={controls}
       onDragEnd={onDragEnd}
       whileDrag={{ scale: 1.02, zIndex: 10, boxShadow: "0 12px 30px rgba(0,0,0,0.18)" }}
-      className="card-soft p-2 flex items-center gap-3 select-none"
+      className="card-base p-2 flex items-center gap-3 select-none"
     >
       <span
         onPointerDown={(e) => controls.start(e)}
@@ -390,7 +390,7 @@ const Memories = ({ embedded = false }) => {
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: (i % 12) * 0.03 }}
                 whileHover={{ y: -4 }}
-                className="card-soft overflow-hidden group relative transition-shadow duration-200 hover:shadow-lift"
+                className="card-base overflow-hidden group relative transition-shadow duration-200 hover:shadow-lift"
               >
                 <div
                   role={clickable ? "button" : undefined}

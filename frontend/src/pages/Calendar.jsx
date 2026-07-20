@@ -68,7 +68,7 @@ const EventCard = ({ event, onDelete, onOpen, currentUserId }) => {
         }
       }}
       aria-label={`View details of ${event.title}`}
-      className="card-cosmic p-3.5 flex items-center gap-3 cursor-pointer transition-all duration-200 ease-out-soft hover:shadow-lift hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      className="card-base p-3.5 flex items-center gap-3 cursor-pointer transition-all duration-200 ease-out-soft hover:shadow-lift hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
     >
       <div className="text-center w-10 shrink-0">
         <p className="text-[11px] font-bold uppercase text-accent leading-none">
@@ -193,7 +193,7 @@ const CalendarView = ({ events, onDelete, onOpen, currentUserId, selected, onSel
 
   return (
     <div className="space-y-5">
-      <div className="card-cosmic p-4">
+      <div className="card-base p-4">
         <div className="flex items-center justify-between mb-3">
           <h3 className="font-display text-lg">{format(month, "MMMM yyyy")}</h3>
           <div className="flex gap-1">
@@ -348,7 +348,7 @@ const EventFormSheet = ({ isOpen, onClose, initialDate }) => {
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
             transition={{ type: "spring", stiffness: 320, damping: 32 }}
-            className="absolute bottom-0 inset-x-0 mx-auto w-full max-w-md card-cosmic !rounded-b-none !rounded-t-3xl p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] outline-none max-h-[85vh] overflow-y-auto"
+            className="absolute bottom-0 inset-x-0 mx-auto w-full max-w-md card-base !rounded-b-none !rounded-t-3xl p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] outline-none max-h-[85vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <span

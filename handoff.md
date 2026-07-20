@@ -28,7 +28,7 @@ Everything funnels through two files — **change tokens there, not per-page sty
 | File | Owns |
 |---|---|
 | `frontend/tailwind.config.js` | Named pastels, semantic color bindings, radius scale, **hard shadows** (`shadow-soft/lift/press/fab` — all `Npx Npx 0` offsets colored by `--shadow-ink`), flat "gradients" (`bg-gradient-accent` is deliberately a solid fill), `grid-paper` background, fonts, keyframes |
-| `frontend/src/styles/index.css` | CSS-var theme tokens for light/dark (`--surface`, `--surface-2`, `--content`, `--line`, `--shadow-ink`, `--accent`, `--accent-2`, `--danger`, `--success`) and the component classes: `btn-primary/secondary/danger` (press-in physics), `icon-btn(-danger)`, `card-cosmic`/`card-soft`, `seg`/`seg-btn`/`seg-thumb` (segmented controls with a framer-motion `layoutId` thumb), `badge`/`badge-solid`, `input-field`, `section-label`, `skeleton` (shimmer) |
+| `frontend/src/styles/index.css` | CSS-var theme tokens for light/dark (`--surface`, `--surface-2`, `--content`, `--line`, `--shadow-ink`, `--accent`, `--accent-2`, `--danger`, `--success`) and the component classes: `btn-primary/secondary/danger` (press-in physics), `icon-btn(-danger)`, `card-base`/`card-base`, `seg`/`seg-btn`/`seg-thumb` (segmented controls with a framer-motion `layoutId` thumb), `badge`/`badge-solid`, `input-field`, `section-label`, `skeleton` (shimmer) |
 
 **Rules to preserve**: no blur/glow shadows, no real gradients, 2px `border-line` outlines on cards/inputs/pills, black text on accent fills (`text-ink`), and the accent is **fixed** — the accent-color picker was removed from Settings and its runtime plumbing stripped (`frontend/src/stores/themeStore.js` now only handles light/dark).
 

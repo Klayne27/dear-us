@@ -46,7 +46,7 @@ const IdeaSparks = () => {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.05 }}
-              className="card-cosmic p-3 flex items-center gap-3 transition-shadow duration-200 hover:shadow-lift"
+              className="card-base p-3 flex items-center gap-3 transition-shadow duration-200 hover:shadow-lift"
             >
               <span className="w-10 h-10 rounded-xl grid place-items-center shrink-0 bg-pastel-blue text-ink border-2 border-line/70">
                 <Lightbulb className="w-5 h-5" />

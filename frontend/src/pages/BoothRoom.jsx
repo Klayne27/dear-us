@@ -283,7 +283,7 @@ const BoothRoom = () => {
     return (
       <div className="page-container">
         <PageHeader title="Shared Booth" subtitle={`Room ${code}`} />
-        <div className="card-cosmic p-8 flex flex-col items-center gap-3 text-center">
+        <div className="card-base p-8 flex flex-col items-center gap-3 text-center">
           <Users className="w-10 h-10 text-danger" />
           <p className="font-medium">{errorMsg || "Couldn't join this booth"}</p>
           <button className="btn-secondary mt-2" onClick={() => navigate("/booth")}>
@@ -327,7 +327,7 @@ const BoothRoom = () => {
       </div>
 
       {camError ? (
-        <div className="card-cosmic p-8 flex flex-col items-center gap-3 text-center">
+        <div className="card-base p-8 flex flex-col items-center gap-3 text-center">
           <VideoOff className="w-10 h-10 text-danger" />
           <p className="text-sm text-content-muted">
             Camera access is required for the booth.
@@ -341,7 +341,7 @@ const BoothRoom = () => {
             className={`overflow-hidden bg-black ${
               isFullscreen
                 ? "fixed inset-0 z-[60] rounded-none"
-                : "relative card-cosmic !p-0 rounded-2xl"
+                : "relative card-base !p-0 rounded-2xl"
             }`}
           >
             <div
@@ -455,7 +455,7 @@ const BoothRoom = () => {
           </div>
 
           {phase === "waiting" && (
-            <div className="card-cosmic p-4 space-y-3">
+            <div className="card-base p-4 space-y-3">
               <p className="text-sm text-content-muted text-center">
                 Send this link to {otherUser?.name}. The booth starts when they join.
               </p>
@@ -499,7 +499,7 @@ const BoothRoom = () => {
             ))}
 
           {phase === "pickLayout" && (
-            <div className="card-cosmic p-4 space-y-3">
+            <div className="card-base p-4 space-y-3">
               <p className="text-sm font-medium text-center">
                 All 8 photos captured! Pick your strip layout:
               </p>

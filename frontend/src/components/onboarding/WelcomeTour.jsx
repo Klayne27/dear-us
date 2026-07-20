@@ -78,7 +78,7 @@ const WelcomeTour = () => {
             role="dialog"
             aria-modal="true"
             aria-label="Welcome tour"
-            className="card-cosmic relative w-full max-w-sm p-6 pt-5 outline-none"
+            className="card-base relative w-full max-w-sm p-6 pt-5 outline-none"
             initial={popIn.initial}
             animate={popIn.animate}
             exit={popIn.exit}

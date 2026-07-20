@@ -200,7 +200,7 @@ const CameraBooth = ({ onComplete, onCancel }) => {
 
   if (camError) {
     return (
-      <div className="card-cosmic p-8 flex flex-col items-center gap-3 text-center">
+      <div className="card-base p-8 flex flex-col items-center gap-3 text-center">
         <VideoOff className="w-10 h-10 text-danger" />
         <p className="font-medium">Camera unavailable</p>
         <p className="text-sm text-content-muted">
@@ -218,7 +218,7 @@ const CameraBooth = ({ onComplete, onCancel }) => {
         className={`overflow-hidden bg-black ${
           isFullscreen
             ? 'fixed inset-0 z-[60] rounded-none'
-            : 'relative rounded-2xl aspect-[4/3] card-cosmic !p-0'
+            : 'relative rounded-2xl aspect-[4/3] card-base !p-0'
         }`}
       >
         <Webcam

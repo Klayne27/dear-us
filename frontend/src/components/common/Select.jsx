@@ -108,7 +108,7 @@ const Select = ({ value, onChange, options = [], placeholder = 'Select...', clas
             exit={{ opacity: 0, scale: 0.95, y: dropUp ? 6 : -6 }}
             transition={{ duration: 0.15, ease: 'easeOut' }}
             className={cn(
-              'card-cosmic shadow-lift absolute z-30 w-full max-h-56 overflow-y-auto p-1.5',
+              'card-base shadow-lift absolute z-30 w-full max-h-56 overflow-y-auto p-1.5',
               dropUp ? 'bottom-full mb-2 origin-bottom' : 'mt-2 origin-top'
             )}
           >

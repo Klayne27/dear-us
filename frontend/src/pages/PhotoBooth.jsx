@@ -159,7 +159,7 @@ const PhotoBooth = () => {
         <motion.button
           whileTap={{ scale: 0.97 }}
           onClick={() => setView("camera")}
-          className="card-cosmic p-5 flex flex-col items-center gap-2 text-center transition-all duration-200 ease-out-soft hover:-translate-y-1 hover:shadow-lift"
+          className="card-base p-5 flex flex-col items-center gap-2 text-center transition-all duration-200 ease-out-soft hover:-translate-y-1 hover:shadow-lift"
         >
           <span className="w-12 h-12 rounded-full bg-accent border-2 border-line grid place-items-center text-ink">
             <Camera className="w-6 h-6" />
@@ -170,7 +170,7 @@ const PhotoBooth = () => {
         <motion.button
           whileTap={{ scale: 0.97 }}
           onClick={createSharedBooth}
-          className="card-cosmic p-5 flex flex-col items-center gap-2 text-center transition-all duration-200 ease-out-soft hover:-translate-y-1 hover:shadow-lift"
+          className="card-base p-5 flex flex-col items-center gap-2 text-center transition-all duration-200 ease-out-soft hover:-translate-y-1 hover:shadow-lift"
         >
           <span className="w-12 h-12 rounded-full bg-pastel-blue border-2 border-line grid place-items-center text-ink">
             <Users className="w-6 h-6" />

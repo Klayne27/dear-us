@@ -137,7 +137,7 @@ const NotificationsSheet = ({ isOpen, onClose }) => {
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ type: 'spring', stiffness: 320, damping: 32 }}
-            className="absolute bottom-0 inset-x-0 mx-auto w-full max-w-md card-cosmic !rounded-b-none !rounded-t-3xl p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] outline-none"
+            className="absolute bottom-0 inset-x-0 mx-auto w-full max-w-md card-base !rounded-b-none !rounded-t-3xl p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] outline-none"
             onClick={(e) => e.stopPropagation()}
           >
             <span aria-hidden className="block mx-auto mb-4 w-10 h-1 rounded-full bg-content/15" />

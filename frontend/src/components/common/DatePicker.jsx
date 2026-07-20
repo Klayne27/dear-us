@@ -104,7 +104,7 @@ const DatePicker = ({ value, onChange, placeholder = 'Pick a date', clearable = 
               exit={{ opacity: 0, scale: 0.95, y: -6 }}
               transition={{ duration: 0.15, ease: 'easeOut' }}
               style={{ position: 'fixed', top: pos.top, left: pos.left, width: pos.width }}
-              className="card-cosmic shadow-lift z-[70] p-3 outline-none"
+              className="card-base shadow-lift z-[70] p-3 outline-none"
             >
               <div className="flex items-center justify-between mb-2">
                 <p className="font-display text-base pl-1">{format(month, 'MMMM yyyy')}</p>

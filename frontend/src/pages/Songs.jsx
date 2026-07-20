@@ -46,7 +46,7 @@ const SongRow = ({ song, isActive, isPlaying, onPlay, onDelete, onDragEnd }) => 
       dragControls={dragControls}
       onDragEnd={onDragEnd}
       whileDrag={{ scale: 1.03, zIndex: 10, boxShadow: "0 12px 30px rgba(0,0,0,0.18)" }}
-      className={`card-cosmic p-2.5 pr-3 flex items-center gap-3 select-none ${
+      className={`card-base p-2.5 pr-3 flex items-center gap-3 select-none ${
         isActive ? "!border-accent" : ""
       }`}
     >
@@ -275,7 +275,7 @@ const Songs = ({ embedded = false }) => {
             <motion.div
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
-              className="card-cosmic overflow-hidden"
+              className="card-base overflow-hidden"
             >
               <div className="aspect-video bg-black">
                 <ReactPlayer
@@ -388,7 +388,7 @@ const Songs = ({ embedded = false }) => {
             <motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              className="card-soft p-3 flex items-center gap-3"
+              className="card-base p-3 flex items-center gap-3"
             >
               <img
                 src={youTubeThumb(previewId, "hqdefault")}

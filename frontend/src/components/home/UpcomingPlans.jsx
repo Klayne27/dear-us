@@ -38,7 +38,7 @@ const UpcomingPlans = () => {
 
       {upcoming.length === 0 ? (
         <Link to="/calendar">
-          <motion.div whileHover={{ y: -2 }} className="card-cosmic p-4 flex items-center gap-3">
+          <motion.div whileHover={{ y: -2 }} className="card-base p-4 flex items-center gap-3">
             <span className="w-10 h-10 rounded-xl grid place-items-center shrink-0 bg-accent/15 text-accent">
               <CalendarIcon className="w-5 h-5" />
             </span>
@@ -62,7 +62,7 @@ const UpcomingPlans = () => {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.05 }}
                   whileHover={{ y: -2 }}
-                  className="card-cosmic p-3 flex items-center gap-3 mb-2 transition-shadow duration-200 hover:shadow-lift"
+                  className="card-base p-3 flex items-center gap-3 mb-2 transition-shadow duration-200 hover:shadow-lift"
                 >
                   <div className="text-center w-10 shrink-0">
                     <p className="text-[11px] font-bold uppercase text-accent leading-none">

@@ -49,7 +49,7 @@ const VoiceNoteCard = ({ note, onDelete }) => {
   const duration = note.duration > 0 ? formatDuration(note.duration) : null;
 
   return (
-    <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="card-cosmic p-5">
+    <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="card-base p-5">
       <audio ref={audioRef} src={note.audioUrl} onTimeUpdate={handleTimeUpdate} onEnded={() => setIsPlaying(false)} />
       <div className="flex items-center gap-3">
         <button

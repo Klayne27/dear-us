@@ -49,7 +49,7 @@ const Login = () => {
         initial={{ opacity: 0, y: 30, scale: 0.95 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-        className="relative z-10 w-full max-w-md card-cosmic p-8"
+        className="relative z-10 w-full max-w-md card-base p-8"
       >
         <div className="flex flex-col items-center mb-6">
           <motion.div

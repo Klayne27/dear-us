@@ -15,7 +15,6 @@
 --------------------------------------------------------------------------- */
 :root {
   --surface: 216 199 239; /* flat lilac — page background  */
-  /* --surface: 249 219 229;   */
   --surface-2: 255 253 250; /* warm white — cards, modals, popovers */
   --content: 26 21 31; /* ink — primary text */
   --line: 26 21 31; /* outlines are ink, always visible */
@@ -81,11 +80,11 @@ body {
    Surfaces
 --------------------------------------------------------------------------- */
 
-.glass {
+.navbar {
   @apply backdrop-blur-md bg-surface-2/90 border-line;
 }
 
-.glass-nav-cutout {
+.bottom-nav-cutout {
   @apply backdrop-blur-md bg-surface-2/95;
 
   border-radius: 1.75rem;
@@ -130,11 +129,7 @@ body {
 }
 
 /* One card language: warm white, thick ink outline, hard offset shadow. */
-.card-soft {
-  @apply rounded-2xl bg-surface-2 border-2 border-line shadow-soft;
-}
-
-.card-cosmic {
+.card-base {
   @apply rounded-2xl bg-surface-2 border-2 border-line shadow-soft;
 }
 
@@ -309,6 +304,14 @@ body {
 /* Used via inline style animations (per-instance radius/duration), so they
    live here as plain CSS — Tailwind only emits theme keyframes referenced
    by an animate-* class. */
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  50% { transform: translateX(5px); }
+  75% { transform: translateX(-3px); }
+}
+
 @keyframes orbit {
   from {
     transform: rotate(0deg) translateX(var(--orbit-r, 90px)) rotate(0deg);
@@ -334,13 +337,6 @@ body {
     transform: translate(-260px, 170px) rotate(-35deg) scaleX(1);
     opacity: 0;
   }
-}
-
-@keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-5px); }
-  50% { transform: translateX(5px); }
-  75% { transform: translateX(-3px); }
 }
 
 .envelope-card {

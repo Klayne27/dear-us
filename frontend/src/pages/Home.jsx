@@ -189,7 +189,7 @@ const Home = () => {
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="card-cosmic p-4 mb-6 flex gap-4 items-center"
+          className="card-base p-4 mb-6 flex gap-4 items-center"
         >
           {memoryHasMedia && (
             <button

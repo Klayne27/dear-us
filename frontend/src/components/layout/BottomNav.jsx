@@ -118,7 +118,7 @@ const BottomNav = () => {
       </AnimatePresence>
 
       <div className="relative max-w-md mx-auto px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] ">
-        <nav className="relative filter drop-shadow-[3px_3px_0_rgb(var(--shadow-ink))] glass-nav-cutout">
+        <nav className="relative filter drop-shadow-[3px_3px_0_rgb(var(--shadow-ink))] bottom-nav-cutout">
           <ul className="flex items-center justify-between px-6 py-2 ">
             {leftItems.map((item) => (
               <li key={item.path} className="flex-1 h-12">

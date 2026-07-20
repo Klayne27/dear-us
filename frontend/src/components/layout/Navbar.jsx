@@ -54,7 +54,7 @@ const Navbar = () => {
   };
 
   return (
-    <header className="sticky top-0 z-40 glass border-b-2 border-line px-3 py-2.5 flex items-center justify-between gap-2">
+    <header className="sticky top-0 z-40 navbar border-b-2 border-line px-3 py-2.5 flex items-center justify-between gap-2">
       <div onClick={handleTitleClick} className="flex cursor-pointer flex-col items-left min-w-0">
         <motion.span
           key={`title-${pathname}`}

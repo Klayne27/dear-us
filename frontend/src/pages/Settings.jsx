@@ -38,7 +38,7 @@ import { useFormValidation, required } from "../hooks/useFormValidation.js";
 import { imgAvatar } from "../utils/cloudinary.js";
 
 const SectionCard = ({ icon: Icon, title, children }) => (
-  <div className="card-cosmic p-6">
+  <div className="card-base p-6">
     <h3 className="font-display text-lg mb-5 flex items-center gap-2.5">
       <span className="w-8 h-8 rounded-lg bg-accent/15 text-accent grid place-items-center">
         <Icon className="w-[18px] h-[18px]" />
